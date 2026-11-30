@@ -81,8 +81,6 @@
   .interact:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink)}
   .interact kbd{background:#fff;border:2px solid var(--ink);padding:4px 6px;font:9px var(--pixel)}
 
-  .pause-banner{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:18px 24px;font:14px var(--pixel);text-align:center;line-height:1.8;display:none}
-  body.paused .pause-banner{display:block}
 
   /* Touch controls */
   .controls{position:fixed;left:0;right:0;bottom:0;display:none;justify-content:space-between;align-items:flex-end;padding:0 18px calc(18px + env(safe-area-inset-bottom));pointer-events:none;z-index:3}
@@ -222,6 +220,57 @@
   body.compact.landscape .power-area{bottom:10px;flex-direction:row}
   body.compact.landscape .action-area{bottom:68px}
   @media (max-width:760px){ .power-desc{font-size:17px;margin-top:8px} }
+  /* Menus and ranking */
+  body.in-menu .hud, body.in-menu .controls{visibility:hidden}
+  .link-btn{border:0;background:none;padding:0;font:inherit;color:#6a50b5;text-decoration:underline;cursor:pointer}
+  .menu-buttons{display:grid;gap:12px;margin-top:18px}
+  .menu-buttons .play.secondary{margin-top:0}
+  .play.danger{background:#ffe1dc;box-shadow:5px 5px 0 var(--ink),inset -6px -6px 0 #f2b8ad}
+  .play.danger:hover{background:#ffd0c8}
+  .small-modal{width:min(400px,100%)}
+  .pick-label.first{margin-top:16px}
+  .title-heroes{display:flex;justify-content:center;gap:4px;margin:14px 0 0}
+  .title-heroes .hero{width:84px;height:84px;background-size:336px 336px;animation:walk84 .8s steps(4) infinite}
+  .title-heroes .hero:nth-child(2){animation-delay:-.2s}.title-heroes .hero:nth-child(3){animation-delay:-.4s}
+  @keyframes walk84{to{background-position:-336px 0}}
+  .best-box{margin-top:18px;padding:10px 12px;background:#fff;border:3px solid var(--ink);text-align:left}
+  .best-title{font:9px var(--pixel);color:var(--ink-soft);margin-bottom:6px}
+  .best-row{display:flex;align-items:center;gap:8px;font:20px var(--mono);line-height:1.1;padding:3px 0;border-top:2px dashed #eadfc6}
+  .best-row:first-child{border-top:0}
+  .best-row .hero.mini{flex:none}
+  .best-row b{font:11px var(--pixel);min-width:92px}
+  .best-row .t{margin-left:auto;font:24px var(--mono);color:var(--green-dark)}
+  .best-row span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .best-row .t{flex:none}
+  .rank-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .rank-tab{cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;padding:6px 4px;background:#fff;border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink);font:9px var(--pixel)}
+  .rank-tab.selected{background:#fff1c4;transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
+  .rank-store{font:20px var(--mono);color:var(--ink-soft);margin:10px 0 6px}
+  .rank-list{list-style:none;margin:0 0 16px;padding:0;text-align:left;background:#fff;border:3px solid var(--ink);min-height:120px}
+  .rank-list li{display:grid;grid-template-columns:42px 1fr auto auto;gap:10px;align-items:center;padding:6px 10px;border-top:2px dashed #eadfc6;font:21px var(--mono)}
+  .rank-list li:first-child{border-top:0}
+  .rank-list li.me{background:#fff1c4}
+  .rank-pos{font:11px var(--pixel);text-align:center}
+  .rank-list li:nth-child(1) .rank-pos{color:#c79a2e}.rank-list li:nth-child(2) .rank-pos{color:#8f9aa5}.rank-list li:nth-child(3) .rank-pos{color:#b97a44}
+  .rank-time{font:24px var(--mono);color:var(--green-dark)}
+  .rank-score{color:var(--ink-soft);font-size:18px}
+  .rank-empty{padding:18px 10px;text-align:center;font:20px var(--mono);color:var(--ink-soft)}
+  .name-form{margin:0 0 14px;padding:10px;background:#fff1c4;border:3px solid var(--ink);text-align:left}
+  .name-form label{display:block;font:9px var(--pixel);margin-bottom:8px}
+  .name-row{display:flex;gap:8px}
+  .name-row input{flex:1;min-width:0;padding:8px 10px;border:3px solid var(--ink);background:#fff;font:24px var(--mono);color:var(--ink);outline:none;-webkit-user-select:text;user-select:text}
+  .name-row input:focus{background:#fffdf3;box-shadow:inset 0 -4px 0 var(--yellow)}
+  .name-row .play{width:auto;padding:10px 14px;font-size:10px}
+  .name-status{font:19px var(--mono);margin-top:6px;min-height:20px}
+  .name-status.ok{color:var(--green-dark)}.name-status.err{color:var(--coral-dark)}
+  .results .result:first-child b{color:#b67a12}
+  @media (max-width:760px){
+    .title-heroes .hero{width:72px;height:72px;background-size:288px 288px;animation-name:walk96}
+    .rank-list li{grid-template-columns:34px 1fr auto;gap:6px;font-size:19px}
+    .rank-score{display:none}
+    .rank-tab{font-size:7px;padding:4px 2px}
+    .best-row b{min-width:70px;font-size:9px}
+  }
 </style>
 </head>
 <body>
@@ -264,22 +313,64 @@
     <button class="interact" id="interact"><kbd>E</kbd><span id="interactLabel">PEGAR</span></button>
   </div>
 
-  <div class="pause-banner panel">PAUSADO<br><span style="font:20px var(--mono)">toque em II ou aperte ESC para voltar</span></div>
 </div>
 
 <div class="controls" id="touchControls"><div class="stick" id="stick"><div class="stick-knob" id="knob"></div></div><button class="touch-action" id="touchAction">PEGAR</button></div>
 
-<div class="shade" id="startScreen">
-  <div class="modal">
+<div class="shade" id="titleScreen">
+  <div class="modal title-modal">
     <h1>market<span>.io</span></h1>
     <div class="tagline">a corrida das compras</div>
-    <div class="pick-label">ESCOLHA SEU PERSONAGEM</div>
+    <div class="title-heroes" id="titleHeroes"></div>
+    <div class="menu-buttons">
+      <button class="play" id="menuPlay">JOGAR ▶</button>
+      <button class="play secondary" id="menuRank">VER RANKING</button>
+      <button class="play secondary danger" id="menuExit">SAIR</button>
+    </div>
+    <div class="best-box">
+      <div class="best-title">MELHORES TEMPOS</div>
+      <div class="best-list" id="bestList"><div class="rank-empty">Carregando ranking...</div></div>
+    </div>
+  </div>
+</div>
+<div class="shade hidden" id="startScreen">
+  <div class="modal">
+    <div class="pick-label first">ESCOLHA SEU PERSONAGEM</div>
     <div class="char-grid" id="charGrid" role="radiogroup" aria-label="Personagem"></div>
     <div class="power-desc" id="powerDesc"></div>
     <p class="lead" id="startLead"></p>
     <div class="chips"><div class="chip"><b>7</b>itens na lista</div><div class="chip"><b id="chipBudget">R$ 90</b>de orçamento</div><div class="chip"><b>3:00</b>minutos</div></div>
     <button class="play" id="startBtn">JOGAR ▶</button>
+    <button class="play secondary" id="selectBack">← VOLTAR</button>
     <div class="foot" id="startFoot">← → escolhe · WASD anda · E pega · Q poder · ESC pausa</div>
+  </div>
+</div>
+<div class="shade hidden" id="rankScreen">
+  <div class="modal">
+    <div class="pick-label first">RANKING DE TEMPO</div>
+    <div class="rank-tabs" id="rankTabs" role="tablist"></div>
+    <div class="rank-store" id="rankStore"></div>
+    <ol class="rank-list" id="rankList"></ol>
+    <button class="play secondary" id="rankBack">← VOLTAR</button>
+  </div>
+</div>
+<div class="shade hidden" id="byeScreen">
+  <div class="modal">
+    <div class="end-hero"><span class="hero big" id="byeHero"></span></div>
+    <h2 class="end-title">Até a próxima!</h2>
+    <p class="lead">Obrigado por jogar Market.io. Pode fechar esta aba quando quiser.</p>
+    <button class="play" id="byeBack">VOLTAR AO MENU</button>
+  </div>
+</div>
+<div class="shade hidden" id="pauseScreen">
+  <div class="modal small-modal">
+    <h2 class="end-title">PAUSADO</h2>
+    <p class="lead" id="pauseInfo"></p>
+    <div class="menu-buttons">
+      <button class="play" id="pauseResume">RETOMAR ▶</button>
+      <button class="play secondary" id="pauseRestart">REINICIAR ↻</button>
+      <button class="play secondary danger" id="pauseExit">SAIR PARA O MENU</button>
+    </div>
   </div>
 </div>
 <div class="shade hidden" id="endScreen">
@@ -288,14 +379,19 @@
     <h2 class="end-title" id="endTitle">Compra finalizada!</h2>
     <p class="lead" id="endText"></p>
     <div class="results">
+      <div class="result"><span>SEU TEMPO</span><b id="runTime">0:00</b></div>
       <div class="result"><span>TOTAL GASTO</span><b id="spent">R$ 0,00</b></div>
       <div class="result"><span>SALDO</span><b id="remaining">R$ 0,00</b></div>
       <div class="result"><span>LISTA</span><b id="accuracy">0%</b></div>
-      <div class="result"><span>TEMPO RESTANTE</span><b id="timeLeft">0s</b></div>
       <div class="result big"><span>PONTUAÇÃO FINAL</span><b id="finalScore">0</b><em id="scoreBreak"></em></div>
     </div>
+    <form class="name-form" id="nameForm" autocomplete="off">
+      <label for="nameInput">Coloque seu nome no ranking</label>
+      <div class="name-row"><input id="nameInput" maxlength="14" placeholder="Seu nome" enterkeyhint="send" /><button class="play" id="nameSave" type="submit">SALVAR</button></div>
+      <div class="name-status" id="nameStatus"></div>
+    </form>
     <button class="play" id="againBtn">JOGAR DE NOVO ↻</button>
-    <button class="play secondary" id="switchBtn">TROCAR PERSONAGEM</button>
+    <button class="play secondary" id="switchBtn">MENU PRINCIPAL</button>
   </div>
 </div>
 
@@ -772,8 +868,8 @@
     state.camera.init=false; state.last=performance.now();
     document.body.classList.remove('paused');
     updateHUD(); requestAnimationFrame(measureInsets);
+    state.saved=false; document.body.classList.remove('in-menu'); showScreen(null);
     toast(`${hero.name}, pegue uma cestinha (3 itens, caixa rápido) ou um carrinho (7 itens, mais lento) na entrada!`);
-    $('startScreen').classList.add('hidden'); $('endScreen').classList.add('hidden');
   }
   function finish(success){
     state.mode='ended'; document.body.classList.remove('paused'); $('timeBox').classList.remove('low');
@@ -783,15 +879,81 @@
     $('endTitle').textContent = success?`${hero.name} fechou a compra!`:'Tempo esgotado!';
     $('endText').textContent = success?`Lista completa, paga e dentro do orçamento. Bônus de ${bonus} pontos pelo tempo e pelo troco!`:'O tempo acabou antes de pagar toda a lista. Planeje a rota, escolha bem entre cestinha e carrinho e tente de novo!';
     $('spent').textContent=formatMoney(state.spent); $('remaining').textContent=formatMoney(state.money);
-    $('accuracy').textContent=Math.round(completedCount()/inventory.length*100)+'%'; $('timeLeft').textContent=Math.ceil(state.time)+'s';
+    $('accuracy').textContent=Math.round(completedCount()/inventory.length*100)+'%';
+    state.elapsed = +(MATCH_TIME-state.time).toFixed(1); state.success=success;
+    $('runTime').textContent = success ? fmtTime(state.elapsed) : 'não concluiu';
     $('finalScore').textContent=state.score;
     $('scoreBreak').textContent = bonus ? `${base} pontos dos produtos + ${bonus} de bônus` : `${base} pontos dos produtos`;
-    $('endScreen').classList.remove('hidden');
+    $('nameForm').style.display = success ? '' : 'none';
+    $('nameStatus').textContent=''; $('nameStatus').className='name-status'; $('nameSave').disabled=false; $('nameInput').disabled=false;
+    try { $('nameInput').value = localStorage.getItem('market-io-name') || ''; } catch(e){}
+    showScreen('endScreen');
+    if (success && !isTouch) setTimeout(()=>$('nameInput').focus(),350);
   }
-  function toMenu(){ state.mode='menu'; $('endScreen').classList.add('hidden'); $('startScreen').classList.remove('hidden'); selectChar(selected); }
+
+  /* ======================= Menus ======================= */
+  const SCREENS=['titleScreen','startScreen','rankScreen','byeScreen','pauseScreen','endScreen'];
+  let screen='titleScreen';
+  function showScreen(id){ screen=id; for (const k of SCREENS) $(k).classList.toggle('hidden',k!==id); if (document.activeElement&&document.activeElement.blur) document.activeElement.blur(); }
+  function enterMenu(id){ state.mode='menu'; state.keys={}; state.touch={x:0,y:0}; document.body.classList.add('in-menu'); showScreen(id); }
+  function showTitle(){ enterMenu('titleScreen'); state.camera.init=false; loadRanking(); }
+  function showSelect(){ enterMenu('startScreen'); selectChar(selected); }
+  function showRanking(tab){ rankTab = tab ?? selected; enterMenu('rankScreen'); renderRank(); loadRanking(); }
+  function exitGame(){ $('byeHero').style.cssText=heroStyle(CHARACTERS[selected]); enterMenu('byeScreen'); try { window.close(); } catch(e){} }
+  const toMenu = showTitle;
   function pause(){
-    if (state.mode==='playing'){ state.mode='paused'; document.body.classList.add('paused'); state.keys={}; }
-    else if (state.mode==='paused'){ state.mode='playing'; document.body.classList.remove('paused'); state.last=performance.now(); }
+    if (state.mode==='playing'){
+      state.mode='paused'; state.keys={}; state.touch={x:0,y:0};
+      $('pauseInfo').textContent=`${hero.name} · ${store.label} · ${$('time').textContent} restantes`;
+      showScreen('pauseScreen');
+    } else if (state.mode==='paused') resume();
+  }
+  function resume(){ if (state.mode!=='paused') return; state.mode='playing'; showScreen(null); state.last=performance.now(); }
+
+  /* ======================= Time ranking (online, /api/ranking) ======================= */
+  const API='/api/ranking';
+  let ranking=null, rankError=false, rankTab=0, lastSaved=null;
+  const fmtTime = t => `${Math.floor(t/60)}:${(t%60).toFixed(1).padStart(4,'0').replace('.',',')}`;
+  const esc = v => String(v).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  async function loadRanking(){
+    try { const r=await fetch(API,{cache:'no-store'}); if (!r.ok) throw new Error(r.status); ranking=await r.json(); rankError=false; }
+    catch(e){ rankError=true; }
+    renderBest(); renderRank();
+  }
+  function renderBest(){
+    $('bestList').innerHTML = (!ranking&&!rankError) ? '<div class="rank-empty">Carregando ranking...</div>' :
+      CHARACTERS.map(c=>{ const top=ranking&&ranking[c.id]&&ranking[c.id][0];
+        return `<div class="best-row"><span class="hero mini" style="${heroStyle(c)}"></span><b>${c.name}</b><span>${top?esc(top.name):'ninguém ainda'}</span><span class="t">${top?fmtTime(top.time):'--:--'}</span></div>`; }).join('')
+      + (rankError&&!ranking?'<div class="rank-empty">Ranking indisponível agora.</div>':'');
+  }
+  function renderRank(){
+    $('rankTabs').innerHTML = CHARACTERS.map((c,i)=>`<button class="rank-tab ${i===rankTab?'selected':''}" role="tab" aria-selected="${i===rankTab}" data-i="${i}"><span class="hero mini" style="${heroStyle(c)}"></span>${c.name.toUpperCase()}</button>`).join('');
+    $('rankTabs').querySelectorAll('.rank-tab').forEach(b=>b.addEventListener('click',()=>{ rankTab=+b.dataset.i; renderRank(); }));
+    const c=CHARACTERS[rankTab]; $('rankStore').textContent=`${STORES[c.store].label} · top 10 por menor tempo`;
+    const rows = ranking && ranking[c.id];
+    if (!rows){ $('rankList').innerHTML=`<li class="rank-empty">${rankError?'Ranking indisponível agora. Tente de novo mais tarde.':'Carregando ranking...'}</li>`; return; }
+    if (!rows.length){ $('rankList').innerHTML='<li class="rank-empty">Ninguém concluiu ainda. Seja o primeiro!</li>'; return; }
+    $('rankList').innerHTML = rows.map((r,i)=>{
+      const me = lastSaved && lastSaved.hero===c.id && lastSaved.name===r.name && Math.abs(lastSaved.time-r.time)<.05;
+      return `<li class="${me?'me':''}"><span class="rank-pos">${i+1}º</span><span>${esc(r.name)}</span><span class="rank-time">${fmtTime(r.time)}</span><span class="rank-score">${r.score} pts</span></li>`; }).join('');
+  }
+  async function saveRanking(e){
+    e.preventDefault();
+    if (state.saved||!state.success) return;
+    const name=$('nameInput').value.replace(/\s+/g,' ').trim(), st=$('nameStatus');
+    if (!name){ st.textContent='Digite seu nome para entrar no ranking.'; st.className='name-status err'; return; }
+    $('nameSave').disabled=true; st.textContent='Salvando...'; st.className='name-status';
+    try {
+      const r=await fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({hero:hero.id,name,time:state.elapsed,score:state.score})});
+      const d=await r.json().catch(()=>({}));
+      if (!r.ok) throw new Error(d.error||'Não foi possível salvar.');
+      state.saved=true; $('nameInput').disabled=true;
+      try { localStorage.setItem('market-io-name',name); } catch(_){}
+      ranking=ranking||{}; ranking[hero.id]=d.top; lastSaved={hero:hero.id,name:d.top.find(t=>Math.abs(t.time-state.elapsed)<.05)?.name||name,time:state.elapsed};
+      st.innerHTML=`Salvo! ${esc(hero.name)}: você ficou em <b>${d.position}º lugar</b>. <button type="button" class="link-btn" id="seeRank">ver ranking</button>`;
+      st.className='name-status ok';
+      $('seeRank').addEventListener('click',()=>showRanking(CHARACTERS.findIndex(c=>c.id===hero.id)));
+    } catch(err){ st.textContent=err.message||'Não foi possível salvar.'; st.className='name-status err'; $('nameSave').disabled=false; }
   }
 
   /* ======================= Powers ======================= */
@@ -943,7 +1105,7 @@
   }
   function interact(){
     if (state.mode!=='playing'||state.interactCooldown>0) return; state.interactCooldown=.2;
-    const n=state.nearby||findNearby();
+    const n=findNearby(); state.nearby=n;
     if (!n){ toast(state.container?'Chegue mais perto de um produto ou de um caixa.':'Pegue uma cestinha ou um carrinho na entrada.'); return; }
     if (n.type==='queue') return;
     if (n.type==='stand'){
@@ -1159,14 +1321,24 @@
   function loop(t){ const dt=Math.min(.05,(t-state.last)/1000||0); state.last=t; if (state.mode==='playing') update(dt); else if (state.mode==='menu') updateQueues(dt); render(state.mode==='paused'||state.mode==='ended'?0:dt); requestAnimationFrame(loop); }
   const dirKeys={w:'up',arrowup:'up',s:'down',arrowdown:'down',a:'left',arrowleft:'left',d:'right',arrowright:'right'};
   window.addEventListener('keydown',e=>{
+    if (e.target && /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
     const k=e.key.toLowerCase();
     if (['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k)) e.preventDefault();
     if (state.mode==='menu'){
-      if (k==='arrowleft'||k==='a') selectChar(selected-1);
-      else if (k==='arrowright'||k==='d') selectChar(selected+1);
-      else if (k==='enter'||k===' ') reset();
+      if (screen==='startScreen'){
+        if (k==='arrowleft'||k==='a') selectChar(selected-1);
+        else if (k==='arrowright'||k==='d') selectChar(selected+1);
+        else if (k==='enter'||k===' ') reset();
+        else if (k==='escape') showTitle();
+      } else if (screen==='rankScreen'){
+        if (k==='arrowleft'||k==='a'){ rankTab=(rankTab+2)%3; renderRank(); }
+        else if (k==='arrowright'||k==='d'){ rankTab=(rankTab+1)%3; renderRank(); }
+        else if (k==='escape'||k==='enter') showTitle();
+      } else if (screen==='titleScreen'){ if (k==='enter'||k===' ') showSelect(); }
+      else if (screen==='byeScreen'){ if (k==='enter'||k==='escape') showTitle(); }
       return;
     }
+    if (state.mode==='paused'){ if (k==='escape'||k==='p') resume(); return; }
     if (dirKeys[k]) state.keys[dirKeys[k]]=true;
     if ((k==='e'||k===' '||k==='enter')&&state.mode==='playing') interact();
     if (k==='q'&&state.mode==='playing') usePower();
@@ -1175,7 +1347,12 @@
   window.addEventListener('keyup',e=>{ const k=e.key.toLowerCase(); if (dirKeys[k]) state.keys[dirKeys[k]]=false; });
   window.addEventListener('blur',()=>{ state.keys={}; state.touch={x:0,y:0}; });
   document.addEventListener('visibilitychange',()=>{ if (document.hidden&&state.mode==='playing') pause(); });
-  $('startBtn').addEventListener('click',reset); $('againBtn').addEventListener('click',reset); $('switchBtn').addEventListener('click',toMenu);
+  $('startBtn').addEventListener('click',()=>{ document.body.classList.remove('in-menu'); reset(); });
+  $('againBtn').addEventListener('click',reset); $('switchBtn').addEventListener('click',showTitle);
+  $('menuPlay').addEventListener('click',showSelect); $('menuRank').addEventListener('click',()=>showRanking()); $('menuExit').addEventListener('click',exitGame);
+  $('selectBack').addEventListener('click',showTitle); $('rankBack').addEventListener('click',showTitle); $('byeBack').addEventListener('click',showTitle);
+  $('pauseResume').addEventListener('click',resume); $('pauseRestart').addEventListener('click',reset); $('pauseExit').addEventListener('click',showTitle);
+  $('nameForm').addEventListener('submit',saveRanking);
   $('interact').addEventListener('click',interact); $('pauseBtn').addEventListener('click',pause);
   $('touchAction').addEventListener('pointerdown',e=>{ e.preventDefault(); interact(); });
   $('powerBtn').addEventListener('pointerdown',e=>{ e.preventDefault(); usePower(); });
@@ -1189,9 +1366,10 @@
   window.addEventListener('resize',()=>updateHUD());
 
   // Test hook (no effect on gameplay): lets automated checks read and drive the game.
-  window.__market={ state, measureInsets, get packages(){return packages;}, counters, STANDS, interact, usePower, reset, findNearby, selectChar, get hero(){return hero;} };
+  window.__market={ state, measureInsets, showTitle, showRanking, loadRanking, get packages(){return packages;}, counters, STANDS, interact, usePower, reset, findNearby, selectChar, get hero(){return hero;} };
 
-  selectChar(selected);
+  $('titleHeroes').innerHTML = CHARACTERS.map(c=>`<span class="hero" style="${heroStyle(c)}"></span>`).join('');
+  selectChar(selected); showTitle();
   state.last=performance.now(); requestAnimationFrame(loop);
 })();
 </script>

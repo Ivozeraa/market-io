@@ -1,0 +1,9 @@
+{
+  "name": "market-io",
+  "private": true,
+  "type": "module",
+  "description": "Market.io — a corrida das compras",
+  "dependencies": {
+    "@vercel/blob": "^2.9.0"
+  }
+}
