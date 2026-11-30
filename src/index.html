@@ -1,0 +1,540 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+<meta name="theme-color" content="#17251e" />
+<title>Market.io — A corrida das compras</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323:wght@400&display=swap');
+  :root{--ink:#17251e;--muted:#728076;--cream:#fffaf0;--green:#8be0a1;--green-dark:#26734a;--lime:#d8f36a;--orange:#ff9d65;--line:rgba(23,37,30,.12);--glass:rgba(255,250,240,.94)}
+  *{box-sizing:border-box} html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#d8dfcd;color:var(--ink);font-family:'DM Sans',system-ui,sans-serif;touch-action:none}
+  #game{position:fixed;inset:0;width:100%;height:100%;display:block;background:#d8dfcd}
+  .ui{position:fixed;inset:0;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;padding:clamp(10px,2vw,24px);z-index:2}
+  .top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+  .brand{display:flex;align-items:center;gap:11px;background:var(--glass);border:1px solid rgba(255,255,255,.7);border-radius:18px;padding:10px 15px;box-shadow:0 8px 26px #263b2a24;backdrop-filter:blur(12px)}
+  .brand-mark{width:38px;height:38px;border-radius:12px;background:#dafa9a;display:grid;place-items:center;font-size:23px;box-shadow:inset 0 -3px 0 #b9db6b}
+  .brand-name{font:900 18px Nunito,sans-serif;letter-spacing:-.7px}.brand-name span{color:#388657}.brand-sub{font-size:10px;color:#829085;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;margin-top:1px}
+  .stats{display:flex;gap:9px;flex-wrap:wrap;justify-content:flex-end}
+  .stat{min-width:112px;background:var(--glass);border:1px solid rgba(255,255,255,.72);border-radius:15px;padding:9px 13px;box-shadow:0 8px 26px #263b2a1c;backdrop-filter:blur(12px)}
+  .stat-label{display:flex;align-items:center;gap:6px;color:#819085;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:1px}.stat-value{font:900 19px Nunito,sans-serif;margin-top:1px}.stat-value.green{color:#28774c}.stat-value.orange{color:#d96e40}
+  .middle{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex:1;min-height:0;padding-top:13px}
+  .mission{width:218px;max-height:min(430px,55vh);overflow:hidden;pointer-events:auto;background:var(--glass);border:1px solid rgba(255,255,255,.75);border-radius:19px;padding:14px;box-shadow:0 12px 34px #263b2a20;backdrop-filter:blur(12px)}
+  .eyebrow{font-size:10px;text-transform:uppercase;letter-spacing:1.4px;color:#829085;font-weight:900}.mission h2{font:900 18px Nunito,sans-serif;margin:3px 0 2px}.mission .desc{font-size:11px;color:#7b897d;line-height:1.45;margin:0 0 11px}
+  .items{display:grid;gap:6px}.mission-item{display:flex;align-items:center;gap:8px;padding:7px 8px;background:#f0f3e9;border-radius:11px;border:1px solid transparent;transition:.2s}.mission-item.done{background:#e3f5df;border-color:#c7e9c2}.item-ico{width:29px;height:29px;border-radius:9px;background:#fff;display:grid;place-items:center;font-size:17px;flex:none}.item-name{font-size:11px;font-weight:800;flex:1}.item-qty{font:900 11px Nunito,sans-serif;color:#758174}.mission-item.done .item-qty{color:#308454}.progress-wrap{height:7px;background:#e8ecdf;border-radius:9px;overflow:hidden;margin-top:11px}.progress-fill{height:100%;width:0;background:linear-gradient(90deg,#80d99a,#c5e96e);border-radius:9px;transition:width .25s}.progress-caption{display:flex;justify-content:space-between;font-size:10px;color:#809080;font-weight:800;margin-top:6px}
+  .right-hint{align-self:flex-end;margin:0 4px 12px 0;background:rgba(23,37,30,.76);color:#f7f6e9;border:1px solid #ffffff20;border-radius:14px;padding:10px 13px;font-size:11px;line-height:1.45;backdrop-filter:blur(8px);text-align:right}.key{display:inline-grid;place-items:center;min-width:23px;height:22px;padding:0 5px;border-radius:6px;background:#f5f3e7;color:#24372a;font-size:10px;font-weight:900;box-shadow:0 2px 0 #c3c5b8;margin:0 2px}
+  .bottom{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+  .toast{max-width:min(460px,55vw);background:rgba(23,37,30,.86);border:1px solid #ffffff1b;color:#fff9e9;padding:11px 15px;border-radius:14px;font-size:12px;font-weight:700;box-shadow:0 8px 24px #18291e32;backdrop-filter:blur(10px);opacity:0;transform:translateY(7px);transition:.2s}.toast.show{opacity:1;transform:translateY(0)}
+  .nearby{min-width:240px;max-width:340px;background:var(--glass);border:1px solid #fff;border-radius:16px;padding:10px 13px;box-shadow:0 8px 25px #263b2a24;display:none}.nearby.show{display:block}.nearby-title{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:900}.nearby-sub{font-size:10px;color:#758276;margin-top:3px}.nearby-price{font:900 16px Nunito,sans-serif;color:#26774b;margin-top:2px}.nearby-price small{font:700 10px 'DM Sans',sans-serif;color:#829085}
+  .interact{pointer-events:auto;display:flex;align-items:center;gap:8px;background:#dafa9a;color:#1e3828;border:1px solid #ffffffb0;border-radius:15px;padding:12px 15px;font-weight:900;box-shadow:0 6px 0 #99bd5b,0 12px 26px #18291e25;opacity:.42;transform:translateY(-4px);transition:.15s}.interact.enabled{opacity:1;transform:translateY(0)}.interact kbd{background:#fff;border-radius:7px;padding:4px 7px;font-size:10px;box-shadow:0 2px 0 #cbd9b5}
+  .controls{position:fixed;inset:auto 0 0;display:none;justify-content:space-between;align-items:flex-end;padding:15px 16px;pointer-events:none;z-index:3}.stick{width:112px;height:112px;border-radius:50%;background:#fff7;border:2px solid #ffffffaa;box-shadow:0 6px 22px #17251e20;position:relative;pointer-events:auto;touch-action:none}.stick:after{content:'';position:absolute;width:44px;height:44px;left:32px;top:32px;border-radius:50%;background:#fff;border:1px solid #b5c8b5;box-shadow:0 3px 8px #17251e25}.stick-knob{position:absolute;z-index:1;width:39px;height:39px;left:35px;top:35px;border-radius:50%;background:#83d49a;border:2px solid #fff;box-shadow:0 3px 9px #17251e30;pointer-events:none}.touch-action{pointer-events:auto;width:72px;height:72px;border:0;border-radius:50%;background:#dafa9a;color:#203928;font-weight:1000;font-size:12px;box-shadow:0 5px 0 #99bd5b,0 10px 22px #17251e24}
+  .shade{position:fixed;inset:0;z-index:5;display:grid;place-items:center;padding:20px;background:linear-gradient(120deg,rgba(21,36,27,.78),rgba(22,37,28,.56));backdrop-filter:blur(7px);transition:opacity .25s}.shade.hidden{opacity:0;pointer-events:none}.modal{width:min(490px,100%);background:#fffaf0;border:1px solid #ffffff;border-radius:27px;padding:clamp(23px,4vw,37px);box-shadow:0 28px 90px #09150d80;text-align:center;position:relative;overflow:hidden}.modal:before{content:'';position:absolute;width:220px;height:220px;background:#eaf4d1;border-radius:50%;top:-130px;right:-75px}.modal-mark{position:relative;width:76px;height:76px;border-radius:24px;background:#dafa9a;display:grid;place-items:center;font-size:40px;margin:0 auto 14px;box-shadow:inset 0 -5px 0 #b9d96c}.modal h1{position:relative;font:1000 clamp(35px,7vw,48px)/1 Nunito,sans-serif;letter-spacing:-2px;margin:0}.modal h1 span{color:#388657}.modal .lead{position:relative;color:#758276;line-height:1.55;font-size:13px;max-width:360px;margin:12px auto 20px}.mission-preview{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:20px 0}.preview-item{background:#eff3e7;border-radius:13px;padding:10px 5px;font-size:10px;color:#748073;font-weight:800}.preview-item b{display:block;font-size:22px;margin-bottom:3px}.play{position:relative;width:100%;border:0;border-radius:15px;background:#8be0a1;color:#153522;padding:16px;font:1000 15px Nunito,sans-serif;box-shadow:0 5px 0 #56ae74;cursor:pointer;transition:.12s}.play:active{transform:translateY(3px);box-shadow:0 2px 0 #56ae74}.modal-foot{position:relative;font-size:10px;color:#9aa398;margin-top:14px;font-weight:700}
+  .end-title{font:1000 30px Nunito,sans-serif;margin:5px 0}.result-grid{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:18px 0}.result{background:#eff3e7;border-radius:13px;padding:12px}.result span{display:block;color:#809080;font-size:10px;font-weight:800;text-transform:uppercase}.result b{display:block;font:1000 22px Nunito,sans-serif;margin-top:2px}
+  @media(max-width:760px){.ui{padding:10px}.top{align-items:flex-start}.brand{padding:7px 9px;border-radius:13px}.brand-mark{width:31px;height:31px;font-size:18px}.brand-name{font-size:15px}.brand-sub{font-size:8px}.stats{gap:5px}.stat{min-width:75px;padding:7px 9px;border-radius:12px}.stat-label{font-size:8px;letter-spacing:.5px}.stat-value{font-size:15px}.middle{padding-top:8px}.mission{width:170px;padding:10px;border-radius:14px;max-height:44vh}.mission h2{font-size:15px}.mission .desc{font-size:9px;margin-bottom:7px}.items{gap:4px}.mission-item{padding:5px;gap:5px}.item-ico{width:24px;height:24px;font-size:14px}.item-name,.item-qty{font-size:9px}.right-hint{font-size:9px;padding:8px;margin-bottom:4px}.bottom{align-items:flex-end}.toast{font-size:10px;padding:9px 11px;max-width:62vw}.nearby{min-width:0;max-width:220px;padding:8px 10px}.nearby-title{font-size:10px}.nearby-price{font-size:14px}.interact{padding:10px 11px;font-size:11px}.controls{display:flex}.ui{padding-bottom:133px}.bottom{margin-bottom:0}}
+  @media(max-width:430px){.mission{width:145px}.stat{min-width:67px}.stat-value{font-size:13px}.stat-label{font-size:7px}.brand-sub{display:none}.right-hint{max-width:140px}.nearby{max-width:175px}.interact{padding:9px}.interact span{display:none}}
+
+/* PIXEL-ART DIRECTION: SNES / GBA-era grocery store */
+:root{--ink:#21182a;--muted:#b8b0a4;--cream:#f4edcf;--green:#b8dc9b;--green-dark:#335b42;--lime:#d9d66e;--orange:#edb76c;--line:#35283b;--glass:#282034;}
+html,body{background:#21182a;color:#f8f0d7;font-family:'VT323',monospace;image-rendering:pixelated}
+#game{background:#21182a;image-rendering:pixelated;}
+.ui{padding:10px;pointer-events:none}
+.top{align-items:flex-start;gap:8px}
+.brand{gap:8px;background:#32263b;border:3px solid #6b5265;border-radius:0;padding:7px 10px;box-shadow:4px 4px 0 #17101d;backdrop-filter:none;color:#f9f0d5}
+.brand-mark{width:32px;height:32px;border-radius:0;background:#d9c66e;box-shadow:inset -3px -3px 0 #aa874b;image-rendering:pixelated}
+.brand-name{font:16px 'Press Start 2P',monospace;letter-spacing:-1px}.brand-name span{color:#b5d987}.brand-sub{font:12px 'VT323',monospace;color:#d2c5a6;letter-spacing:1px}
+.stats{gap:6px}
+.stat{min-width:90px;background:#32263b;border:3px solid #6b5265;border-radius:0;padding:7px 9px;box-shadow:4px 4px 0 #17101d;backdrop-filter:none}
+.stat-label{font:9px 'Press Start 2P',monospace;color:#d7c99e;letter-spacing:0}.stat-value{font:20px 'VT323',monospace;color:#f8f0d7}.stat-value.green{color:#b7e58e}.stat-value.orange{color:#ffc76e}
+.middle{display:block;padding:0;flex:1;min-height:0}
+.mission{position:fixed;left:10px;bottom:10px;width:190px;max-height:270px;overflow:hidden;pointer-events:none;background:#21182a;border:3px solid #a88a70;border-radius:0;padding:8px;box-shadow:4px 4px 0 #130d19;backdrop-filter:none}
+.eyebrow{font:8px 'Press Start 2P',monospace;letter-spacing:0;color:#d9cb9d}.mission h2{font:12px 'Press Start 2P',monospace;color:#f6edcf;margin:7px 0}.mission .desc{display:none}
+.items{gap:3px}.mission-item{gap:6px;padding:3px 4px;background:#362a3c;border:1px solid #5e4a5f;border-radius:0}.mission-item.done{background:#324c3a;border-color:#92b47a}.item-ico{width:22px;height:22px;border-radius:0;background:#d6cba9;font-size:14px}.item-name{font:15px 'VT323',monospace;color:#f6edcf}.item-qty{font:14px 'VT323',monospace;color:#e0c58b}.mission-item.done .item-qty{color:#b7e58e}.progress-wrap{height:7px;background:#51404e;border-radius:0;margin-top:6px}.progress-fill{background:#b5d987;border-radius:0}.progress-caption{font:13px 'VT323',monospace;color:#d0c19b;margin-top:3px}
+.right-hint{position:fixed;top:72px;left:10px;align-self:auto;margin:0;background:#21182a;border:2px solid #70596c;border-radius:0;color:#eadfc0;padding:6px 8px;font:13px 'VT323',monospace;backdrop-filter:none;text-align:left;box-shadow:3px 3px 0 #130d19}
+.key{border-radius:0;background:#decf9e;color:#291d31;box-shadow:2px 2px 0 #8f795b;font:10px 'Press Start 2P',monospace}
+.bottom{position:fixed;left:0;right:0;bottom:0;align-items:flex-end;padding:10px;pointer-events:none}
+.toast{max-width:min(420px,45vw);background:#21182a;border:2px solid #9f856f;border-radius:0;color:#f8f0d7;padding:7px 10px;font:15px 'VT323',monospace;box-shadow:3px 3px 0 #130d19;backdrop-filter:none}
+.nearby{min-width:190px;max-width:255px;background:#21182a;border:3px solid #a88a70;border-radius:0;padding:7px 9px;box-shadow:4px 4px 0 #130d19}
+.nearby-title{font:11px 'Press Start 2P',monospace;color:#f6edcf}.nearby-sub{font:14px 'VT323',monospace;color:#d3c29c}.nearby-price{font:19px 'VT323',monospace;color:#b7e58e}.nearby-price small{font:13px 'VT323',monospace;color:#d3c29c}
+.interact{background:#d9d16d;color:#2b2331;border:3px solid #78664b;border-radius:0;padding:9px 11px;font:10px 'Press Start 2P',monospace;box-shadow:3px 3px 0 #17101d;opacity:.45}.interact.enabled{opacity:1;transform:none}.interact kbd{background:#fff3cf;border-radius:0;font:10px 'Press Start 2P',monospace;box-shadow:2px 2px 0 #9c8c68}
+.controls{padding:12px}.stick{border-radius:0;background:#34263b;border:3px solid #a88a70;box-shadow:3px 3px 0 #130d19}.stick:after{border-radius:0;background:#574052;border:2px solid #b5a17d;box-shadow:none}.stick-knob{border-radius:0;background:#b5d987;border:2px solid #ebebc9;box-shadow:2px 2px 0 #54734a}.touch-action{border-radius:0;background:#d9d16d;color:#2b2331;border:3px solid #78664b;box-shadow:3px 3px 0 #17101d;font:10px 'Press Start 2P',monospace}
+.shade{background:rgba(24,15,29,.84);backdrop-filter:none}.modal{background:#30243a;border:4px solid #a88a70;border-radius:0;color:#f8f0d7;box-shadow:6px 6px 0 #130d19}.modal:before{display:none}.modal-mark{border-radius:0;background:#d9d16d;box-shadow:inset -4px -4px 0 #a58c4e}.modal h1{font:20px 'Press Start 2P',monospace;letter-spacing:-1px}.modal h1 span{color:#b5d987}.modal .lead{color:#d7c9aa;font:18px 'VT323',monospace}.preview-item{border-radius:0;background:#433449;color:#e5d8b7;font:15px 'VT323',monospace}.preview-item b{font-size:22px}.play{border-radius:0;background:#b5d987;color:#213123;font:11px 'Press Start 2P',monospace;box-shadow:4px 4px 0 #587847}.modal-foot{color:#d0c19b;font:14px 'VT323',monospace}.end-title{font:15px 'Press Start 2P',monospace;color:#f6edcf}.result{border-radius:0;background:#433449}.result span{color:#d1c4a7;font:13px 'VT323',monospace}.result b{font:21px 'VT323',monospace;color:#b5d987}
+/* the arena itself is the entire product: no landing-page framing */
+@media(max-width:760px){.ui{padding:7px 7px 115px}.mission{left:7px;bottom:7px;width:152px;max-height:220px;padding:6px}.mission h2{font-size:9px}.mission-item{padding:2px;gap:4px}.item-ico{width:18px;height:18px;font-size:12px}.item-name,.item-qty{font-size:12px}.stat{min-width:68px;padding:5px 6px}.stat-label{font-size:7px}.stat-value{font-size:17px}.brand{padding:5px 7px}.brand-mark{width:25px;height:25px;font-size:17px}.brand-name{font-size:11px}.brand-sub{display:none}.right-hint{top:51px;left:7px;font-size:11px}.bottom{padding:7px}.nearby{min-width:155px;max-width:190px}.nearby-title{font-size:9px}.nearby-price{font-size:16px}.interact{padding:8px;font-size:8px}.toast{font-size:13px;max-width:50vw}}
+@media(max-width:430px){.mission{width:134px}.stat{min-width:61px}.stat-label{font-size:6px}.brand-name{font-size:9px}.right-hint{display:none}.nearby{max-width:150px}.interact span{display:none}}
+
+</style>
+</head>
+<body>
+<canvas id="game" aria-label="Jogo Market.io em duas dimensões"></canvas>
+<div class="ui">
+  <div class="top">
+    <div class="brand"><div class="brand-mark">🛒</div><div><div class="brand-name">market<span>.io</span></div><div class="brand-sub">a corrida das compras</div></div></div>
+    <div class="stats">
+      <div class="stat"><div class="stat-label">💵 orçamento</div><div class="stat-value green" id="money">R$ 90,00</div></div>
+      <div class="stat"><div class="stat-label">⏱️ tempo</div><div class="stat-value orange" id="time">02:00</div></div>
+      <div class="stat"><div class="stat-label">⭐ pontos</div><div class="stat-value" id="score">000</div></div>
+    </div>
+  </div>
+  <div class="middle">
+    <section class="mission">
+      <div class="eyebrow">missão do dia · 01</div><h2>Cesta econômica</h2><p class="desc">Complete a lista sem estourar o orçamento. Compare os preços por kg e litro!</p>
+      <div class="items" id="missionItems"></div>
+      <div class="progress-wrap"><div class="progress-fill" id="progress"></div></div>
+      <div class="progress-caption"><span id="progressLabel">0 de 7 produtos</span><span id="progressPct">0%</span></div>
+    </section>
+    <div class="right-hint"><div><span class="key">W</span><span class="key">A</span><span class="key">S</span><span class="key">D</span> mover</div><div style="margin-top:5px"><span class="key">E</span> pegar produto / passar no caixa</div></div>
+  </div>
+  <div class="bottom">
+    <div class="toast" id="toast">Bem-vindo ao mercado! Pegue os itens da sua lista.</div>
+    <div style="display:flex;align-items:flex-end;gap:8px"><div class="nearby" id="nearby"><div class="nearby-title" id="nearTitle">🛍️ Produto</div><div class="nearby-sub" id="nearSub">Aproxime-se para pegar</div><div class="nearby-price" id="nearPrice">R$ 0,00 <small>por unidade</small></div></div><button class="interact" id="interact"><kbd>E</kbd><span>PEGAR</span></button></div>
+  </div>
+</div>
+<div class="controls" id="touchControls"><div class="stick" id="stick"><div class="stick-knob" id="knob"></div></div><button class="touch-action" id="touchAction">PEGAR</button></div>
+<div class="shade" id="startScreen">
+  <div class="modal"><div class="modal-mark">🛒</div><h1>market<span>.io</span></h1><p class="lead">Seu desafio é montar a cesta mais econômica do mercado. Encontre os produtos, compare tamanhos e preços e chegue ao caixa antes do tempo acabar.</p><div class="mission-preview"><div class="preview-item"><b>🧺</b>7 itens na lista</div><div class="preview-item"><b>💵</b>R$ 90 de limite</div><div class="preview-item"><b>⏱️</b>2 minutos</div></div><button class="play" id="startBtn">COMEÇAR A PARTIDA →</button><div class="modal-foot">WASD / SETAS para andar · E para pegar · ESC para pausar</div></div>
+</div>
+<div class="shade hidden" id="endScreen"><div class="modal"><div class="modal-mark" id="endIcon">🏁</div><h2 class="end-title" id="endTitle">Cesta concluída!</h2><p class="lead" id="endText">Você conseguiu completar sua missão.</p><div class="result-grid"><div class="result"><span>Total gasto</span><b id="spent">R$ 0,00</b></div><div class="result"><span>Saldo restante</span><b id="remaining">R$ 0,00</b></div><div class="result"><span>Precisão</span><b id="accuracy">100%</b></div><div class="result"><span>Pontuação</span><b id="finalScore">0</b></div></div><button class="play" id="againBtn">JOGAR NOVAMENTE ↻</button></div></div>
+<script>
+(() => {
+  'use strict';
+  const canvas = document.getElementById('game');
+  const ctx = canvas.getContext('2d');
+  const $ = id => document.getElementById(id);
+  const spriteSheets = { player: new Image(), products: new Image() };
+  spriteSheets.player.src = './assets/player-128.webp';
+  spriteSheets.products.src = './assets/products-128.webp';
+  const productSpriteIndex = { rice:0, beans:1, milk:2, pasta:3, sugar:4, oil:5, apple:6 };
+  const WORLD = { w: 2200, h: 1580 };
+  const inventory = [
+    {id:'rice',name:'Arroz',icon:'🍚',target:2,unit:'kg',color:'#e8c36b'},
+    {id:'beans',name:'Feijão',icon:'🫘',target:2,unit:'kg',color:'#b87855'},
+    {id:'milk',name:'Leite',icon:'🥛',target:2,unit:'L',color:'#9fd8ed'},
+    {id:'pasta',name:'Macarrão',icon:'🍝',target:1,unit:'kg',color:'#efc15d'},
+    {id:'sugar',name:'Açúcar',icon:'🍬',target:2,unit:'kg',color:'#eee5cb'},
+    {id:'oil',name:'Óleo',icon:'🫒',target:1800,unit:'ml',color:'#e4c75b'},
+    {id:'apple',name:'Maçã',icon:'🍎',target:2,unit:'kg',color:'#e46c5e'}
+  ];
+  const packages = [
+    {id:'r1',type:'rice',label:'Arroz',amount:1,unit:'kg',price:7.49,x:330,y:270,color:'#e8c36b'},
+    {id:'r1b',type:'rice',label:'Arroz',amount:1,unit:'kg',price:7.49,x:470,y:450,color:'#e8c36b'},
+    {id:'r2',type:'rice',label:'Arroz',amount:2,unit:'kg',price:13.90,x:650,y:425,color:'#e8c36b'},
+    {id:'b1',type:'beans',label:'Feijão',amount:1,unit:'kg',price:8.99,x:1070,y:270,color:'#b87855'},
+    {id:'b1b',type:'beans',label:'Feijão',amount:1,unit:'kg',price:8.99,x:1240,y:450,color:'#b87855'},
+    {id:'b2',type:'beans',label:'Feijão',amount:2,unit:'kg',price:16.90,x:1430,y:425,color:'#b87855'},
+    {id:'m1',type:'milk',label:'Leite',amount:1,unit:'L',price:4.79,x:1780,y:270,color:'#9fd8ed'},
+    {id:'m1b',type:'milk',label:'Leite',amount:1,unit:'L',price:4.79,x:1900,y:900,color:'#9fd8ed'},
+    {id:'m2',type:'milk',label:'Leite',amount:2,unit:'L',price:8.90,x:1900,y:425,color:'#9fd8ed'},
+    {id:'p1',type:'pasta',label:'Macarrão',amount:.5,unit:'kg',price:3.49,x:330,y:720,color:'#efc15d'},
+    {id:'p1b',type:'pasta',label:'Macarrão',amount:.5,unit:'kg',price:3.49,x:470,y:905,color:'#efc15d'},
+    {id:'p2',type:'pasta',label:'Macarrão',amount:1,unit:'kg',price:6.50,x:650,y:875,color:'#efc15d'},
+    {id:'s1',type:'sugar',label:'Açúcar',amount:1,unit:'kg',price:4.99,x:1070,y:720,color:'#eee5cb'},
+    {id:'s1b',type:'sugar',label:'Açúcar',amount:1,unit:'kg',price:4.99,x:1240,y:905,color:'#eee5cb'},
+    {id:'s2',type:'sugar',label:'Açúcar',amount:2,unit:'kg',price:9.40,x:1430,y:875,color:'#eee5cb'},
+    {id:'o1',type:'oil',label:'Óleo',amount:900,unit:'ml',price:6.99,x:1780,y:720,color:'#e4c75b'},
+    {id:'o1b',type:'oil',label:'Óleo',amount:900,unit:'ml',price:6.99,x:1900,y:905,color:'#e4c75b'},
+    {id:'o2',type:'oil',label:'Óleo',amount:1800,unit:'ml',price:13.50,x:1840,y:1100,color:'#e4c75b'},
+    {id:'a1',type:'apple',label:'Maçã',amount:1,unit:'kg',price:7.90,x:330,y:1175,color:'#e46c5e'},
+    {id:'a1b',type:'apple',label:'Maçã',amount:1,unit:'kg',price:7.90,x:470,y:1350,color:'#e46c5e'},
+    {id:'a2',type:'apple',label:'Maçã',amount:2,unit:'kg',price:14.50,x:650,y:1320,color:'#e46c5e'}
+  ];
+  const racks = [
+    {x:190,y:330,w:650,h:88,aisle:'01',accent:'#b5c78a'},
+    {x:930,y:330,w:650,h:88,aisle:'02',accent:'#d6b77c'},
+    {x:1670,y:330,w:360,h:88,aisle:'03',accent:'#a9c5b7'},
+    {x:190,y:780,w:650,h:88,aisle:'04',accent:'#d6b77c'},
+    {x:930,y:780,w:650,h:88,aisle:'05',accent:'#b5c78a'},
+    {x:1670,y:780,w:360,h:88,aisle:'06',accent:'#a9c5b7'},
+    {x:190,y:1230,w:650,h:88,aisle:'07',accent:'#d6b77c'},
+    {x:930,y:1230,w:650,h:88,aisle:'08',accent:'#b5c78a'},
+    {x:1670,y:1230,w:360,h:88,aisle:'09',accent:'#a9c5b7'}
+  ];
+  const solids = racks.map(r => ({x:r.x,y:r.y,w:r.w,h:r.h}));
+  const state = { mode:'menu', time:120, score:0, money:75, spent:0, basket:{}, taken:new Set(), player:{x:1100,y:1460,r:19,face:0,speed:235,step:0}, bots:[], particles:[], keys:{}, camera:{x:0,y:0}, nearby:null, toastUntil:0, last:0, lastTimerValue:null, nearbyRenderKey:null, interactCooldown:0, touch:{x:0,y:0}, raf:0 };
+  const formatMoney = n => 'R$ '+n.toFixed(2).replace('.',',');
+  const totalPicked = () => inventory.reduce((n,p)=>n+(state.basket[p.id]||0),0);
+  const completedCount = () => inventory.filter(p=>(state.basket[p.id]||0)>=p.target).length;
+  const targetReached = p => (state.basket[p.id]||0)>=p.target;
+  const unitPrice = p => p.price / (p.amount / (p.unit==='g'?1000:p.unit==='ml'?1000:1));
+  const packageDisplayAmount = p => p.unit==='kg'&&p.amount===.5?'500g':p.unit==='ml'&&p.amount>=1000?`${(p.amount/1000).toLocaleString('pt-BR')}L`:`${p.amount}${p.unit}`;
+  const obstacles = () => solids;
+
+  function resize(){
+    const dpr = Math.min(window.devicePixelRatio||1,2);
+    canvas.width = Math.round(innerWidth*dpr); canvas.height = Math.round(innerHeight*dpr);
+    canvas.style.width = innerWidth+'px'; canvas.style.height = innerHeight+'px';
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+  }
+  window.addEventListener('resize',resize); resize();
+
+  function renderMission(){
+    $('missionItems').innerHTML = inventory.map(p=>{
+      const got=state.basket[p.id]||0, done=got>=p.target;
+      const targetLabel = p.unit==='ml' ? `${(p.target/1000).toLocaleString('pt-BR')}L` : `${p.target}${p.unit}`;
+      const gotLabel = p.unit==='ml' ? `${(got/1000).toLocaleString('pt-BR')}L` : `${got}${p.unit}`;
+      return `<div class="mission-item ${done?'done':''}"><div class="item-ico">${p.icon}</div><div class="item-name">${p.name}</div><div class="item-qty">${done?'✓':`${gotLabel} / ${targetLabel}`}</div></div>`;
+    }).join('');
+    const pct=Math.round(completedCount()/inventory.length*100);
+    $('progress').style.width=pct+'%'; $('progressLabel').textContent=`${completedCount()} de ${inventory.length} produtos`; $('progressPct').textContent=pct+'%';
+  }
+  function updateTimer(){const sec=Math.ceil(state.time);if(sec===state.lastTimerValue)return;state.lastTimerValue=sec;$('time').textContent=`${String(Math.floor(sec/60)).padStart(2,'0')}:${String(Math.max(0,sec%60)).padStart(2,'0')}`;}
+  function updateHUD(){
+    $('money').textContent=formatMoney(state.money); updateTimer(); $('score').textContent=String(state.score).padStart(3,'0'); renderMission();
+  }
+  function toast(text){const el=$('toast');el.textContent=text;el.classList.add('show');state.toastUntil=performance.now()+2600;}
+  function reset(){
+    state.mode='playing';state.time=120;state.score=0;state.money=90;state.spent=0;state.basket={};state.taken=new Set();state.player={x:1100,y:570,r:19,face:-Math.PI/2,speed:235,step:0};state.particles=[];
+    state.bots=[{x:440,y:560,color:'#e78a71',phase:.2,speed:36},{x:1290,y:600,color:'#83a5d4',phase:2,speed:42},{x:1840,y:1040,color:'#b18bcf',phase:4,speed:33},{x:780,y:1050,color:'#e0b65f',phase:1,speed:38}];
+    state.camera.x=0;state.camera.y=0;state.nearby=null;state.nearbyRenderKey=null;state.last=performance.now();state.lastTimerValue=null;updateHUD();toast('Encontre os 7 itens da lista e depois passe no caixa!');$('startScreen').classList.add('hidden');$('endScreen').classList.add('hidden');
+  }
+  function collides(x,y){
+    const r=state.player.r;
+    for(const s of obstacles()) if(x+r>s.x && x-r<s.x+s.w && y+r>s.y && y-r<s.y+s.h) return true;
+    return x<r+55||y<r+55||x>WORLD.w-r-55||y>WORLD.h-r-55;
+  }
+  function movePlayer(dt){
+    const k=state.keys;let dx=(k.right?1:0)-(k.left?1:0),dy=(k.down?1:0)-(k.up?1:0);
+    dx+=state.touch.x;dy+=state.touch.y;const len=Math.hypot(dx,dy);
+    if(len>1){dx/=len;dy/=len;}
+    const p=state.player;if(len>.04){p.face=Math.atan2(dy,dx);p.step+=dt*12;const nx=p.x+dx*p.speed*dt,ny=p.y+dy*p.speed*dt;if(!collides(nx,p.y))p.x=nx;if(!collides(p.x,ny))p.y=ny;}
+  }
+  function findNearby(){
+    let best=null,bestD=90;const p=state.player;
+    for(const pack of packages){if(state.taken.has(pack.id))continue;const d=Math.hypot(p.x-pack.x,p.y-pack.y);if(d<bestD){best=pack;bestD=d;}}
+    const checkout={id:'checkout',x:1100,y:1490};const dc=Math.hypot(p.x-checkout.x,p.y-checkout.y);if(dc<92&&completedCount()===inventory.length)return {type:'checkout',distance:dc};
+    return best;
+  }
+  function updateNearby(){
+    const n=findNearby();state.nearby=n;
+    const renderKey=!n?'none':n.type==='checkout'?`checkout-${completedCount()}`:n.id;
+    if(renderKey===state.nearbyRenderKey)return;state.nearbyRenderKey=renderKey;
+    const box=$('nearby'),btn=$('interact');
+    if(!n){box.classList.remove('show');btn.classList.remove('enabled');return;}
+    box.classList.add('show');btn.classList.add('enabled');
+    if(n.type==='checkout'){$('nearTitle').textContent='🧾 Caixa rápido';$('nearSub').textContent=completedCount()===inventory.length?'Sua lista está completa. Finalize a compra!':`Ainda faltam ${inventory.length-completedCount()} produtos na lista.`;$('nearPrice').innerHTML='FINALIZAR CESTA <small>· pressione E</small>';btn.querySelector('span').textContent='PASSAR NO CAIXA';}
+    else {const p=inventory.find(x=>x.id===n.type);const qtyLabel=packageDisplayAmount(n);const rate = n.unit==='kg'||n.unit==='L'?n.price/n.amount:n.unit==='ml'?n.price/(n.amount/1000):n.price/n.amount;$('nearTitle').textContent=`${p.icon} ${n.label} · ${qtyLabel}`;$('nearSub').textContent=`Preço da embalagem · ${formatMoney(n.price)}`;$('nearPrice').innerHTML=`${formatMoney(rate)} <small>por ${n.unit==='L'?'litro':n.unit==='kg'?'kg':n.unit==='ml'?'litro':'unidade'}</small>`;btn.querySelector('span').textContent='PEGAR PRODUTO';}
+  }
+  function addParticles(x,y,color,count=10){for(let i=0;i<count;i++){const a=Math.random()*Math.PI*2,s=35+Math.random()*110;state.particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.45+Math.random()*.45,max:.9,color,size:2+Math.random()*3});}}
+  function interact(){
+    if(state.mode!=='playing'||state.interactCooldown>0)return;state.interactCooldown=.18;
+    const n=state.nearby||findNearby();if(!n){toast('Chegue mais perto de um produto para pegá-lo.');return;}
+    if(n.type==='checkout'){if(completedCount()===inventory.length)finish(true);else toast(`Sua lista ainda não está completa: faltam ${inventory.length-completedCount()} produtos.`);return;}
+    const target=inventory.find(x=>x.id===n.type);const current=state.basket[target.id]||0;
+    if(current>=target.target){toast(`Você já colocou ${target.name} suficiente no carrinho.`);return;}
+    const next=current+n.amount;
+    if(next>target.target){toast(`Essa embalagem ultrapassa a quantidade pedida. Procure uma menor!`);return;}
+    if(n.price>state.money){toast('Seu orçamento não permite essa compra. Compare outra embalagem!');return;}
+    state.money-=n.price;state.spent+=n.price;state.basket[target.id]=next;state.taken.add(n.id);state.score+=Math.round(20 + Math.max(0,11-(n.price/(n.amount/(n.unit==='ml'?1000:1))))*2);
+    addParticles(n.x,n.y,n.color,13);updateHUD();updateNearby();
+    const rate=n.unit==='kg'||n.unit==='L'?n.price/n.amount:n.unit==='ml'?n.price/(n.amount/1000):n.price/n.amount;
+    toast(`${target.name} adicionado! ${formatMoney(rate)} por ${n.unit==='L'?'litro':n.unit==='kg'?'kg':n.unit==='ml'?'litro':'unidade'}.`);
+    if(completedCount()===inventory.length)toast('Lista completa! Encontre o caixa no início do mercado.');
+  }
+  function finish(success){
+    state.mode='ended';$('endIcon').textContent=success?'🏆':'⏰';$('endTitle').textContent=success?'Compra finalizada!':'Tempo esgotado!';$('endText').textContent=success?'Você montou sua cesta sem ultrapassar o orçamento. Mandou bem!':'O tempo acabou. Revise sua estratégia e tente novamente.';
+    $('spent').textContent=formatMoney(state.spent);$('remaining').textContent=formatMoney(state.money);$('accuracy').textContent=Math.round(completedCount()/inventory.length*100)+'%';$('finalScore').textContent=state.score+(success?100:0);$('endScreen').classList.remove('hidden');
+  }
+  function pause(){if(state.mode==='playing'){state.mode='paused';toast('Partida pausada · pressione ESC para continuar.');}else if(state.mode==='paused'){state.mode='playing';state.last=performance.now();toast('Bora continuar!');}}
+
+  function roundedRect(c,x,y,w,h,r,fill,stroke){c.beginPath();c.roundRect(x,y,w,h,r);if(fill){c.fillStyle=fill;c.fill();}if(stroke){c.strokeStyle=stroke;c.stroke();}}
+  function drawFloor(){
+    ctx.fillStyle='#e4e8d9';ctx.fillRect(0,0,WORLD.w,WORLD.h);
+    const tile=56;for(let y=0;y<WORLD.h;y+=tile){for(let x=0;x<WORLD.w;x+=tile){ctx.fillStyle=((x/tile+y/tile)%2===0)?'#e8ebdf':'#e2e7d9';ctx.fillRect(x,y,tile,tile);}}
+    ctx.fillStyle='#c9d3bc';ctx.fillRect(50,50,WORLD.w-100,75);
+    roundedRect(ctx,70,67,310,42,13,'#f9f6e9');ctx.fillStyle='#67806c';ctx.font='900 15px Nunito';ctx.fillText('HORTIFRUTI  ·  MERCADO FRESQUINHO',88,94);
+    roundedRect(ctx,1820,67,300,42,13,'#f9f6e9');ctx.fillStyle='#67806c';ctx.fillText('BEM-VINDO!  ·  BOAS COMPRAS',1840,94);
+    // checkout approach and floor signage
+    roundedRect(ctx,925,1370,350,115,22,'#d7dfca');ctx.fillStyle='#a8b79b';ctx.font='900 13px Nunito';ctx.textAlign='center';ctx.fillText('ÁREA DOS CAIXAS',1100,1410);ctx.textAlign='left';
+    for(let i=0;i<4;i++){roundedRect(ctx,970+i*78,1430,60,27,8,i%2?'#e9bd7b':'#f8e5bd');ctx.fillStyle='#8c856d';ctx.font='800 9px Nunito';ctx.textAlign='center';ctx.fillText('CAIXA '+(i+1),1000+i*78,1447);}ctx.textAlign='left';
+    // aisle signs
+    racks.forEach((r,i)=>{roundedRect(ctx,r.x+12,r.y-44,94,28,8,'#f7f4e7','#d8ddcb');ctx.fillStyle='#70816e';ctx.font='900 11px Nunito';ctx.fillText('CORREDOR '+r.aisle, r.x+22,r.y-25);});
+  }
+  function drawRack(r){
+    ctx.save();ctx.shadowColor='#34442e28';ctx.shadowBlur=15;ctx.shadowOffsetY=7;roundedRect(ctx,r.x,r.y,r.w,r.h,13,'#b7a17c');ctx.restore();
+    roundedRect(ctx,r.x+5,r.y+5,r.w-10,r.h-10,10,'#e5d8b8');
+    // shelves and product blocks
+    for(let row=0;row<2;row++){
+      const sy=r.y+13+row*34;roundedRect(ctx,r.x+12,sy,r.w-24,25,6,row===0?'#f2e8d1':'#d5c7a7');
+      const count=Math.floor((r.w-40)/36);for(let i=0;i<count;i++){
+        const xx=r.x+20+i*36;const hh=11+(i%3)*3;const col=['#e5a16e','#84b7a0','#e5cb79','#91a7cb','#d38b8b','#c0a1ca'][((i*3+row*2+Math.round(r.x))%6)];
+        roundedRect(ctx,xx,sy+13-hh,23,hh,4,col);roundedRect(ctx,xx+4,sy+15-hh,4,3,2,'#ffffff88');
+      }
+    }
+    roundedRect(ctx,r.x+r.w/2-38,r.y+34,76,18,6,'#9a8665');ctx.fillStyle='#fff7e6';ctx.font='800 8px Nunito';ctx.textAlign='center';ctx.fillText('PRATELEIRA',r.x+r.w/2,r.y+46);ctx.textAlign='left';
+  }
+  function drawPackage(p){
+    if(state.taken.has(p.id))return;const near=state.nearby&&state.nearby.id===p.id;
+    ctx.save();ctx.translate(p.x,p.y);ctx.shadowColor='#263c2c38';ctx.shadowBlur=near?17:9;ctx.shadowOffsetY=5;
+    roundedRect(ctx,-20,-22,40,44,9,p.color,near?'#fff':'#ffffffaa');ctx.restore();
+    roundedRect(ctx,p.x-15,p.y-15,30,30,7,'#ffffffb8');ctx.fillStyle='#4d5b42';ctx.font='900 16px Nunito';ctx.textAlign='center';const icon=inventory.find(i=>i.id===p.type).icon;ctx.fillText(icon,p.x,p.y+6);ctx.textAlign='left';
+    if(near){roundedRect(ctx,p.x-38,p.y-48,76,19,7,'#263b2c');ctx.fillStyle='#f9f6e9';ctx.font='800 9px Nunito';ctx.textAlign='center';ctx.fillText(formatMoney(p.price),p.x,p.y-35);ctx.textAlign='left';}
+  }
+  function drawBot(b){
+    const t=performance.now()/1000;const x=b.x+Math.sin(t*b.speed*.018+b.phase)*19,y=b.y+Math.cos(t*b.speed*.014+b.phase*.8)*15;
+    ctx.save();ctx.translate(x,y);ctx.fillStyle='#233a2a2a';ctx.beginPath();ctx.ellipse(0,15,21,8,0,0,Math.PI*2);ctx.fill();
+    // shopper body
+    ctx.fillStyle=b.color;ctx.beginPath();ctx.arc(0,-1,13,0,Math.PI*2);ctx.fill();ctx.fillStyle='#f4d2af';ctx.beginPath();ctx.arc(0,-13,9,0,Math.PI*2);ctx.fill();ctx.fillStyle='#435348';ctx.beginPath();ctx.arc(-3,-15,1.2,0,Math.PI*2);ctx.arc(3,-15,1.2,0,Math.PI*2);ctx.fill();
+    ctx.strokeStyle='#88795d';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(11,5);ctx.lineTo(22,12);ctx.lineTo(24,25);ctx.stroke();roundedRect(ctx,14,15,18,12,3,'#e6c58b','#aa8b61');ctx.restore();
+  }
+  function drawPlayer(){
+    const p=state.player;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.face+Math.PI/2);
+    ctx.fillStyle='#263a2a30';ctx.beginPath();ctx.ellipse(0,20,28,12,0,0,Math.PI*2);ctx.fill();
+    // cart frame and basket
+    ctx.strokeStyle='#536753';ctx.lineWidth=4;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-8,2);ctx.lineTo(-17,19);ctx.lineTo(18,19);ctx.lineTo(12,3);ctx.stroke();ctx.strokeStyle='#e2a45d';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-8,-4);ctx.lineTo(-15,8);ctx.stroke();
+    roundedRect(ctx,-15,-4,30,23,6,'#8bd99c','#3c8a58');ctx.fillStyle='#eaf6df';ctx.fillRect(-10,0,20,3);ctx.fillStyle='#34794c';ctx.font='900 8px Nunito';ctx.textAlign='center';ctx.fillText('IO',0,13);
+    ctx.fillStyle='#2e4332';ctx.beginPath();ctx.arc(-9,22,4,0,Math.PI*2);ctx.arc(12,22,4,0,Math.PI*2);ctx.fill();
+    // shopper head
+    ctx.fillStyle='#f0c6a0';ctx.beginPath();ctx.arc(0,-15,12,0,Math.PI*2);ctx.fill();ctx.fillStyle='#66503e';ctx.beginPath();ctx.arc(0,-20,12,Math.PI,Math.PI*2);ctx.fill();ctx.fillRect(-11,-20,22,5);ctx.fillStyle='#344737';ctx.beginPath();ctx.arc(-4,-14,1.4,0,Math.PI*2);ctx.arc(4,-14,1.4,0,Math.PI*2);ctx.fill();
+    ctx.restore();
+  }
+  function drawCheckout(){
+    const x=1100,y=1500;ctx.save();ctx.shadowColor='#263b2b33';ctx.shadowBlur=13;ctx.shadowOffsetY=6;roundedRect(ctx,x-74,y-22,148,45,12,'#729879','#4e7356');ctx.restore();roundedRect(ctx,x-61,y-14,122,29,7,'#e6ebd8');ctx.fillStyle='#3b5d43';ctx.font='900 13px Nunito';ctx.textAlign='center';ctx.fillText('CAIXA  EXPRESSO',x,y+5);ctx.textAlign='left';
+  }
+  function drawParticles(dt){for(let i=state.particles.length-1;i>=0;i--){const p=state.particles[i];p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.94;p.vy*=.94;if(p.life<=0){state.particles.splice(i,1);continue;}ctx.globalAlpha=Math.min(1,p.life/p.max);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;}}
+  function render(dt){
+    const viewW=innerWidth,viewH=innerHeight;ctx.clearRect(0,0,viewW,viewH);
+    const cam=state.camera,p=state.player;const targetX=Math.max(0,Math.min(WORLD.w-viewW,p.x-viewW/2)),targetY=Math.max(0,Math.min(WORLD.h-viewH,p.y-viewH/2));cam.x+=(targetX-cam.x)*Math.min(1,dt*5);cam.y+=(targetY-cam.y)*Math.min(1,dt*5);
+    ctx.save();ctx.translate(-Math.round(cam.x),-Math.round(cam.y));drawFloor();racks.forEach(drawRack);drawCheckout();packages.forEach(drawPackage);state.bots.forEach(drawBot);drawPlayer();drawParticles(dt);ctx.restore();
+  }
+  function update(dt){if(state.mode!=='playing')return;state.time-=dt;state.interactCooldown=Math.max(0,state.interactCooldown-dt);if(state.time<=0){state.time=0;updateHUD();finish(false);return;}movePlayer(dt);updateNearby();updateTimer();if(performance.now()>state.toastUntil)$('toast').classList.remove('show');}
+  function loop(now){const dt=Math.min(.04,(now-state.last)/1000||0);state.last=now;if(state.mode==='playing')update(dt);render(dt);state.raf=requestAnimationFrame(loop);}
+  function keyDown(e){const key=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(key))e.preventDefault();if(key==='w'||key==='arrowup')state.keys.up=true;if(key==='s'||key==='arrowdown')state.keys.down=true;if(key==='a'||key==='arrowleft')state.keys.left=true;if(key==='d'||key==='arrowright')state.keys.right=true;if(key==='e'||key===' '){if(state.mode==='playing')interact();}if(key==='escape'){if(state.mode==='playing'||state.mode==='paused')pause();}}
+  function keyUp(e){const key=e.key.toLowerCase();if(key==='w'||key==='arrowup')state.keys.up=false;if(key==='s'||key==='arrowdown')state.keys.down=false;if(key==='a'||key==='arrowleft')state.keys.left=false;if(key==='d'||key==='arrowright')state.keys.right=false;}
+  window.addEventListener('keydown',keyDown);window.addEventListener('keyup',keyUp);window.addEventListener('blur',()=>{state.keys={};state.touch={x:0,y:0};});
+  $('startBtn').addEventListener('click',reset);$('againBtn').addEventListener('click',reset);$('interact').addEventListener('click',interact);$('touchAction').addEventListener('click',interact);
+  const stick=$('stick'),knob=$('knob');let pointer=null;
+  function stickMove(e){const r=stick.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy;const m=Math.hypot(dx,dy),lim=34;if(m>lim){dx=dx/m*lim;dy=dy/m*lim;}state.touch={x:dx/lim,y:dy/lim};knob.style.transform=`translate(${dx}px,${dy}px)`;}
+  stick.addEventListener('pointerdown',e=>{pointer=e.pointerId;stick.setPointerCapture(pointer);stickMove(e);});stick.addEventListener('pointermove',e=>{if(pointer===e.pointerId)stickMove(e);});const stickEnd=()=>{pointer=null;state.touch={x:0,y:0};knob.style.transform='translate(0,0)';};stick.addEventListener('pointerup',stickEnd);stick.addEventListener('pointercancel',stickEnd);
+  $('touchControls').style.display=('ontouchstart' in window||navigator.maxTouchPoints>0)?'flex':'none';
+
+  // --- Pixel-art market renderer inspired by the supplied reference ---
+  function resize(){
+    const w=Math.max(320,Math.ceil(window.innerWidth/2)),h=Math.max(240,Math.ceil(window.innerHeight/2));
+    canvas.width=w;canvas.height=h;canvas.style.width=window.innerWidth+'px';canvas.style.height=window.innerHeight+'px';
+    canvas.style.imageRendering='pixelated';ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=false;
+  }
+  const pixelMap = [
+    {x:145,y:300,w:235,h:112,aisle:'01',accent:'#cf9e5e'},
+    {x:470,y:300,w:235,h:112,aisle:'02',accent:'#c78e58'},
+    {x:800,y:300,w:310,h:112,aisle:'03',accent:'#c89a61'},
+    {x:145,y:745,w:235,h:112,aisle:'04',accent:'#c78e58'},
+    {x:470,y:745,w:235,h:112,aisle:'05',accent:'#c89a61'},
+    {x:800,y:745,w:310,h:112,aisle:'06',accent:'#c78e58'},
+    {x:1300,y:745,w:300,h:112,aisle:'07',accent:'#c89a61'},
+    {x:70,y:510,w:100,h:230,aisle:'08',accent:'#c78e58'},
+    {x:1160,y:300,w:95,h:230,aisle:'09',accent:'#c89a58'},
+    {x:1700,y:300,w:340,h:112,aisle:'10',accent:'#c89a58'},
+    {x:1700,y:520,w:340,h:112,aisle:'11',accent:'#c89a58'},
+    {x:1700,y:745,w:340,h:112,aisle:'12',accent:'#c89a58'},
+    {x:430,y:1060,w:110,h:230,aisle:'13',accent:'#c78e58'},
+    {x:740,y:1060,w:110,h:230,aisle:'14',accent:'#c78e58'},
+    {x:1050,y:1060,w:110,h:230,aisle:'15',accent:'#c78e58'}
+  ];
+  function applyPixelMap(){
+    racks.splice(0,racks.length,...pixelMap);
+    solids.splice(0,solids.length,...pixelMap.map(r=>({x:r.x,y:r.y,w:r.w,h:r.h})));
+    const pos={r1:[205,355],r1b:[265,355],r2:[325,355],b1:[530,355],b1b:[590,355],b2:[650,355],m1:[865,355],m1b:[925,355],m2:[1045,355],p1:[205,800],p1b:[265,800],p2:[325,800],s1:[530,800],s1b:[590,800],s2:[650,800],o1:[865,800],o1b:[925,800],o2:[1045,800],a1:[1380,800],a1b:[1450,800],a2:[1520,800]};
+    packages.forEach(p=>{if(pos[p.id]){p.x=pos[p.id][0];p.y=pos[p.id][1];}});
+  }
+  function px(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h));}
+  function ptxt(text,x,y,size=16,color='#fff4d5',align='left'){ctx.fillStyle=color;ctx.font=`${size}px 'VT323',monospace`;ctx.textAlign=align;ctx.fillText(text,x,y);ctx.textAlign='left';}
+  function wall(x,y,w,h){px(x,y,w,h,'#24172a');px(x+5,y+5,w-10,h-10,'#63414a');px(x+8,y+8,w-16,h-13,'#8f665d');for(let bx=x+12;bx<x+w-15;bx+=48){px(bx,y+8,3,h-18,'#4f3545');}px(x+7,y+8,w-14,4,'#c69a73');}
+  function drawFloor(){
+    px(0,0,WORLD.w,WORLD.h,'#24172a');
+    const areas=[{x:30,y:38,w:545,h:1035,a:'#79777c',b:'#74727a'},{x:555,y:38,w:1095,h:1470,a:'#c9d9c6',b:'#c3d4bf'},{x:1630,y:38,w:535,h:1320,a:'#8c705c',b:'#836852'}];
+    for(const a of areas){for(let y=a.y;y<a.y+a.h;y+=32)for(let x=a.x;x<a.x+a.w;x+=32){const v=(Math.floor(x/32)+Math.floor(y/32))%2;px(x,y,32,32,v?a.a:a.b);if((x*3+y*7)%19===0)px(x+7,y+9,3,2,'#e2dfce55');}}
+    // Floor transitions and deep plum voids / structural walls.
+    wall(20,10,540,38);wall(560,10,1085,38);wall(1640,10,545,38);wall(20,1010,500,48);wall(1640,1315,545,48);wall(20,1050,490,300);wall(1640,1350,545,220);
+    wall(535,35,28,1000);wall(1615,35,28,1310);
+    // Metal shutter and checkout equipment on the top-left wall.
+    px(70,62,255,82,'#433747');px(78,68,239,66,'#8f8290');for(let y=74;y<132;y+=8)px(82,y,231,3,'#554451');px(335,58,115,112,'#9a5a3f');px(345,68,95,92,'#d0a44c');px(367,80,48,60,'#30313a');px(374,87,34,43,'#62705c');px(381,96,20,22,'#252b2a');px(371,133,39,8,'#b9b8a1');
+    // Yellow refrigerator / drinks wall at upper center.
+    px(595,48,370,118,'#d1a83d');px(605,56,350,102,'#e7bd50');
+    for(let i=0;i<5;i++){px(965+i*58,47,51,145,'#a5b3a7');px(970+i*58,52,41,135,'#dfe4d3');for(let j=0;j<4;j++){px(974+i*58,60+j*31,33,22,'#72858a');ptxt('1L',991+i*58,78+j*31,15,'#fff4d5','center');}}
+    // Right-side wooden shelving wall and dark display cases.
+    px(1670,40,495,190,'#8a4b3d');px(1682,48,480,172,'#a95f47');
+    for(let i=0;i<2;i++){const x=1700+i*230;px(x,72,190,30,'#372637');px(x+5,78,180,18,'#241c2b');for(let j=0;j<3;j++){px(x+j*62,118,56,82,'#57353c');px(x+j*62+5,123,46,70,'#203d34');}}
+    // Small signage and tile markings.
+    ptxt('MERCADO BOM PREÇO',610,210,17,'#526d58');ptxt('HORTIFRUTI',1335,690,16,'#526d58');ptxt('CAIXAS',980,1450,19,'#526d58');
+    for(let i=0;i<24;i++){const x=600+(i*79)%950,y=450+(i*137)%850;px(x,y,3,3,'#f2f2dc');}
+    // Bottom-right double doors.
+    px(1850,1360,145,130,'#472a35');px(1858,1368,62,112,'#b07c6c');px(1925,1368,62,112,'#a87363');px(1864,1375,49,84,'#d2b49a');px(1931,1375,49,84,'#cda890');px(1905,1420,5,8,'#e8d394');px(1972,1420,5,8,'#e8d394');
+  }
+  function drawRack(r){
+    // Prateleiras em madeira, com nichos grandes e profundos para destacar cada produto.
+    px(r.x+7,r.y+13,r.w,r.h,'#39242f');
+    px(r.x,r.y+5,r.w,r.h-7,'#754538');
+    px(r.x+4,r.y+9,r.w-8,r.h-18,'#a96d48');
+    px(r.x+7,r.y+12,r.w-14,8,'#e4b879');
+    px(r.x+7,r.y+r.h-18,r.w-14,11,'#57333a');
+    px(r.x+7,r.y+r.h-18,r.w-14,3,'#e0a76a');
+    const count=Math.max(1,Math.floor((r.w-18)/60));
+    const gap=(r.w-18)/count;
+    for(let i=0;i<count;i++){
+      const x=Math.round(r.x+9+i*gap),w=Math.round(gap-3);
+      px(x,r.y+21,w,r.h-43,'#50333a');
+      px(x+3,r.y+24,w-6,r.h-50,'#71483d');
+      px(x+4,r.y+25,w-8,3,'#dba56d');
+      px(x+4,r.y+r.h-26,w-8,4,'#3e2931');
+      // Pequenos veios da madeira e parafusos dão volume sem competir com as embalagens.
+      px(x+7,r.y+34,Math.max(4,w-14),2,'#9c694d');
+      px(x+7,r.y+r.h-34,Math.max(4,w-14),2,'#8d5d43');
+      px(x+4,r.y+29,2,2,'#f1ce91');px(x+w-6,r.y+29,2,2,'#f1ce91');
+    }
+    px(r.x+2,r.y+2,r.w-4,5,'#f0c98c');
+    px(r.x+3,r.y+r.h-8,r.w-6,6,'#38242d');
+    ptxt(r.aisle,r.x+12,r.y+r.h+22,15,'#fff1cd');
+  }
+  function drawPackageFallback(p){
+    if(state.taken.has(p.id))return;
+    const near=state.nearby&&state.nearby.id===p.id;
+    const inv=inventory.find(i=>i.id===p.type);
+    const x=Math.round(p.x),y=Math.round(p.y);
+    const amount=packageDisplayAmount(p);
+    // Um nicho escuro separa a silhueta do produto da madeira ao redor.
+    px(x-29,y-34,58,80,'#39242d');
+    px(x-26,y-31,52,74,'#d2a06a');
+    px(x-23,y-28,46,67,'#694238');
+    px(x-21,y-26,42,61,'#4a3035');
+    px(x-20,y+31,40,5,'#b77a4e');
+    // Silhuetas e rótulos são construídos com blocos deliberados, como sprites 16-bit.
+    if(p.type==='rice'){
+      // Saco de arroz creme com faixa verde.
+      px(x-15,y-24,30,5,'#f6e8c6');px(x-19,y-19,38,7,'#f6e8c6');px(x-21,y-12,42,33,'#efe0b6');px(x-18,y+18,36,7,'#e8d4a5');
+      px(x-17,y-13,34,4,'#fff5dc');px(x-20,y-7,40,21,'#2f754b');px(x-18,y-4,36,15,'#3e9360');
+      px(x-13,y-1,26,3,'#e9f0cd');px(x-9,y+4,6,4,'#f7f0d6');px(x+1,y+4,7,4,'#f7f0d6');px(x-5,y+10,13,3,'#f7f0d6');
+      px(x-17,y+16,6,5,'#e7d7b1');px(x+11,y+16,6,5,'#e7d7b1');
+    }else if(p.type==='beans'){
+      // Pacote vermelho com janela de feijões.
+      px(x-19,y-25,38,7,'#a92334');px(x-21,y-18,42,8,'#d83f42');px(x-19,y-10,38,37,'#ead2a9');px(x-21,y+22,42,7,'#a92334');
+      px(x-16,y-7,32,28,'#c58b62');px(x-13,y-5,26,24,'#8d5039');
+      for(let i=0;i<9;i++){const bx=x-10+(i%3)*9,by=y-1+Math.floor(i/3)*7;px(bx,by,6,4,'#62372e');px(bx+1,by,3,2,'#b97c57');}
+      px(x-8,y-15,16,3,'#fff0d1');px(x-7,y+24,14,2,'#efc69a');
+    }else if(p.type==='milk'){
+      // Caixa de leite com topo triangular, tampa e selo azul.
+      px(x-16,y-27,32,5,'#f3f1df');px(x-20,y-22,40,8,'#dce7e5');px(x-15,y-30,30,4,'#f7f8ef');
+      px(x-20,y-14,40,42,'#eaf0e8');px(x-17,y-11,34,35,'#f7f6e9');
+      px(x-20,y-14,40,12,'#2387c8');px(x-17,y+14,34,14,'#2387c8');px(x-15,y+2,30,8,'#fefbf0');
+      px(x-5,y-31,10,5,'#246fa8');px(x-3,y-33,6,3,'#5bb9e9');
+      px(x-7,y+3,5,5,'#28313d');px(x+3,y+3,5,5,'#28313d');px(x-5,y+8,10,4,'#ee9b91');
+      px(x+13,y-10,4,32,'#c6d8e1');
+    }else if(p.type==='pasta'){
+      // Pacote transparente de macarrão com topo vermelho e fios dourados.
+      px(x-19,y-25,38,7,'#bd303c');px(x-21,y-18,42,6,'#e84c3e');px(x-19,y-12,38,38,'#e8b84f');px(x-21,y+25,42,6,'#c6383d');
+      px(x-15,y-9,30,30,'#f5d477');for(let i=0;i<7;i++)px(x-11+i*3,y-7,2,27,'#c68a37');
+      px(x-14,y-14,28,4,'#fff0bd');px(x-10,y+9,20,6,'#a92d35');px(x-8,y+11,16,2,'#f6dfa0');
+      px(x-16,y-21,5,3,'#ffb18b');px(x+11,y-21,5,3,'#ffb18b');
+    }else if(p.type==='sugar'){
+      // Saco de açúcar branco com lacre azul e cristal em destaque.
+      px(x-18,y-25,36,7,'#477fb5');px(x-21,y-18,42,8,'#f0e5ce');px(x-19,y-10,38,36,'#f8f0dc');px(x-21,y+22,42,7,'#416fa7');
+      px(x-15,y-7,30,24,'#e8dfca');px(x-11,y-3,22,16,'#316fa9');
+      px(x-5,y+1,10,3,'#fffdf0');px(x-8,y+4,16,3,'#fffdf0');px(x-4,y+7,8,3,'#fffdf0');
+      px(x-16,y-14,32,3,'#fff9e9');px(x-14,y+18,28,3,'#fff9e9');
+    }else if(p.type==='oil'){
+      // Garrafa amarela com gargalo, tampa e gomos laterais.
+      px(x-6,y-30,12,5,'#f3d66b');px(x-7,y-25,14,5,'#b77b25');px(x-12,y-20,24,7,'#e8a92f');px(x-17,y-13,34,8,'#ffd54f');px(x-18,y-5,36,22,'#e6a81d');px(x-15,y+17,30,9,'#c98316');
+      px(x-12,y-10,24,25,'#ffdc58');px(x-13,y-3,26,3,'#ffe98a');px(x-13,y+7,26,3,'#c9861c');
+      px(x-11,y-1,22,13,'#f8edc8');px(x-8,y+1,16,9,'#fff9df');
+      for(let i=0;i<5;i++)px(x-13+i*6,y-11,3,18,'#f2bd3f');
+      px(x-4,y+3,8,3,'#6e5428');px(x-2,y+6,4,3,'#6e5428');
+    }else if(p.type==='apple'){
+      // Caixote baixo com maçãs individuais e folhas visíveis.
+      px(x-22,y-13,44,35,'#8b4e32');px(x-19,y-10,38,27,'#c17a43');
+      const fruits=[[-11,-6],[1,-8],[12,-5],[-6,7],[8,8]];
+      fruits.forEach(([dx,dy],i)=>{px(x+dx-5,y+dy-5,10,10,i%2?'#d9343d':'#f14a45');px(x+dx-2,y+dy-8,5,4,'#5b8e48');px(x+dx-3,y+dy-3,3,3,'#ff9d78');});
+      px(x-24,y+18,48,7,'#a95e38');px(x-20,y+20,40,3,'#e3a05a');
+      px(x-18,y-16,36,4,'#e7ae66');
+    }
+    // Identificação grande e legível em cada embalagem.
+    const labelMap={rice:'ARROZ',beans:'FEIJÃO',milk:'LEITE',pasta:'MASSA',sugar:'AÇÚCAR',oil:'ÓLEO',apple:'MAÇÃ'};
+    px(x-25,y+34,50,18,'#f4e8c7');px(x-23,y+36,46,14,'#fff7df');
+    ptxt(amount,x,y+47,19,'#302632','center');
+    // O preço aparece em uma etiqueta separada quando o jogador se aproxima.
+    if(near){px(x-43,y-55,86,20,'#271b2d');px(x-40,y-52,80,14,'#f2d979');ptxt(formatMoney(p.price),x,y-41,17,'#302632','center');px(x-34,y-34,68,3,'#f9e9a6');}
+  }
+  function drawPackage(p){
+    if(state.taken.has(p.id))return;
+    const near=state.nearby&&state.nearby.id===p.id;
+    const x=Math.round(p.x),y=Math.round(p.y);
+    const amount=packageDisplayAmount(p);
+    const sheet=spriteSheets.products;
+    if(!sheet.complete||!sheet.naturalWidth){drawPackageFallback(p);return;}
+    // Dedicated recessed cubby gives every 128px product frame its own silhouette area.
+    px(x-29,y-45,58,83,'#39242d');
+    px(x-26,y-42,52,77,'#d2a06a');
+    px(x-23,y-39,46,70,'#694238');
+    px(x-21,y-37,42,66,'#4a3035');
+    px(x-20,y+28,40,5,'#b77a4e');
+    const frame=productSpriteIndex[p.type]??0;
+    const sx=(frame%4)*128,sy=Math.floor(frame/4)*128;
+    ctx.save();
+    ctx.imageSmoothingEnabled=false;
+    // Each shelf object is drawn from its own 128×128 source cell, not emoji or approximated geometry.
+    ctx.drawImage(sheet,sx,sy,128,128,x-34,y-47,68,79);
+    ctx.restore();
+    // Large cream amount ticket remains outside the transparent sprite art for instant recognition.
+    px(x-23,y+34,46,18,'#6a4235');
+    px(x-21,y+32,42,18,'#f4e8c7');
+    px(x-19,y+34,38,14,'#fff7df');
+    ptxt(amount,x,y+46,18,'#302632','center');
+    if(near){
+      px(x-44,y-66,88,20,'#271b2d');
+      px(x-41,y-63,82,14,'#f2d979');
+      ptxt(formatMoney(p.price),x,y-52,17,'#302632','center');
+      px(x-34,y-36,68,3,'#f9e9a6');
+    }
+  }
+  function drawPlayer(){
+    const p=state.player,sheet=spriteSheets.player;
+    if(!sheet.complete||!sheet.naturalWidth){drawPlayerFallback();return;}
+    const x=Math.round(p.x),y=Math.round(p.y);
+    const moving=state.keys.up||state.keys.down||state.keys.left||state.keys.right||Math.abs(state.touch.x)>.05||Math.abs(state.touch.y)>.05;
+    const angle=p.face||0;
+    let row;
+    if(Math.abs(Math.cos(angle))>Math.abs(Math.sin(angle))) row=Math.cos(angle)>=0?2:1;
+    else row=Math.sin(angle)>=0?0:3;
+    const frame=moving?(Math.floor(p.step/2)%4):0;
+    // Anchor bottom-center at the player's collision position; frames share the same 128×128 cell.
+    px(x-24,y+13,48,7,'#4b3d4c66');
+    ctx.save();
+    ctx.imageSmoothingEnabled=false;
+    ctx.drawImage(sheet,frame*128,row*128,128,128,x-48,y-101,96,112);
+    ctx.restore();
+  }
+  function drawBot(b,index){
+    const t=performance.now()/1000,x=b.x+Math.sin(t*b.speed*.018+b.phase)*16,y=b.y+Math.cos(t*b.speed*.014+b.phase*.8)*12;
+    px(x-13,y+20,28,5,'#43303c66');
+    // pixel trolley beside each shopper
+    px(x+13,y+8,19,3,'#59494b');px(x+28,y+8,3,19,'#59494b');px(x+14,y+12,13,10,'#9f7451');px(x+17,y+15,7,5,'#d5ad70');px(x+14,y+28,4,4,'#302733');px(x+27,y+28,4,4,'#302733');
+    px(x-10,y-4,20,22,b.color||'#7596b9');px(x-7,y-16,14,14,'#edc7a6');px(x-8,y-19,16,6,index%2?'#d6d6cb':'#684c42');px(x-10,y-14,4,5,index%2?'#d6d6cb':'#684c42');px(x-4,y-9,2,2,'#342a2c');px(x+3,y-9,2,2,'#342a2c');px(x-5,y+18,5,7,'#3d3440');px(x+2,y+18,5,7,'#3d3440');
+  }
+  function drawPlayerFallback(){
+    const p=state.player,x=Math.round(p.x),y=Math.round(p.y),walk=Math.floor(p.step)%2;
+    px(x-16,y+26,34,6,'#4b3d4c66');
+    // shoes and legs
+    px(x-10,y+17+(walk?2:0),8,10,'#343043');px(x+2,y+17+(walk?0:2),8,10,'#343043');px(x-12,y+24+(walk?2:0),10,4,'#1f1c2a');px(x+1,y+24+(walk?0:2),10,4,'#1f1c2a');
+    // purple jacket + arms
+    px(x-13,y-2,26,22,'#704b75');px(x-10,y+1,20,16,'#8d6186');px(x-17,y+1,6,17,'#b66f5c');px(x+11,y+1,6,17,'#b66f5c');px(x-3,y-1,6,18,'#e6c6a0');px(x-2,y+4,4,7,'#46334e');
+    // face and teal pixel hair
+    px(x-10,y-21,20,19,'#9a5f48');px(x-13,y-25,26,8,'#286b64');px(x-11,y-30,8,8,'#347f74');px(x-2,y-32,9,9,'#286b64');px(x+6,y-27,8,8,'#3b8c7d');px(x-13,y-18,5,7,'#286b64');px(x+8,y-19,5,7,'#286b64');px(x-6,y-14,3,3,'#221c2b');px(x+4,y-14,3,3,'#221c2b');px(x-3,y-7,6,2,'#e2a28a');
+    // a small woven shopping basket carried at the side
+    px(x+17,y+5,12,12,'#c58b50');px(x+19,y+7,8,7,'#e0b56d');px(x+18,y+3,10,3,'#70463d');
+  }
+  function drawCheckout(){
+    const x=1100,y=1490;px(x-86,y-27,172,58,'#37233a');px(x-80,y-22,160,48,'#a65d4a');px(x-73,y-16,146,35,'#d4b181');px(x-57,y-12,46,24,'#647c72');px(x-52,y-8,36,14,'#293b3b');px(x+8,y-14,48,26,'#ece2c2');px(x+18,y-9,28,8,'#4e5b55');ptxt('CAIXA',x+32,y+10,14,'#38263a','center');
+  }
+  function drawParticles(dt){for(let i=state.particles.length-1;i>=0;i--){const p=state.particles[i];p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.92;p.vy*=.92;if(p.life<=0){state.particles.splice(i,1);continue;}ctx.globalAlpha=Math.min(1,p.life/p.max);px(p.x,p.y,p.size+2,p.size+2,p.color);ctx.globalAlpha=1;}}
+  function render(dt){
+    ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,canvas.width,canvas.height);ctx.imageSmoothingEnabled=false;
+    const viewW=innerWidth,viewH=innerHeight,cam=state.camera,p=state.player;
+    const tx=Math.max(0,Math.min(WORLD.w-viewW,p.x-viewW/2)),ty=Math.max(0,Math.min(WORLD.h-viewH,p.y-viewH/2));
+    cam.x+=(tx-cam.x)*Math.min(1,dt*5);cam.y+=(ty-cam.y)*Math.min(1,dt*5);
+    ctx.save();ctx.scale(.5,.5);ctx.translate(-Math.round(cam.x/2)*2,-Math.round(cam.y/2)*2);
+    drawFloor();racks.forEach(drawRack);drawCheckout();packages.forEach(drawPackage);state.bots.forEach((b,i)=>drawBot(b,i));drawPlayer();drawParticles(dt);ctx.restore();
+  }
+  applyPixelMap();
+
+  reset();state.last=performance.now();state.raf=requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
