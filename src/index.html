@@ -118,46 +118,56 @@
   .result{padding:10px;background:#fff;border:2px solid var(--ink);text-align:left}
   .result span{display:block;font:8px var(--pixel);color:var(--ink-soft)}
   .result b{display:block;font:30px var(--mono);line-height:1;margin-top:6px;color:var(--green-dark)}
-  .result.big{grid-column:1/-1;background:#e8e0fb}.result.big b{color:#6a50b5;font-size:40px}
+  .result.big{grid-column:1/-1;background:#e8e0fb}.result em{display:block;font:18px var(--mono);font-style:normal;color:var(--ink-soft);margin-top:4px}.result.big b{color:#6a50b5;font-size:40px}
 
   /* Narrow screens and phones */
   @media (max-width:900px){
     .toast{max-width:calc(100vw - 32px);min-width:0}
     .mission{width:220px}
   }
-  @media (max-width:760px){
-    .topbar{top:calc(8px + env(safe-area-inset-top));left:8px;right:8px;gap:6px}
-    .brand{display:none}
-    .stats{flex:1;gap:6px}
-    .stat{flex:1;min-width:0;padding:5px 7px 3px}
-    .stat-label{font-size:6px}
-    .stat-value{font-size:21px;white-space:nowrap}
-    .icon-btn{width:46px;height:46px}
-    .mission{left:8px;right:8px;top:calc(68px + env(safe-area-inset-top));width:auto;padding:6px}
-    .mission .eyebrow,.mission h2,.progress-caption{display:none}
-    .items{grid-template-columns:repeat(7,1fr);gap:4px}
-    .mi{flex-direction:column;gap:0;padding:2px 0 1px}
-    .mi .spr{--s:30px}
-    .mi-name{display:none}
-    .mi-qty{font-size:14px;line-height:1}
-    .progress{height:8px;margin-top:5px;border-width:2px}
-    .toast{top:calc(150px + env(safe-area-inset-top));font-size:19px;padding:7px 10px}
-    .hint{display:none}
-    .shelf-row{gap:2px;padding:8px 4px 6px}.shelf-row .spr{--s:40px}
-    .chip{font-size:16px}
-    .action-area{left:8px;right:8px;bottom:calc(158px + env(safe-area-inset-bottom));justify-content:center}
-    .nearby{width:min(300px,100%);padding:6px 8px}
-    .nearby-head .spr{--s:36px}
-    .nearby-title{font-size:9px}.nearby-sub{font-size:16px}
-    .nearby-price{font-size:24px;margin-top:4px}
-    .badge{margin-top:4px;font-size:7px}
-    body.touch .interact{display:none}
-  }
-  @media (max-width:760px) and (max-height:560px){
-    .mission{display:none}
-    .toast{top:70px}
-    .action-area{bottom:12px;left:auto;right:130px;justify-content:flex-end}
-  }
+  /* Compact layout: phones and any touch screen (set from JS) */
+  body.compact .topbar{top:calc(8px + env(safe-area-inset-top));left:8px;right:8px;gap:6px}
+  body.compact .brand{display:none}
+  body.compact .stats{flex:1;gap:6px}
+  body.compact .stat{flex:1;min-width:0;padding:5px 7px 3px}
+  body.compact .stat-label{font-size:6px}
+  body.compact .stat-value{font-size:21px;white-space:nowrap}
+  body.compact .icon-btn{width:46px;height:46px}
+  body.compact .mission{left:8px;right:8px;top:calc(68px + env(safe-area-inset-top));width:auto;padding:6px}
+  body.compact .mission .eyebrow,body.compact .mission h2,body.compact .progress-caption{display:none}
+  body.compact .items{grid-template-columns:repeat(7,1fr);gap:4px}
+  body.compact .mi{flex-direction:column;gap:0;padding:2px 0 1px}
+  body.compact .mi .spr{--s:30px}
+  body.compact .mi-name{display:none}
+  body.compact .mi-qty{font-size:14px;line-height:1}
+  body.compact .progress{height:8px;margin-top:5px;border-width:2px}
+  body.compact .toast{top:calc(150px + env(safe-area-inset-top));font-size:19px;padding:7px 10px}
+  body.compact .hint{display:none}
+  body.compact .shelf-row{gap:2px;padding:8px 4px 6px}
+  body.compact .shelf-row .spr{--s:40px}
+  body.compact .chip{font-size:16px}
+  body.compact .action-area{left:8px;right:8px;bottom:calc(158px + env(safe-area-inset-bottom));justify-content:center}
+  body.compact .nearby{width:min(300px,100%);padding:6px 8px}
+  body.compact .nearby-head .spr{--s:36px}
+  body.compact .nearby-title{font-size:9px}
+  body.compact .nearby-sub{font-size:16px}
+  body.compact .nearby-price{font-size:24px;margin-top:4px}
+  body.compact .badge{margin-top:4px;font-size:7px}
+  body.compact.touch .interact{display:none}
+
+  /* Phone held sideways */
+    body.compact.landscape .topbar{left:auto;width:min(46vw,390px)}
+    body.compact.landscape .stat-value{font-size:19px}
+    body.compact.landscape .icon-btn{width:42px;height:42px}
+    body.compact.landscape .mission{display:block;top:calc(8px + env(safe-area-inset-top));right:auto;width:calc(100vw - min(46vw,390px) - 28px);padding:4px 6px}
+    body.compact.landscape .mi .spr{--s:22px}
+    body.compact.landscape .mi-qty{font-size:12px}
+    body.compact.landscape .progress{display:none}
+    body.compact.landscape .toast{top:70px;font-size:17px;max-width:60vw}
+    body.compact.landscape .stick{width:104px;height:104px}
+    body.compact.landscape .stick-knob{left:29px;top:29px}
+    body.compact.landscape .touch-action{width:82px;height:82px}
+    body.compact.landscape .action-area{bottom:12px;left:136px;right:112px;justify-content:center}
 
   /* Character select */
   .hero{display:block;width:96px;height:96px;background-image:var(--hero);background-repeat:no-repeat;background-size:384px 384px;background-position:0 0;image-rendering:pixelated}
@@ -253,7 +263,7 @@
       <div class="result"><span>SALDO</span><b id="remaining">R$ 0,00</b></div>
       <div class="result"><span>LISTA</span><b id="accuracy">0%</b></div>
       <div class="result"><span>TEMPO RESTANTE</span><b id="timeLeft">0s</b></div>
-      <div class="result big"><span>PONTUAÇÃO</span><b id="finalScore">0</b></div>
+      <div class="result big"><span>PONTUAÇÃO FINAL</span><b id="finalScore">0</b><em id="scoreBreak"></em></div>
     </div>
     <button class="play" id="againBtn">JOGAR DE NOVO ↻</button>
     <button class="play secondary" id="switchBtn">TROCAR PERSONAGEM</button>
@@ -385,13 +395,16 @@
   const plants=[{x:110,y:1400},{x:2290,y:1400},{x:110,y:300},{x:2290,y:300}];
   const solids=[...shelves.map(s=>({x:s.x,y:s.y,w:s.w,h:s.h})),...counters.map(c=>({x:c.x,y:c.y,w:c.w,h:c.h})),...plants.map(p=>({x:p.x-26,y:p.y-20,w:52,h:28}))];
   const BOUNDS={x1:60,y1:245,x2:WORLD.w-60,y2:1480}, START={x:1200,y:1390};
+  const STAND={x:1050,y:1410};   // basket stack at the entrance
+  solids.push({x:STAND.x-36,y:STAND.y-22,w:72,h:28});
 
   /* ======================= State ======================= */
   let hero=CHARACTERS[0], store=STORES.mercado, inventory=[], packages=[], itemById={};
   const state={ mode:'menu', time:120, score:0, money:90, spent:0, basket:{}, taken:new Set(),
     player:{x:START.x,y:START.y,r:22,face:-Math.PI/2,speed:260,step:0,moving:false},
     bots:[], particles:[], floaters:[], keys:{}, camera:{x:0,y:0,init:false}, nearby:null, toastUntil:0, last:0,
-    lastTimerValue:null, nearbyKey:null, interactCooldown:0, touch:{x:0,y:0}, zoom:1, dpr:1 };
+    lastTimerValue:null, nearbyKey:null, interactCooldown:0, touch:{x:0,y:0}, zoom:1, dpr:1,
+    insets:{l:0,t:0,r:0,b:0}, compact:false, landscape:false, hasBasket:false, carried:[] };
 
   /* ======================= Units and helpers ======================= */
   const loc = v => v.toLocaleString('pt-BR',{maximumFractionDigits:2});
@@ -447,8 +460,30 @@
     state.zoom = w<520 ? .6 : (w<900||h<640) ? .78 : h>1100 ? 1.25 : 1;
     ctx.imageSmoothingEnabled=false;
   }
-  window.addEventListener('resize',resize); resize();
   const isTouch=('ontouchstart' in window)||navigator.maxTouchPoints>0;
+  // Compact layout for phones/tablets (any touch screen) and narrow windows, including landscape phones.
+  function layout(){
+    const compact = isTouch || innerWidth<=760;
+    const landscape = compact && innerHeight<=560 && innerWidth>innerHeight;
+    document.body.classList.toggle('compact',compact); document.body.classList.toggle('landscape',landscape);
+    state.compact=compact; state.landscape=landscape;
+    if (landscape) state.zoom=.6;
+  }
+  // Screen area covered by HUD panels, so the camera keeps the player and shelves in the free part of the screen.
+  function measureInsets(){
+    const ins={l:0,t:0,r:0,b:0}, vis=el=>el&&el.offsetParent!==null&&el.getBoundingClientRect().width>0;
+    const mission=document.querySelector('.mission'), stick=$('stick'), top=document.querySelector('.topbar');
+    if (!state.compact){ if (vis(mission)) ins.l=mission.getBoundingClientRect().right+8; }
+    else {
+      ins.t = vis(mission) ? mission.getBoundingClientRect().bottom+6 : (vis(top)?top.getBoundingClientRect().bottom+6:0);
+      if (!state.landscape && vis(stick)) ins.b = innerHeight-stick.getBoundingClientRect().top+8;
+      if (state.landscape && vis(stick)){ ins.l = stick.getBoundingClientRect().right+8; ins.r = innerWidth-$('touchAction').getBoundingClientRect().left+8; }
+    }
+    state.insets=ins;
+  }
+  function relayout(){ resize(); layout(); requestAnimationFrame(measureInsets); }
+  window.addEventListener('resize',relayout);
+  relayout();
   if (isTouch){ document.body.classList.add('touch'); $('startFoot').textContent='Toque no personagem para escolher · joystick para andar · PEGAR para interagir'; }
 
   /* ======================= Static layer ======================= */
@@ -529,7 +564,7 @@
 
   /* ======================= HUD ======================= */
   function renderMission(popId){
-    const compact = isTouch && innerWidth<=760;
+    const compact = state.compact;
     $('missionItems').innerHTML = inventory.map(p=>{
       const got=state.basket[p.id]||0, done=got>=p.target, part=got>0&&!done;
       const qty = done ? '✓' : compact ? fmtQty(p.unit,p.target) : `${fmtQty(p.unit,got)} / ${fmtQty(p.unit,p.target)}`;
@@ -560,7 +595,7 @@
     document.querySelectorAll('.char-card').forEach((el,k)=>{ el.classList.toggle('selected',k===selected); el.setAttribute('aria-checked',k===selected); });
     $('startLead').textContent=st.lead; $('chipBudget').textContent='R$ '+st.budget.toLocaleString('pt-BR');
     $('startBtn').textContent=`JOGAR COM ${c.name.toUpperCase()} ▶`;
-    applyStore(c.id); state.money=st.budget; state.basket={}; state.lastTimerValue=null; state.player.x=START.x; state.player.y=START.y; state.camera.init=false; updateHUD();
+    requestAnimationFrame(measureInsets); applyStore(c.id); state.money=st.budget; state.basket={}; state.lastTimerValue=null; state.player.x=START.x; state.player.y=START.y; state.camera.init=false; updateHUD();
   }
   document.querySelectorAll('.char-card').forEach(el=>el.addEventListener('click',()=>selectChar(+el.dataset.i)));
   selectChar(selected);
@@ -568,7 +603,8 @@
   /* ======================= Lifecycle ======================= */
   function reset(){
     try { localStorage.setItem('market-io-hero', hero.id); } catch(e){}
-    Object.assign(state,{mode:'playing',time:120,score:0,money:store.budget,spent:0,basket:{},taken:new Set(),particles:[],floaters:[],nearby:null,nearbyKey:null,lastTimerValue:null,interactCooldown:0});
+    Object.assign(state,{mode:'playing',time:120,score:0,money:store.budget,spent:0,basket:{},taken:new Set(),particles:[],floaters:[],nearby:null,nearbyKey:null,lastTimerValue:null,interactCooldown:0,hasBasket:false,carried:[]});
+    requestAnimationFrame(measureInsets);
     state.player={x:START.x,y:START.y,r:22,face:-Math.PI/2,speed:260,step:0,moving:false};
     state.bots=[
       {x:400, y:655, lane:{x1:150,x2:2250},dir:1, speed:70,wait:0,step:0,sheet:0,face:2,nextStop:2},
@@ -577,7 +613,7 @@
     ];
     state.camera.init=false; state.last=performance.now();
     document.body.classList.remove('paused');
-    updateHUD(); toast(`${hero.name}, encontre os 7 itens da lista e depois passe no caixa!`);
+    updateHUD(); toast(`${hero.name}, pegue uma cestinha na entrada e encontre os 7 itens da lista!`);
     $('startScreen').classList.add('hidden'); $('endScreen').classList.add('hidden');
   }
   function finish(success){
@@ -588,7 +624,9 @@
     $('endText').textContent = success?`Lista completa e dentro do orçamento. Bônus de ${bonus} pontos pelo tempo e pelo troco!`:'O tempo acabou antes de passar no caixa. Planeje a rota e tente de novo!';
     $('spent').textContent=formatMoney(state.spent); $('remaining').textContent=formatMoney(state.money);
     $('accuracy').textContent=Math.round(completedCount()/inventory.length*100)+'%'; $('timeLeft').textContent=Math.ceil(state.time)+'s';
-    $('finalScore').textContent=state.score+bonus;
+    const base=state.score; state.score+=bonus; updateHUD();
+    $('finalScore').textContent=state.score;
+    $('scoreBreak').textContent = bonus ? `${base} pontos dos produtos + ${bonus} de bônus` : `${base} pontos dos produtos`;
     $('endScreen').classList.remove('hidden');
   }
   function toMenu(){ state.mode='menu'; $('endScreen').classList.add('hidden'); $('startScreen').classList.remove('hidden'); selectChar(selected); }
@@ -631,20 +669,26 @@
   function distToRect(x,y,r){ const cx=Math.max(r.x,Math.min(x,r.x+r.w)), cy=Math.max(r.y,Math.min(y,r.y+r.h)); return Math.hypot(x-cx,y-cy); }
   function findNearby(){
     const p=state.player;
+    if (!state.hasBasket && Math.hypot(p.x-STAND.x,(p.y-STAND.y)*1.2)<110) return {type:'basket',id:'basket'};
     for (const c of counters) if (distToRect(p.x,p.y,c)<64) return {type:'checkout',id:'checkout',counter:c};
-    let best=null,bestD=78;
+    let best=null,bestD=90;
     for (const pk of packages){ if (state.taken.has(pk.id)) continue; const d=Math.hypot(p.x-pk.x,(p.y-pk.y)*1.2); if (d<bestD){best=pk;bestD=d;} }
     return best;
   }
   function bestDealFor(type){ let best=null; for (const pk of packages) if (pk.type===type&&!state.taken.has(pk.id)&&(!best||perUnit(pk)<perUnit(best)-1e-9)) best=pk; return best; }
   function updateNearby(force){
     const n=findNearby(); state.nearby=n;
-    const key=!n?'none':n.type==='checkout'?'checkout-'+completedCount():n.id+'-'+state.money.toFixed(2);
+    const key=!n?'none':n.type==='checkout'?'checkout-'+completedCount():n.id+'-'+state.money.toFixed(2)+'-'+state.hasBasket;
     if (key===state.nearbyKey&&!force) return; state.nearbyKey=key;
     const bx=$('nearby'), btn=$('interact'), tbtn=$('touchAction');
     if (!n){ bx.classList.remove('show'); btn.classList.remove('enabled'); tbtn.classList.remove('enabled'); tbtn.textContent='PEGAR'; $('interactLabel').textContent='PEGAR'; return; }
     bx.classList.add('show'); btn.classList.add('enabled'); tbtn.classList.add('enabled');
-    if (n.type==='checkout'){
+    if (n.type==='basket'){
+      $('nearIcon').style.cssText='--c:0;--r:0;background-image:none;display:grid;place-items:center;font-size:26px'; $('nearIcon').textContent='🧺';
+      $('nearTitle').textContent='CESTINHAS'; $('nearSub').textContent='Pegue uma para começar as compras';
+      $('nearPrice').innerHTML='GRÁTIS <small>devolva no caixa</small>'; $('nearBadge').classList.remove('show');
+      $('interactLabel').textContent='PEGAR'; tbtn.textContent='PEGAR';
+    } else if (n.type==='checkout'){
       const missing=inventory.length-completedCount();
       $('nearIcon').style.cssText='--c:0;--r:0;background-image:none;display:grid;place-items:center;font-size:26px'; $('nearIcon').textContent='🧾';
       $('nearTitle').textContent=`CAIXA ${n.counter.n}`;
@@ -656,7 +700,7 @@
       const item=itemById[n.type], best=bestDealFor(n.type);
       $('nearIcon').textContent=''; $('nearIcon').style.cssText=sprStyle(n.type);
       $('nearTitle').textContent=`${item.name.toUpperCase()} ${amountLabel(n)}`;
-      $('nearSub').textContent=`Embalagem: ${formatMoney(n.price)}`;
+      $('nearSub').textContent= state.hasBasket ? `Embalagem: ${formatMoney(n.price)}` : 'Pegue uma cestinha na entrada primeiro';
       $('nearPrice').innerHTML=`${formatMoney(perUnit(n))} <small>${perUnitLabel(n)}</small>`;
       $('nearBadge').textContent='MELHOR PREÇO'; $('nearBadge').classList.toggle('show', !!best && Math.abs(perUnit(best)-perUnit(n))<1e-9);
       $('interactLabel').textContent='PEGAR'; tbtn.textContent='PEGAR';
@@ -667,17 +711,22 @@
   function interact(){
     if (state.mode!=='playing'||state.interactCooldown>0) return; state.interactCooldown=.2;
     const n=state.nearby||findNearby();
-    if (!n){ toast('Chegue mais perto de um produto ou do caixa.'); return; }
+    if (!n){ toast(state.hasBasket?'Chegue mais perto de um produto ou do caixa.':'Pegue uma cestinha na entrada para começar.'); return; }
+    if (n.type==='basket'){
+      state.hasBasket=true; addParticles(STAND.x,STAND.y-40,['#e04848','#ff8a7a','#ffd65c'],16); floater(STAND.x,STAND.y-90,'+ cestinha','#c95a4c');
+      updateNearby(true); toast('Cestinha na mão! Agora encontre os 7 itens da lista.','good'); return;
+    }
     if (n.type==='checkout'){
       if (listComplete()){ addParticles(n.counter.cx,n.counter.y,['#7fd39b','#ffd65c','#f48a7b','#8fd0f2'],30); finish(true); }
       else toast(`Sua lista ainda não está completa: faltam ${inventory.length-completedCount()} itens.`,'warn');
       return;
     }
+    if (!state.hasBasket){ toast('Pegue uma cestinha na entrada antes de pegar produtos!','warn'); return; }
     const item=itemById[n.type], cur=state.basket[item.id]||0;
     if (cur>=item.target){ toast(`Você já tem ${item.name} suficiente no carrinho.`); return; }
     if (cur+n.amount>item.target+1e-9){ toast('Essa embalagem passa da quantidade da lista. Procure uma menor!','warn'); return; }
     if (n.price>state.money+1e-9){ toast('O orçamento não cobre essa embalagem. Compare outra!','warn'); return; }
-    state.money-=n.price; state.spent+=n.price; state.basket[item.id]=cur+n.amount; state.taken.add(n.id);
+    state.money-=n.price; state.spent+=n.price; state.basket[item.id]=cur+n.amount; state.taken.add(n.id); state.carried.push(n.type);
     const rate=perUnit(n), spread=item.maxRate-item.minRate;
     const pts = spread>1e-9 ? 20+Math.round(20*(item.maxRate-rate)/spread) : 30; state.score+=pts;
     addParticles(n.cx,n.shelf.y+n.shelf.h-80,[item.color,'#ffd65c','#ffffff']);
@@ -737,10 +786,29 @@
   }
   function charRow(face){ return Math.abs(Math.cos(face))>Math.abs(Math.sin(face)) ? (Math.cos(face)>=0?2:1) : (Math.sin(face)>=0?0:3); }
   function drawCharacter(sheet,x,y,row,frame){ drawShadow(x,y,50); ctx.drawImage(sheet,frame*FRAME,row*FRAME,FRAME,FRAME,Math.round(x-64),Math.round(y-112),FRAME,FRAME); }
+  // Red plastic shopping basket; `items` are product types shown peeking out of it.
+  function drawBasket(x,y,items=[],w=44){
+    const h=Math.round(w*.6), sheet=productSheets[hero.store];
+    rect(ctx,x-w/2+4,y-h-14,4,16,INK); rect(ctx,x+w/2-8,y-h-14,4,16,INK); rect(ctx,x-w/2+4,y-h-16,w-8,4,INK);
+    if (ready(sheet)) items.slice(-4).forEach((t,i,a)=>{ const f=frameOf(t); ctx.drawImage(sheet,(f%4)*FRAME,Math.floor(f/4)*FRAME,FRAME,FRAME,Math.round(x-w/2-6+i*(w-4)/Math.max(1,a.length)),y-h-22,32,32); });
+    box(ctx,x-w/2,y-h,w,h,'#e04848',INK,3); rect(ctx,x-w/2+3,y-h+3,w-6,4,'#ff8a7a');
+    for (let yy=y-h+10;yy<y-6;yy+=6) for (let xx=x-w/2+7;xx<x+w/2-6;xx+=7) rect(ctx,xx,yy,3,3,'#b03535');
+  }
+  function drawStand(){
+    drawShadow(STAND.x,STAND.y+4,80);
+    rect(ctx,STAND.x-30,STAND.y-4,60,8,'#9aa1ab');
+    for (let i=0;i<(state.hasBasket||state.mode==='menu'?3:4);i++) drawBasket(STAND.x,STAND.y-4-i*7,[],56);
+    rect(ctx,STAND.x-3,STAND.y-120,6,80,INK); box(ctx,STAND.x-58,STAND.y-148,116,34,CREAM); text(ctx,'CESTINHAS',STAND.x,STAND.y-123,24,INK,'center');
+    if (!state.hasBasket && state.mode==='playing'){ const b=Math.round(Math.abs(Math.sin(now()*5))*8); rect(ctx,STAND.x-4,STAND.y-182-b,8,14,'#ffd65c'); rect(ctx,STAND.x-12,STAND.y-170-b,24,6,INK); rect(ctx,STAND.x-10,STAND.y-170-b,20,4,'#ffd65c'); rect(ctx,STAND.x-6,STAND.y-166-b,12,4,'#ffd65c'); rect(ctx,STAND.x-2,STAND.y-162-b,4,4,'#ffd65c'); }
+  }
   function drawPlayer(){
     const p=state.player, sheet=heroSheets[hero.id];
     if (!ready(sheet)){ drawShadow(p.x,p.y,40); box(ctx,p.x-16,p.y-70,32,70,'#8d6186'); return; }
-    drawCharacter(sheet,p.x,p.y,charRow(p.face),p.moving?Math.floor(p.step)%4:0);
+    const row=charRow(p.face), bob=p.moving&&Math.floor(p.step)%2?2:0;
+    const pos=[[30,-34],[-34,-36],[34,-36],[28,-46]][row];
+    if (state.hasBasket && row===3) drawBasket(p.x+pos[0],p.y+pos[1]+bob,state.carried);
+    drawCharacter(sheet,p.x,p.y,row,p.moving?Math.floor(p.step)%4:0);
+    if (state.hasBasket && row!==3) drawBasket(p.x+pos[0],p.y+pos[1]+bob,state.carried);
   }
   function drawBot(b){
     if (!ready(npcBase)) return;
@@ -761,11 +829,12 @@
     rect(ctx,c.cx-12,c.y-160-b,24,10,INK); rect(ctx,c.cx-8,c.y-150-b,16,8,INK); rect(ctx,c.cx-4,c.y-142-b,8,8,INK);
   }
   function drawEdgeArrow(viewW,viewH){
-    if (!listComplete()||state.mode!=='playing') return;
-    const c=nearestCounter(), cam=state.camera, sx=(c.cx-cam.x)*state.zoom, sy=(c.y-cam.y)*state.zoom;
-    const m=60, topSafe=innerWidth<=760?190:90, botSafe=innerWidth<=760?190:90;
-    if (sx>m&&sx<viewW-m&&sy>topSafe&&sy<viewH-botSafe) return;
-    const a=Math.atan2(sy-viewH/2,sx-viewW/2), ex=Math.max(m,Math.min(viewW-m,sx)), ey=Math.max(topSafe,Math.min(viewH-botSafe,sy));
+    if (state.mode!=='playing'||(state.hasBasket&&!listComplete())) return;
+    const tgt = state.hasBasket ? {x:nearestCounter().cx,y:nearestCounter().y} : {x:STAND.x,y:STAND.y-60};
+    const cam=state.camera, sx=(tgt.x-cam.x)*state.zoom, sy=(tgt.y-cam.y)*state.zoom;
+    const ins=state.insets, m=50, l=ins.l+m, r=viewW-ins.r-m, t=ins.t+m, bt=viewH-ins.b-m;
+    if (sx>l&&sx<r&&sy>t&&sy<bt) return;
+    const a=Math.atan2(sy-(t+bt)/2,sx-(l+r)/2), ex=Math.max(l,Math.min(r,sx)), ey=Math.max(t,Math.min(bt,sy));
     ctx.save(); ctx.setTransform(state.dpr,0,0,state.dpr,0,0); ctx.translate(ex,ey); ctx.rotate(a);
     const g=Math.floor(now()*4)%2;
     ctx.fillStyle=INK; ctx.beginPath(); ctx.moveTo(28,0); ctx.lineTo(-16,-22); ctx.lineTo(-8,0); ctx.lineTo(-16,22); ctx.closePath(); ctx.fill();
@@ -774,10 +843,12 @@
   }
   function render(dt){
     const viewW=innerWidth, viewH=innerHeight, z=state.zoom, s=state.dpr*z, vw=viewW/z, vh=viewH/z, cam=state.camera, p=state.player;
-    const mobile=innerWidth<=760;
-    let tx=p.x-vw/2, ty=p.y-56-vh/2+(mobile?40/z:0);
-    tx = vw>=WORLD.w ? (WORLD.w-vw)/2 : Math.max(0,Math.min(WORLD.w-vw,tx));
-    ty = vh>=WORLD.h ? (WORLD.h-vh)/2 : Math.max(0,Math.min(WORLD.h-vh+(mobile?140/z:0),ty));
+    const ins=state.insets, freeW=viewW-ins.l-ins.r, freeH=viewH-ins.t-ins.b;
+    const focusY = state.mode==='menu' ? 900 : p.y-56, focusX = state.mode==='menu' ? WORLD.w/2 : p.x;
+    let tx=focusX-(ins.l+freeW/2)/z, ty=focusY-(ins.t+freeH/2)/z;
+    const minX=-ins.l/z, maxX=WORLD.w-(viewW-ins.r)/z, minY=-ins.t/z, maxY=WORLD.h-(viewH-ins.b)/z;
+    tx = maxX<minX ? (minX+maxX)/2 : Math.max(minX,Math.min(maxX,tx));
+    ty = maxY<minY ? (minY+maxY)/2 : Math.max(minY,Math.min(maxY,ty));
     if (!cam.init){ cam.x=tx; cam.y=ty; cam.init=true; } else { const k=Math.min(1,dt*6); cam.x+=(tx-cam.x)*k; cam.y+=(ty-cam.y)*k; }
     ctx.setTransform(1,0,0,1,0,0); ctx.imageSmoothingEnabled=false;
     ctx.fillStyle=store.theme.base; ctx.fillRect(0,0,canvas.width,canvas.height);
@@ -787,6 +858,7 @@
     for (const sh of shelves) scene.push({y:sh.y+sh.h,draw:()=>drawShelf(sh)});
     for (const c of counters){ scene.push({y:c.y+12,draw:()=>drawCashier(c)}); scene.push({y:c.y+c.h,draw:()=>drawCounter(c)}); }
     for (const pl of plants) scene.push({y:pl.y+8,draw:()=>drawPlant(pl)});
+    scene.push({y:STAND.y+4,draw:drawStand});
     for (const b of state.bots) scene.push({y:b.y,draw:()=>drawBot(b)});
     if (state.mode!=='menu') scene.push({y:p.y,draw:drawPlayer});
     scene.sort((a,b)=>a.y-b.y); for (const e of scene) e.draw();
@@ -819,10 +891,10 @@
   window.addEventListener('blur',()=>{ state.keys={}; state.touch={x:0,y:0}; });
   document.addEventListener('visibilitychange',()=>{ if (document.hidden&&state.mode==='playing') pause(); });
   $('startBtn').addEventListener('click',reset); $('againBtn').addEventListener('click',reset); $('switchBtn').addEventListener('click',toMenu);
-  $('interact').addEventListener('click',interact); $('touchAction').addEventListener('click',interact); $('pauseBtn').addEventListener('click',pause);
+  $('interact').addEventListener('click',interact); $('touchAction').addEventListener('pointerdown',e=>{ e.preventDefault(); interact(); }); $('pauseBtn').addEventListener('click',pause);
   const stick=$('stick'), knob=$('knob'); let pointer=null;
   function stickMove(e){ const r=stick.getBoundingClientRect(), cx=r.left+r.width/2, cy=r.top+r.height/2; let dx=e.clientX-cx, dy=e.clientY-cy; const m=Math.hypot(dx,dy), lim=40; if (m>lim){dx=dx/m*lim;dy=dy/m*lim;} state.touch={x:dx/lim,y:dy/lim}; knob.style.transform=`translate(${dx}px,${dy}px)`; }
-  stick.addEventListener('pointerdown',e=>{ pointer=e.pointerId; stick.setPointerCapture(pointer); stickMove(e); });
+  stick.addEventListener('pointerdown',e=>{ pointer=e.pointerId; try{ stick.setPointerCapture(pointer); }catch(_){} stickMove(e); });
   stick.addEventListener('pointermove',e=>{ if (pointer===e.pointerId) stickMove(e); });
   const stickEnd=()=>{ pointer=null; state.touch={x:0,y:0}; knob.style.transform='translate(0,0)'; };
   stick.addEventListener('pointerup',stickEnd); stick.addEventListener('pointercancel',stickEnd);
@@ -830,7 +902,7 @@
   window.addEventListener('resize',()=>updateHUD());
 
   // Test hook (no effect on gameplay): lets automated checks read and drive the game.
-  window.__market={ state, get packages(){return packages;}, counters, interact, reset, findNearby, selectChar, get hero(){return hero;} };
+  window.__market={ state, measureInsets, get packages(){return packages;}, counters, interact, reset, findNearby, selectChar, get hero(){return hero;} };
 
   state.last=performance.now(); requestAnimationFrame(loop);
 })();
