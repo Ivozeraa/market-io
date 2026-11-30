@@ -6,10 +6,13 @@ Market.io — A corrida das compras. Jogo web publicado na Vercel em https://mar
 
 ```
 src/
-  index.html          # jogo completo (HTML + CSS + JS)
+  index.html                     # jogo completo (HTML + CSS + JS)
+  SPRITES.md                     # formato dos spritesheets
   assets/
-    player-128.webp
-    products-128.webp
+    player-128.webp              # atlas do jogador (usado pelo jogo)
+    products-128.webp            # atlas dos produtos (usado pelo jogo)
+    player-spritesheet-128.png   # fonte sem perdas para edição
+    products-spritesheet-128.png # fonte sem perdas para edição
 ```
 
 ## Rodar localmente
