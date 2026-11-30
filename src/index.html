@@ -291,6 +291,14 @@
   .play.danger{background:#ffe1dc;box-shadow:5px 5px 0 var(--ink),inset -6px -6px 0 #f2b8ad}
   .play.danger:hover{background:#ffd0c8}
   .small-modal{width:min(400px,100%)}
+  .sound-box{margin-top:16px;padding:8px 12px;background:#fff;border:3px solid var(--ink);display:grid;gap:4px}
+  .sound-row{display:grid;grid-template-columns:78px 1fr 44px;align-items:center;gap:10px;font:20px var(--mono);color:var(--ink-soft);cursor:pointer}
+  .sound-row b{font:20px var(--mono);color:var(--ink);text-align:right}
+  .sound-row input{-webkit-appearance:none;appearance:none;width:100%;height:12px;background:var(--paper);border:3px solid var(--ink);margin:0;cursor:pointer;touch-action:pan-x}
+  .sound-row input::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:22px;background:var(--yellow);border:3px solid var(--ink);box-shadow:2px 2px 0 var(--ink);cursor:pointer}
+  .sound-row input::-moz-range-thumb{width:14px;height:18px;background:var(--yellow);border:3px solid var(--ink);border-radius:0;box-shadow:2px 2px 0 var(--ink);cursor:pointer}
+  .sound-row input:focus-visible{outline:3px solid var(--sky-dark);outline-offset:2px}
+  body.compact .sound-box{margin-top:10px;padding:6px 10px}
   .pick-label.first{margin-top:16px}
   .title-heroes{display:flex;justify-content:center;gap:4px;margin:14px 0 0}
   .title-heroes .hero{width:84px;height:84px;background-size:336px 336px;animation:walk84 .8s steps(4) infinite}
@@ -396,6 +404,10 @@
       <button class="play secondary" id="menuRank">VER RANKING</button>
       <button class="play secondary danger" id="menuExit">SAIR</button>
     </div>
+    <div class="sound-box">
+      <label class="sound-row"><span>MÚSICA</span><input type="range" min="0" max="100" step="5" data-vol="music" aria-label="Volume da música" /><b data-vol-label="music"></b></label>
+      <label class="sound-row"><span>EFEITOS</span><input type="range" min="0" max="100" step="5" data-vol="sfx" aria-label="Volume dos efeitos" /><b data-vol-label="sfx"></b></label>
+    </div>
     <div class="best-box">
       <div class="best-title">MELHORES TEMPOS</div>
       <div class="best-list" id="bestList"><div class="rank-empty">Carregando ranking...</div></div>
@@ -416,7 +428,7 @@
     <div class="chips"><div class="chip"><b>7</b>itens na lista</div><div class="chip"><b id="chipBudget">R$ 90</b>de orçamento</div><div class="chip"><b>3:00</b>minutos</div></div>
     <button class="play" id="startBtn">JOGAR ▶</button>
     <button class="play secondary" id="selectBack">← VOLTAR</button>
-    <div class="foot" id="startFoot">← → ou role para escolher · WASD anda · E pega · Q poder · ESC pausa</div>
+    <div class="foot" id="startFoot">← → ou role para escolher · WASD anda · E pega · Q poder · ESC pausa · M som</div>
   </div>
 </div>
 <div class="shade hidden" id="rankScreen">
@@ -483,6 +495,10 @@
       <button class="play secondary" id="pauseRestart">REINICIAR ↻</button>
       <button class="play secondary danger" id="pauseExit">SAIR PARA O MENU</button>
     </div>
+    <div class="sound-box">
+      <label class="sound-row"><span>MÚSICA</span><input type="range" min="0" max="100" step="5" data-vol="music" aria-label="Volume da música" /><b data-vol-label="music"></b></label>
+      <label class="sound-row"><span>EFEITOS</span><input type="range" min="0" max="100" step="5" data-vol="sfx" aria-label="Volume dos efeitos" /><b data-vol-label="sfx"></b></label>
+    </div>
   </div>
 </div>
 <div class="shade hidden" id="endScreen">
@@ -508,6 +524,7 @@
 </div>
 
 <script src="vendor/peerjs.min.js"></script>
+<script src="audio.js"></script>
 <script>
 (() => {
   'use strict';
@@ -678,6 +695,12 @@
 
   /* ======================= State ======================= */
   let hero=CHARACTERS[0], store=STORES.mercado, inventory=[], packages=[], itemById={};
+  /* ----- audio (src/audio.js) ----- */
+  const GA = window.GameAudio || { sfx(){}, music(){}, stopMusic(){}, setRush(){}, duck(){}, engineTick(){}, engineStop(){}, unlock(){}, setVolume(){}, getVolume(){return 0;}, toggleMute(){return true;} };
+  const snd = (n,o)=>GA.sfx(n,o);
+  const storeKeyOf = ()=>Object.keys(STORES).find(k=>STORES[k]===store);
+  // volume and stereo pan of a sound made at (x,y), relative to the player
+  function spatial(x,y,reach=1000){ const p=state.player; if (!p) return {v:0,pan:0}; const d=Math.hypot(x-p.x,y-p.y); return {v:Math.max(0,1-d/reach), pan:Math.max(-.8,Math.min(.8,(x-p.x)/700))}; }
   const state={ mode:'menu', time:MATCH_TIME, score:0, money:90, spent:0, basket:{}, taken:new Set(),
     player:{x:START.x,y:START.y,r:22,face:-Math.PI/2,speed:260,step:0,moving:false},
     bots:[], shoppers:[], particles:[], floaters:[], keys:{}, camera:{x:0,y:0,init:false}, nearby:null, toastUntil:0, last:0,
@@ -920,7 +943,7 @@
     $('powerBtn').classList.toggle('active', active);
   }
   function updateHUD(popId){ $('money').textContent = state.compact&&innerWidth<=760 ? shortMoney(state.money) : formatMoney(state.money); $('score').textContent=String(state.score).padStart(3,'0'); updateTimer(); renderMission(popId); updateCarry(); updatePower(); }
-  function toast(msg,kind=''){ const el=$('toast'); el.textContent=msg; el.className='toast show '+kind; state.toastUntil=performance.now()+2800; }
+  function toast(msg,kind=''){ if (kind==='warn') snd('warn'); const el=$('toast'); el.textContent=msg; el.className='toast show '+kind; state.toastUntil=performance.now()+2800; }
 
   /* ======================= Character select ======================= */
   let selected = 0;
@@ -930,7 +953,7 @@
     return `<button class="char-card" role="radio" data-i="${i}"><span class="hero" style="${heroStyle(c)}"></span><span class="char-name">${c.name}</span><span class="char-store">${st.label}</span><span class="char-icons">${icons}</span></button>`;
   }).join('');
   function selectChar(i, scroll=true){
-    selected=(i+CHARACTERS.length)%CHARACTERS.length;
+    const prevSel=selected; selected=(i+CHARACTERS.length)%CHARACTERS.length; if (prevSel!==selected) snd('tick');
     const c=CHARACTERS[selected], st=STORES[c.store];
     document.querySelectorAll('.char-card').forEach((el,k)=>{ el.classList.toggle('selected',k===selected); el.setAttribute('aria-checked',k===selected); });
     document.querySelectorAll('#charDots span').forEach((d,k)=>d.classList.toggle('on',k===selected));
@@ -1025,13 +1048,13 @@
         const p=state.player; if (Math.hypot(p.x-spot.x,p.y-spot.y)>6) continue;
         c.t+=dt; if (c.t<scanTime(c)) continue; c.t=0;
         if (state.scanned<state.carried.length){
-          const pk=state.carried[state.scanned++]; c.beep=.15;
+          const pk=state.carried[state.scanned++]; c.beep=.15; snd('beep');
           floater(c.cx-40,c.y-10,'bip! '+formatMoney(pk.price),'#3f9a63');
         } else payDone(c);
       } else {
         if (Math.hypot(front.x-spot.x,front.y-spot.y)>6) continue;
         c.t+=dt; if (c.t<scanTime(c)) continue; c.t=0;
-        if (front.scanned<front.items){ front.scanned++; c.beep=.15; }
+        if (front.scanned<front.items){ front.scanned++; c.beep=.15; if (state.mode==='playing'){ const a=spatial(c.cx,c.y,650); if (a.v>.15) snd('beep',{v:a.v*.35,pan:a.pan}); } }
         else { c.queue.shift(); front.mode='leaving'; }
       }
     }
@@ -1054,7 +1077,7 @@
     if (!state.carried.length){ toast(state.container==='cart'?'Seu carrinho está vazio.':'Sua cestinha está vazia.','warn'); return; }
     if (c.express && state.container!=='basket'){ toast('Caixa rápido: só para cestinha (até 3 itens). Use um caixa normal.','warn'); return; }
     if (c.queue.includes(ME)) return;
-    c.queue.push(ME); state.queueAt=c; state.scanned=0; c.t=0;
+    c.queue.push(ME); state.queueAt=c; state.scanned=0; c.t=0; snd('queue');
     const ahead=c.queue.length-1;
     toast(ahead ? `Você entrou na fila do ${c.express?'caixa rápido':'caixa '+c.n}: ${ahead} ${ahead>1?'pessoas':'pessoa'} na frente.` : `Sua vez no ${c.express?'caixa rápido':'caixa '+c.n}!`);
   }
@@ -1066,7 +1089,7 @@
   function payDone(c){
     const n=state.carried.length;
     c.queue.shift(); state.queueAt=null; state.carried=[]; state.scanned=0;
-    addParticles(c.cx,c.y,['#7fd39b','#ffd65c','#ffffff'],18);
+    addParticles(c.cx,c.y,['#7fd39b','#ffd65c','#ffffff'],18); snd('cash');
     updateHUD(); updateNearby(true);
     if (listComplete()) { completeRun(); return; }
     toast(`${n} ${n>1?'itens pagos':'item pago'}! Volte para buscar o resto da lista.`,'good');
@@ -1087,6 +1110,8 @@
     ];
     seedQueues();
     state.camera.init=false; state.last=performance.now();
+    state.lastSec=null; state.hurried=false; state.stepBeat=0; state.prevCd=0; state.chimeT=rnd(25,45);
+    GA.engineStop(); GA.duck(false); GA.setRush(false); GA.music(storeKeyOf());
     document.body.classList.remove('paused');
     updateHUD(); requestAnimationFrame(measureInsets);
     state.saved=false; document.body.classList.remove('in-menu'); showScreen(null);
@@ -1095,6 +1120,7 @@
   function completeRun(){ if (mp&&mp.inMatch) mpDone(true); else finish(true); }
   function finish(success){
     state.mode='ended'; document.body.classList.remove('paused'); $('timeBox').classList.remove('low');
+    GA.engineStop(); GA.setRush(false); GA.duck(false); snd(success?'win':'lose');
     const bonus = success ? 100 + Math.round(state.time)*2 + Math.round(state.money/store.budget*100) : 0;
     const base=state.score; state.score+=bonus; updateHUD();
     $('endHero').style.cssText=heroStyle(hero);
@@ -1117,7 +1143,7 @@
   const SCREENS=['titleScreen','startScreen','rankScreen','byeScreen','pauseScreen','endScreen','mpScreen','lobbyScreen','mpEndScreen'];
   let screen='titleScreen';
   function showScreen(id){ screen=id; for (const k of SCREENS) $(k).classList.toggle('hidden',k!==id); if (document.activeElement&&document.activeElement.blur) document.activeElement.blur(); }
-  function enterMenu(id){ state.mode='menu'; state.keys={}; state.touch={x:0,y:0}; document.body.classList.add('in-menu'); showScreen(id); }
+  function enterMenu(id){ GA.engineStop(); GA.duck(false); GA.setRush(false); GA.music('menu'); state.mode='menu'; state.keys={}; state.touch={x:0,y:0}; document.body.classList.add('in-menu'); showScreen(id); }
   function showTitle(){ enterMenu('titleScreen'); state.camera.init=false; loadRanking(); }
   function showSelect(){ enterMenu('startScreen'); selectChar(selected); requestAnimationFrame(()=>centerCard(selected,false)); }
   function showRanking(tab){ rankTab = tab ?? selected; enterMenu('rankScreen'); renderRank(); loadRanking(); }
@@ -1127,18 +1153,18 @@
     if (mp&&mp.inMatch){   // multiplayer keeps running: the menu only stops your own input
       if (state.mpMenu) return resume();
       if (state.mode!=='playing') return;
-      state.mpMenu=true; state.keys={}; state.touch={x:0,y:0};
+      state.mpMenu=true; state.keys={}; state.touch={x:0,y:0}; GA.duck(true);
       $('pauseInfo').textContent='Multiplayer: a partida continua rodando para todos.'; $('pauseRestart').style.display='none'; $('pauseExit').textContent='SAIR DA SALA';
       showScreen('pauseScreen'); return;
     }
     $('pauseRestart').style.display=''; $('pauseExit').textContent='SAIR PARA O MENU';
     if (state.mode==='playing'){
-      state.mode='paused'; state.keys={}; state.touch={x:0,y:0};
+      state.mode='paused'; state.keys={}; state.touch={x:0,y:0}; GA.duck(true); GA.engineStop();
       $('pauseInfo').textContent=`${hero.name} · ${store.label} · ${$('time').textContent} restantes`;
       showScreen('pauseScreen');
     } else if (state.mode==='paused') resume();
   }
-  function resume(){ if (state.mpMenu){ state.mpMenu=false; showScreen(null); return; } if (state.mode!=='paused') return; state.mode='playing'; showScreen(null); state.last=performance.now(); }
+  function resume(){ GA.duck(false); if (state.mpMenu){ state.mpMenu=false; showScreen(null); return; } if (state.mode!=='paused') return; state.mode='playing'; showScreen(null); state.last=performance.now(); }
 
   /* ======================= Time ranking (online, /api/ranking) ======================= */
   const API='/api/ranking';
@@ -1221,7 +1247,7 @@
       if (pick){ if (mp&&mp.inMatch) requestPick(pick,true); else buy(pick,true); used=true; }
       else toast('Nada para comprar de longe: lista completa ou sem orçamento.');
     }
-    if (used){ state.powerCd=POWER_COOLDOWN; updatePower(); }
+    if (used){ state.powerCd=POWER_COOLDOWN; state.prevCd=POWER_COOLDOWN; updatePower(); snd('power_'+hero.id); }
   }
 
   /* ======================= Movement ======================= */
@@ -1327,6 +1353,7 @@
     const item=itemById[n.type], cur=state.basket[item.id]||0;
     state.money-=n.price; state.spent+=n.price; state.basket[item.id]=cur+n.amount; state.taken.add(n.id);
     if (remote) state.delivered++; else state.carried.push(n);
+    snd('pick');
     const rate=perUnit(n), spread=item.maxRate-item.minRate;
     const pts = spread>1e-9 ? 20+Math.round(20*(item.maxRate-rate)/spread) : 30; state.score+=pts;
     addParticles(n.cx,n.shelf.y+n.shelf.h-80,[item.color,'#ffd65c','#ffffff']);
@@ -1348,7 +1375,7 @@
       const kind=n.stand.kind;
       if (state.container && state.carried.length){ toast('Pague os itens que estão com você antes de trocar.','warn'); return; }
       if (!state.container) addAisleShoppers(kind==='cart'?3:1);
-      state.container=kind; state.spawnT=Math.min(state.spawnT,.6); addParticles(n.stand.x,n.stand.y-40,['#e04848','#ffd65c','#9aa1ab'],16);
+      state.container=kind; state.spawnT=Math.min(state.spawnT,.6); snd('grab'); addParticles(n.stand.x,n.stand.y-40,['#e04848','#ffd65c','#9aa1ab'],16);
       floater(n.stand.x,n.stand.y-110,'+ '+CONTAINERS[kind].name.toLowerCase(),'#c95a4c');
       updateHUD(); updateNearby(true);
       toast(kind==='basket'?'Cestinha na mão: até 3 itens, caixa rápido sem fila.':'Carrinho pego: cabe a lista toda, mas anda mais devagar e usa o caixa normal.','good'); return;
@@ -1804,7 +1831,7 @@
     reset(true);
     state.player.x=START.x+(idx-1.5)*70; state.camera.init=false;
     document.body.classList.add('mp-on'); renderBoard();
-    toast(`Loja sorteada: ${STORES[key].label}! Pegue uma cesta e dispute os produtos com os outros jogadores.`);
+    toast(`Loja sorteada: ${STORES[key].label}! Pegue uma cesta e dispute os produtos com os outros jogadores.`);    snd('start');
   }
   function endMatchLocal(){ if (mp){ mp.inMatch=false; mp.stockers=[]; mp.remotes.clear(); } state.mpFinished=false; state.mpMenu=false; document.body.classList.remove('mp-on'); }
   function requestPick(pk,remote){
@@ -1817,6 +1844,7 @@
     if (by===mp.myId){ state.pendingPick=null; if (!state.taken.has(pkgId)) buy(pk,remote); return; }
     state.taken.add(pkgId);
     const pl=mp.players.find(q=>q.id===by);
+    { const a=spatial(pk.cx,pk.shelf.y+pk.shelf.h,900); if (a.v>.05) snd('snatch',a); }
     floater(pk.cx,pk.shelf.y+pk.shelf.h-150,`${pl?pl.name:'Alguém'} pegou!`,'#c95a4c');
     if (state.pendingPick===pkgId){ state.pendingPick=null; toast('Outro jogador pegou antes de você! Um repositor vai trazer mais.','warn'); }
     updateNearby(true);
@@ -1825,6 +1853,7 @@
     const pk=packages.find(p=>p.id===pkgId); if (!pk) return;
     pk.price=price; state.taken.delete(pkgId); itemRates(itemById[pk.type]);
     floater(pk.cx,pk.shelf.y+pk.shelf.h-150,'REPOSTO','#3f9a63');
+    { const a=spatial(pk.cx,pk.shelf.y+pk.shelf.h,1100); if (a.v>.05&&state.mode==='playing') snd('restock',a); }
     const st=mp.stockers.find(s=>s.pkg===pkgId); if (st){ st.mode='back'; st.box=false; st.i=st.path.length-2; }
     updateNearby(true);
   }
@@ -1834,10 +1863,11 @@
     if (!r){ r={id,x:d.x,y:d.y,step:0}; mp.remotes.set(id,r); }
     Object.assign(r,{tx:d.x,ty:d.y,row:d.row,moving:!!d.mv,container:d.c||null,n:d.n|0,moto:!!d.m,done:d.k|0});
   }
-  function onResult(results,over){ mp.results=results; mp.over=over; renderBoard(); if (screen==='mpEndScreen') renderMpEnd(); }
+  function onResult(results,over){ if (state.mode==='playing'&&results.filter(r=>r.id!==mp.myId&&r.time!=null).length>mp.results.filter(r=>r.id!==mp.myId&&r.time!=null).length) snd('rival'); mp.results=results; mp.over=over; renderBoard(); if (screen==='mpEndScreen') renderMpEnd(); }
   function mpDone(success){
     if (state.mpFinished) return;
     state.mode='ended'; state.mpFinished=true; state.mpMenu=false; $('timeBox').classList.remove('low');
+    GA.engineStop(); GA.setRush(false); GA.duck(false); snd(success?'win':'lose');
     mpSend({t:'done',time:success?+(MATCH_TIME-state.time).toFixed(1):null});
     $('mpEndHero').style.cssText=heroStyle(hero);
     showScreen('mpEndScreen'); renderMpEnd();
@@ -1866,8 +1896,10 @@
 
   // ----- lobby -----
   function showLobby(){ enterMenu('lobbyScreen'); renderLobby(); }
+  let lobbyCount=0;
   function renderLobby(){
     if (!mp) return;
+    if (screen==='lobbyScreen'){ const n=mp.players.length; if (lobbyCount&&n>lobbyCount) snd('join'); else if (lobbyCount&&n<lobbyCount) snd('leave'); lobbyCount=n; } else lobbyCount=mp.players.length;
     $('roomCode').textContent=mp.code;
     const rows=[]; for (let i=0;i<4;i++){ const q=mp.players[i];
       rows.push(q ? `<li><span class="dot" style="background:${q.color}"></span><span class="hero mini" style="${heroStyle(CHARACTERS.find(c=>c.id===q.hero))}"></span>${esc(q.name)}${q.id===mp.myId?' (você)':''}<span class="tag">${q.id==='host'?'ANFITRIÃO':CHARACTERS.find(c=>c.id===q.hero).name.toUpperCase()}</span></li>`
@@ -1959,8 +1991,22 @@
     if (state.time<=0){ state.time=0; updateTimer(); if (mp&&mp.inMatch) mpDone(false); else finish(false); return; }
     if (state.pendingPick && state.clock-state.pendingAt>2.5) state.pendingPick=null;
     movePlayer(dt); updateBots(dt); updateQueues(dt); if (state.mode!=='playing') return;
-    updateNearby(); updateTimer(); updatePower();
+    updateNearby(); updateTimer(); updatePower(); updateAudio(dt);
     if (performance.now()>state.toastUntil) $('toast').classList.remove('show');
+  }
+  function updateAudio(dt){
+    const p=state.player, moto=state.clock<state.motoUntil;
+    if (moto && !(state.mpMenu)) GA.engineTick(p.moving);
+    else if (p.moving){ const beat=Math.floor(p.step/2); if (beat!==state.stepBeat){ state.stepBeat=beat; snd(state.container==='cart'?'cart':'step'); } }
+    const sec=Math.ceil(state.time);
+    if (sec!==state.lastSec){
+      if (state.lastSec!=null && sec<=10 && sec>0) snd('clock',{hi:sec<=5});
+      if (!state.hurried && sec<=30){ state.hurried=true; snd('hurry'); GA.setRush(true); }
+      state.lastSec=sec;
+    }
+    if (state.prevCd>0 && state.powerCd<=0) snd('ready');
+    state.prevCd=state.powerCd;
+    state.chimeT-=dt; if (state.chimeT<=0){ state.chimeT=rnd(40,70); snd('chime'); }
   }
   function loop(t){ const dt=Math.min(.05,(t-state.last)/1000||0); state.last=t; if (mp) mpTick(dt); if (state.mode==='playing') update(dt); else if (state.mode==='menu') updateQueues(dt); render(state.mode==='paused'||state.mode==='ended'?0:dt); requestAnimationFrame(loop); }
   const dirKeys={w:'up',arrowup:'up',s:'down',arrowdown:'down',a:'left',arrowleft:'left',d:'right',arrowright:'right'};
@@ -1989,6 +2035,7 @@
     if (k==='q'&&state.mode==='playing') usePower();
     if (k==='escape'||k==='p') pause();
     if (k==='l') toggleList();
+    if (k==='m'){ const m=GA.toggleMute(); syncSound(); toast(m?'Som desligado (M para ligar).':'Som ligado.'); }
   });
   window.addEventListener('keyup',e=>{ const k=e.key.toLowerCase(); if (dirKeys[k]) state.keys[dirKeys[k]]=false; });
   window.addEventListener('blur',()=>{ state.keys={}; state.touch={x:0,y:0}; });
@@ -2011,6 +2058,20 @@
   const stickEnd=()=>{ pointer=null; state.touch={x:0,y:0}; knob.style.transform='translate(0,0)'; };
   stick.addEventListener('pointerup',stickEnd); stick.addEventListener('pointercancel',stickEnd);
   if (document.fonts) document.fonts.ready.then(()=>buildStatic());
+  // audio needs a user gesture before it can start
+  const unlockAudio=()=>GA.unlock();
+  ['pointerdown','keydown','touchstart'].forEach(ev=>window.addEventListener(ev,unlockAudio,{capture:true,passive:true}));
+  document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('button'); if (b&&!b.disabled&&b.id!=='touchAction'&&b.id!=='powerBtn') snd('click'); },true);
+  function syncSound(){
+    document.querySelectorAll('input[data-vol]').forEach(el=>{ const k=el.dataset.vol, v=GA.muted?0:GA.getVolume(k); el.value=Math.round(v*100); });
+    document.querySelectorAll('[data-vol-label]').forEach(el=>{ const v=GA.muted?0:GA.getVolume(el.dataset.volLabel); el.textContent=v>0?Math.round(v*100)+'%':'off'; });
+  }
+  document.querySelectorAll('input[data-vol]').forEach(el=>{
+    el.addEventListener('input',()=>{ GA.unlock(); GA.setVolume(el.dataset.vol,el.value/100); syncSound(); });
+    el.addEventListener('change',()=>{ if (el.dataset.vol==='sfx') snd('pick'); });
+    el.addEventListener('keydown',e=>e.stopPropagation());
+  });
+  syncSound();
   window.addEventListener('resize',()=>updateHUD());
 
   // Test hook (no effect on gameplay): lets automated checks read and drive the game.
