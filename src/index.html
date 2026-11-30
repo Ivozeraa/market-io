@@ -199,6 +199,29 @@
     .modal h1{margin-top:12px}
     .lead{margin:10px auto 12px;font-size:19px}
   }
+
+  /* Container status and power button */
+  .power-area{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:flex;gap:10px;align-items:stretch;pointer-events:none}
+  .carry{display:flex;align-items:center;gap:6px;padding:6px 10px;font:22px var(--mono)}
+  .carry b{font:11px var(--pixel)}
+  .carry.full{background:#ffd9d2}
+  .power-btn{pointer-events:auto;cursor:pointer;position:relative;overflow:hidden;min-width:180px;height:46px;padding:0;background:#e8e0fb}
+  .power-fill{position:absolute;left:0;top:0;bottom:0;width:0;background:#c7b5f2;transition:width .2s linear}
+  .power-label{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;height:100%;padding:0 12px;font:22px var(--mono);letter-spacing:1px}
+  .power-label kbd{background:#fff;border:2px solid var(--ink);padding:3px 5px;font:9px var(--pixel)}
+  .power-btn.ready{background:#c7b5f2;animation:glow 1s steps(2) infinite}
+  .power-btn:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink)}
+  @keyframes glow{50%{box-shadow:4px 4px 0 var(--ink),0 0 0 4px #ffd65c}}
+  .power-desc{margin:12px auto 0;max-width:430px;padding:8px 10px;background:#e8e0fb;border:2px solid var(--ink);font:19px/1.2 var(--mono)}
+  .power-desc b{display:block;margin-bottom:4px;font:10px var(--pixel)}
+  body.compact .power-area{bottom:calc(22px + env(safe-area-inset-bottom));flex-direction:column;align-items:center;gap:6px;z-index:4}
+  body.compact .power-btn{min-width:0;width:108px;height:44px}
+  body.compact .power-label{padding:0 4px;font-size:18px;letter-spacing:0;line-height:1}
+  body.compact .power-label kbd{display:none}
+  body.compact .carry{padding:3px 8px;font-size:18px}
+  body.compact.landscape .power-area{bottom:10px;flex-direction:row}
+  body.compact.landscape .action-area{bottom:68px}
+  @media (max-width:760px){ .power-desc{font-size:17px;margin-top:8px} }
 </style>
 </head>
 <body>
@@ -209,7 +232,7 @@
     <div class="brand panel"><div class="brand-mark"><span class="hero mini" id="brandHero"></span></div><div class="brand-text"><div class="brand-name">market<span>.io</span></div><div class="brand-sub" id="brandSub">a corrida das compras</div></div></div>
     <div class="stats">
       <div class="stat money panel"><div class="stat-label">ORÇAMENTO</div><div class="stat-value" id="money">R$ 90,00</div></div>
-      <div class="stat time panel" id="timeBox"><div class="stat-label">TEMPO</div><div class="stat-value" id="time">02:00</div></div>
+      <div class="stat time panel" id="timeBox"><div class="stat-label">TEMPO</div><div class="stat-value" id="time">03:00</div></div>
       <div class="stat score panel"><div class="stat-label">PONTOS</div><div class="stat-value" id="score">000</div></div>
       <button class="icon-btn panel" id="pauseBtn" aria-label="Pausar">II</button>
     </div>
@@ -225,7 +248,12 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <div class="hint panel"><div><span class="key">W</span><span class="key">A</span><span class="key">S</span><span class="key">D</span> andar</div><div style="margin-top:6px"><span class="key">E</span> pegar · passar no caixa</div><div style="margin-top:6px"><span class="key">ESC</span> pausar</div></div>
+  <div class="hint panel"><div><span class="key">W</span><span class="key">A</span><span class="key">S</span><span class="key">D</span> andar</div><div style="margin-top:6px"><span class="key">E</span> pegar · entrar na fila</div><div style="margin-top:6px"><span class="key">Q</span> poder <span class="key">ESC</span> pausa</div></div>
+
+  <div class="power-area">
+    <div class="carry panel" id="carry"><span id="carryIcon">✋</span><b id="carryText">SEM CESTA</b></div>
+    <button class="power-btn panel" id="powerBtn" aria-label="Usar poder"><span class="power-fill" id="powerFill"></span><span class="power-label"><kbd>Q</kbd><span id="powerName">PODER</span></span></button>
+  </div>
 
   <div class="action-area">
     <div class="nearby panel" id="nearby">
@@ -247,10 +275,11 @@
     <div class="tagline">a corrida das compras</div>
     <div class="pick-label">ESCOLHA SEU PERSONAGEM</div>
     <div class="char-grid" id="charGrid" role="radiogroup" aria-label="Personagem"></div>
+    <div class="power-desc" id="powerDesc"></div>
     <p class="lead" id="startLead"></p>
-    <div class="chips"><div class="chip"><b>7</b>itens na lista</div><div class="chip"><b id="chipBudget">R$ 90</b>de orçamento</div><div class="chip"><b>2:00</b>minutos</div></div>
+    <div class="chips"><div class="chip"><b>7</b>itens na lista</div><div class="chip"><b id="chipBudget">R$ 90</b>de orçamento</div><div class="chip"><b>3:00</b>minutos</div></div>
     <button class="play" id="startBtn">JOGAR ▶</button>
-    <div class="foot" id="startFoot">← → escolhe · WASD ou setas para andar · E para pegar · ESC pausa</div>
+    <div class="foot" id="startFoot">← → escolhe · WASD anda · E pega · Q poder · ESC pausa</div>
   </div>
 </div>
 <div class="shade hidden" id="endScreen">
@@ -277,22 +306,25 @@
   const ctx = canvas.getContext('2d');
   const $ = id => document.getElementById(id);
   const INK='#3b2f4a', CREAM='#fff8e7', PIXEL_FONT="'Press Start 2P',monospace";
-  const FRAME = 128;
+  const FRAME = 128, MATCH_TIME = 180, POWER_COOLDOWN = 30;
 
-  /* ======================= Characters and stores ======================= */
+  /* ======================= Characters, powers and stores ======================= */
   const CHARACTERS = [
-    {id:'gilvan',   name:'Gilvan',   store:'mercado',     sheet:'./assets/gilvan-128.webp'},
-    {id:'watla',    name:'Watla',    store:'suplementos', sheet:'./assets/watla-128.webp'},
-    {id:'francisco',name:'Francisco',store:'informatica', sheet:'./assets/francisco-128.webp'}
+    {id:'gilvan',   name:'Gilvan',   store:'mercado',     sheet:'./assets/gilvan-128.webp',
+     power:'OLHO CLÍNICO', powerDesc:'Poder: mostra por 5 segundos o produto mais vantajoso de cada item que falta.'},
+    {id:'watla',    name:'Watla',    store:'suplementos', sheet:'./assets/watla-128.webp',
+     power:'CONFUSÃO', powerDesc:'Poder: confunde os outros clientes por 10 segundos; eles saem das filas e liberam os caixas.'},
+    {id:'francisco',name:'Francisco',store:'informatica', sheet:'./assets/francisco-128.webp',
+     power:'COMPRA REMOTA', powerDesc:'Poder: compra de longe o item mais distante, na embalagem de melhor preço, e manda direto para o caixa.'}
   ];
   const STORES = {
     mercado: {
       label:'Mercado', title:'MERCADO BOM PREÇO', tagline:'★ ofertas fresquinhas todo dia ★', mission:'Cesta econômica',
-      lead:'Monte a cesta mais econômica do mercado: compare o preço por kg e por litro e passe no caixa antes do tempo acabar.',
+      lead:'Compare o preço por kg e por litro, encha a cestinha ou o carrinho e passe no caixa antes do tempo acabar.',
       sheet:'./assets/products-128.webp', budget:90, decor:'mercado',
       theme:{wall:'#fbd2c4',line:'#f6c2b2',cornice:'#e9958a',base:'#e48c7d',baseHi:'#f6b3a5'},
       shelf:{body:'#eec08a',top:'#f7d9a8',lip:'#d99a5c'},
-      layout:['rice','beans','pasta','sugar','oil','milk','apple'],
+      layout:['rice','BISCOITOS','beans','apple','LIMPEZA','pasta','BEBIDAS','sugar','oil','HIGIENE','CONGELADOS','milk'],
       items:[
         {id:'rice', name:'Arroz',   icon:'🍚',target:2,   unit:'kg',color:'#f3e6bf',sign:'ARROZ',     signColor:'#9ad88f',dark:'#4f9a55'},
         {id:'beans',name:'Feijão',  icon:'🫘',target:2,   unit:'kg',color:'#b87855',sign:'FEIJÃO',    signColor:'#f5a091',dark:'#c4594f'},
@@ -311,11 +343,11 @@
     },
     suplementos: {
       label:'Suplementos', title:'ARENA FIT SUPLEMENTOS', tagline:'★ foco, força e economia ★', mission:'Treino econômico',
-      lead:'Monte o kit de treino mais econômico da loja: compare o preço por kg, litro e unidade e passe no caixa antes do tempo acabar.',
+      lead:'Compare o preço por kg, litro e unidade, encha a cestinha ou o carrinho e passe no caixa antes do tempo acabar.',
       sheet:'./assets/products-gym-128.webp', budget:700, decor:'gym',
       theme:{wall:'#c9eedf',line:'#b4e2cf',cornice:'#3fae8a',base:'#2f8f72',baseHi:'#79cfae'},
       shelf:{body:'#c9d2da',top:'#e9eef2',lip:'#8f9aa5'},
-      layout:['whey','creatina','pre','barra','shaker','squeeze','halter'],
+      layout:['whey','VITAMINAS','creatina','halter','ROUPAS','pre','LUVAS','barra','shaker','TAPETES','CORDAS','squeeze'],
       items:[
         {id:'whey',    name:'Whey',          icon:'🥤',target:1800,unit:'g', color:'#e04848',sign:'WHEY PROTEIN', signColor:'#f59a8e',dark:'#c4594f'},
         {id:'creatina',name:'Creatina',      icon:'⚪',target:300, unit:'g', color:'#2f6fd6',sign:'CREATINA',     signColor:'#9cc7f4',dark:'#4d82c4'},
@@ -334,11 +366,11 @@
     },
     informatica: {
       label:'Informática', title:'BYTE SHOP', tagline:'★ informática com preço justo ★', mission:'Setup econômico',
-      lead:'Monte o upgrade mais econômico da loja: compare o preço por GB, por metro e por unidade e passe no caixa antes do tempo acabar.',
+      lead:'Compare o preço por GB, por metro e por unidade, encha a cestinha ou o carrinho e passe no caixa antes do tempo acabar.',
       sheet:'./assets/products-tech-128.webp', budget:1450, decor:'tech',
       theme:{wall:'#d6dcfa',line:'#c6cdf3',cornice:'#6a7fd6',base:'#5568c0',baseHi:'#9aa8ea'},
       shelf:{body:'#e4e8f4',top:'#f7f8fc',lip:'#a7b0cc'},
-      layout:['pendrive','sd','ssd','ram','hdmi','mouse','teclado'],
+      layout:['pendrive','GAMES','sd','teclado','CELULARES','ssd','WEBCAMS','ram','hdmi','IMPRESSORAS','CAIXAS DE SOM','mouse'],
       items:[
         {id:'pendrive',name:'Pendrive',   icon:'💾',target:128, unit:'GB',color:'#2f6fd6',sign:'PENDRIVES',  signColor:'#9cc7f4',dark:'#4d82c4'},
         {id:'sd',      name:'Cartão SD',  icon:'🗂️',target:256, unit:'GB',color:'#e04848',sign:'CARTÕES SD', signColor:'#f59a8e',dark:'#c4594f'},
@@ -356,6 +388,10 @@
       ]
     }
   };
+  const CONTAINERS = {
+    basket:{name:'CESTINHA', icon:'🧺', cap:3, speed:1},
+    cart:  {name:'CARRINHO', icon:'🛒', cap:7, speed:.72}
+  };
 
   /* ======================= Images ======================= */
   const ready = img => img && img.complete && img.naturalWidth > 0;
@@ -368,7 +404,7 @@
   npcBase.addEventListener('load', buildNpcSheets); if (ready(npcBase)) buildNpcSheets();
   function buildNpcSheets(){
     if (npcSheets.length) return;
-    const variants=[{hair:30,jacket:350,light:.08},{hair:45,jacket:140,light:0},{hair:0,jacket:205,light:.05},{hair:280,jacket:30,light:.1}];
+    const variants=[{hair:30,jacket:350,light:.08},{hair:45,jacket:140,light:0},{hair:0,jacket:205,light:.05},{hair:280,jacket:30,light:.1},{hair:90,jacket:260,light:.12},{hair:20,jacket:100,light:.02}];
     for (const v of variants){
       const c=document.createElement('canvas'); c.width=npcBase.naturalWidth; c.height=npcBase.naturalHeight;
       const g=c.getContext('2d'); g.drawImage(npcBase,0,0);
@@ -387,24 +423,33 @@
   }
   function rgbToHsl(r,g,b){r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b);let h=0,s=0;const l=(mx+mn)/2;if(mx!==mn){const d=mx-mn;s=l>.5?d/(2-mx-mn):d/(mx+mn);h=mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4;h*=60;}return [h,s,l];}
   function hslToRgb(h,s,l){h/=360;const f=t=>{t=(t+1)%1;const q=l<.5?l*(1+s):l+s-l*s,p=2*l-q;return t<1/6?p+(q-p)*6*t:t<.5?q:t<2/3?p+(q-p)*(2/3-t)*6:p;};return [f(h+1/3),f(h),f(h-1/3)].map(v=>Math.round(v*255));}
+  const npcSheet = i => npcSheets.length ? npcSheets[i%npcSheets.length] : npcBase;
 
   /* ======================= World layout ======================= */
-  const WORLD={w:2400,h:1560}, SH_W=460, SH_H=130, SLOT=140;
-  const shelves=[{x:145,y:360},{x:695,y:360},{x:1245,y:360},{x:1795,y:360},{x:420,y:800},{x:970,y:800},{x:1520,y:800}].map(s=>({...s,w:SH_W,h:SH_H,items:[]}));
-  const counters=[720,1020,1380,1680].map((cx,i)=>({n:i+1,cx,x:cx-110,y:1170,w:220,h:70}));
-  const plants=[{x:110,y:1400},{x:2290,y:1400},{x:110,y:300},{x:2290,y:300}];
-  const solids=[...shelves.map(s=>({x:s.x,y:s.y,w:s.w,h:s.h})),...counters.map(c=>({x:c.x,y:c.y,w:c.w,h:c.h})),...plants.map(p=>({x:p.x-26,y:p.y-20,w:52,h:28}))];
-  const BOUNDS={x1:60,y1:245,x2:WORLD.w-60,y2:1480}, START={x:1200,y:1390};
-  const STAND={x:1050,y:1410};   // basket stack at the entrance
-  solids.push({x:STAND.x-36,y:STAND.y-22,w:72,h:28});
+  const WORLD={w:2960,h:2200}, CX=WORLD.w/2, SH_W=460, SH_H=130, SLOT=140;
+  const COLS=[170,870,1570,2270], ROWS=[420,860,1300];
+  const shelves=[]; for (const y of ROWS) for (const x of COLS) shelves.push({x,y,w:SH_W,h:SH_H,items:[]});
+  const COUNTER_Y=1760;
+  const counters=[
+    {n:1,cx:500},{n:2,cx:880},{n:0,cx:1220,express:true},{n:3,cx:1740},{n:4,cx:2120},{n:5,cx:2500}
+  ].map(c=>({...c,x:c.cx-110,y:COUNTER_Y,w:220,h:70,queue:[],t:0,beep:0}));
+  const plants=[{x:120,y:300},{x:WORLD.w-120,y:300},{x:120,y:2060},{x:WORLD.w-120,y:2060}];
+  const STANDS={ basket:{kind:'basket',x:1270,y:2060}, cart:{kind:'cart',x:1690,y:2060} };
+  const solids=[...shelves.map(s=>({x:s.x,y:s.y,w:s.w,h:s.h})),...counters.map(c=>({x:c.x,y:c.y,w:c.w,h:c.h})),
+    ...plants.map(p=>({x:p.x-26,y:p.y-20,w:52,h:28})), ...Object.values(STANDS).map(s=>({x:s.x-40,y:s.y-22,w:80,h:28}))];
+  const BOUNDS={x1:60,y1:245,x2:WORLD.w-60,y2:2140}, START={x:CX,y:2070}, EXIT={x:CX,y:2190};
+  const LANES=[700,1140,1590];
+  const ME={isPlayer:true};
 
   /* ======================= State ======================= */
   let hero=CHARACTERS[0], store=STORES.mercado, inventory=[], packages=[], itemById={};
-  const state={ mode:'menu', time:120, score:0, money:90, spent:0, basket:{}, taken:new Set(),
+  const state={ mode:'menu', time:MATCH_TIME, score:0, money:90, spent:0, basket:{}, taken:new Set(),
     player:{x:START.x,y:START.y,r:22,face:-Math.PI/2,speed:260,step:0,moving:false},
-    bots:[], particles:[], floaters:[], keys:{}, camera:{x:0,y:0,init:false}, nearby:null, toastUntil:0, last:0,
+    bots:[], shoppers:[], particles:[], floaters:[], keys:{}, camera:{x:0,y:0,init:false}, nearby:null, toastUntil:0, last:0,
     lastTimerValue:null, nearbyKey:null, interactCooldown:0, touch:{x:0,y:0}, zoom:1, dpr:1,
-    insets:{l:0,t:0,r:0,b:0}, compact:false, landscape:false, hasBasket:false, carried:[] };
+    insets:{l:0,t:0,r:0,b:0}, compact:false, landscape:false,
+    container:null, carried:[], queueAt:null, scanned:0, scanT:0, delivered:0,
+    powerCd:0, hintUntil:0, hintSet:new Set(), confusedUntil:0, spawnT:3, clock:0 };
 
   /* ======================= Units and helpers ======================= */
   const loc = v => v.toLocaleString('pt-BR',{maximumFractionDigits:2});
@@ -423,15 +468,20 @@
   const amountLabel = p => fmtQty(p.unit,p.amount);
   const perUnit = p => p.unit==='ml'||p.unit==='g' ? p.price/(p.amount/1000) : p.price/p.amount;
   const perUnitLabel = p => ({kg:'por kg',g:'por kg',L:'por litro',ml:'por litro',GB:'por GB',m:'por metro'})[p.unit]||'por unidade';
+  const need = it => +(it.target-(state.basket[it.id]||0)).toFixed(3);
   const completedCount = () => inventory.filter(p=>(state.basket[p.id]||0)>=p.target).length;
   const listComplete = () => completedCount()===inventory.length;
   const frameOf = type => inventory.findIndex(i=>i.id===type);
   const sprStyle = type => { const f=frameOf(type); return `--c:${f%4};--r:${Math.floor(f/4)};--sheet:url(${store.sheet})`; };
   const heroStyle = c => `--hero:url(${c.sheet})`;
+  const cap = () => state.container ? CONTAINERS[state.container].cap : 0;
+  const now = () => performance.now()/1000;
+  const rnd = (a,b) => a+Math.random()*(b-a);
 
   function rect(c,x,y,w,h,col){ c.fillStyle=col; c.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h)); }
   function box(c,x,y,w,h,fill,line=INK,t=3){ rect(c,x,y,w,h,line); rect(c,x+t,y+t,w-t*2,h-t*2,fill); }
   function text(c,str,x,y,size=20,col=INK,align='left',font="'VT323',monospace"){ c.font=`${size}px ${font}`; c.fillStyle=col; c.textAlign=align; c.textBaseline='alphabetic'; c.fillText(str,Math.round(x),Math.round(y)); c.textAlign='left'; }
+  function arrowDown(c,x,y,col='#ffd65c'){ rect(c,x-4,y,8,14,col); rect(c,x-12,y+12,24,6,INK); rect(c,x-10,y+12,20,4,col); rect(c,x-6,y+16,12,4,col); rect(c,x-2,y+20,4,4,col); }
 
   /* ======================= Store setup ======================= */
   function applyStore(charId){
@@ -442,17 +492,20 @@
     const counts={};
     packages = store.packages.map(([type,amount,price])=>{ counts[type]=(counts[type]||0)+1; return {id:type+counts[type],type,amount,price,unit:itemById[type].unit}; });
     for (const it of inventory){ const rates=packages.filter(p=>p.type===it.id).map(perUnit); it.minRate=Math.min(...rates); it.maxRate=Math.max(...rates); }
-    shelves.forEach((s,i)=>{ s.type=store.layout[i]; s.item=itemById[s.type]; s.items=packages.filter(p=>p.type===s.type);
-      s.items.forEach((p,k)=>{ p.shelf=s; p.slot=k; p.cx=s.x+20+SLOT/2+k*SLOT; p.x=p.cx; p.y=s.y+s.h+30; }); });
+    shelves.forEach((s,i)=>{
+      const key=store.layout[i]; s.item=itemById[key]||null; s.decor=s.item?null:key; s.type=s.item?key:null;
+      s.items=s.item?packages.filter(p=>p.type===key):[];
+      s.items.forEach((p,k)=>{ p.shelf=s; p.slot=k; p.cx=s.x+20+SLOT/2+k*SLOT; p.x=p.cx; p.y=s.y+s.h+30; });
+    });
     buildStatic();
     $('missionEyebrow').textContent=`MISSÃO DO ${hero.name.toUpperCase()}`;
     $('missionTitle').textContent=store.mission;
     $('brandSub').textContent=store.label.toLowerCase();
     $('brandHero').style.cssText=heroStyle(hero);
-    document.documentElement.style.setProperty('--store-accent', store.theme.cornice);
+    $('powerName').textContent=hero.power;
   }
 
-  /* ======================= Canvas sizing ======================= */
+  /* ======================= Canvas sizing and layout ======================= */
   function resize(){
     const dpr=Math.min(window.devicePixelRatio||1,3); state.dpr=dpr;
     canvas.width=Math.round(innerWidth*dpr); canvas.height=Math.round(innerHeight*dpr);
@@ -484,7 +537,7 @@
   function relayout(){ resize(); layout(); requestAnimationFrame(measureInsets); }
   window.addEventListener('resize',relayout);
   relayout();
-  if (isTouch){ document.body.classList.add('touch'); $('startFoot').textContent='Toque no personagem para escolher · joystick para andar · PEGAR para interagir'; }
+  if (isTouch){ document.body.classList.add('touch'); $('startFoot').textContent='Toque no personagem para escolher · joystick anda · PEGAR interage · PODER usa o poder'; }
 
   /* ======================= Static layer ======================= */
   const staticLayer=document.createElement('canvas'); staticLayer.width=WORLD.w; staticLayer.height=WORLD.h;
@@ -492,10 +545,7 @@
     const c=staticLayer.getContext('2d'); c.imageSmoothingEnabled=false;
     const th=store.theme;
     rect(c,0,0,WORLD.w,WORLD.h,'#f6efdc');
-    const zones=[{x:560,y:1120,w:1280,h:200,a:'#fde6d2',b:'#f8dbc2'}];
-    if (store.decor==='mercado') zones.push({x:1470,y:720,w:560,h:300,a:'#e3f3cc',b:'#d8edbf'},{x:925,y:720,w:545,h:300,a:'#e1f2f8',b:'#d4eaf3'});
-    if (store.decor==='gym') zones.push({x:60,y:520,w:2280,h:220,a:'#e4f5ec',b:'#d9efe4'});
-    if (store.decor==='tech') zones.push({x:60,y:520,w:2280,h:220,a:'#e8ebfb',b:'#dde2f8'});
+    const zones=[{x:280,y:1700,w:2400,h:260,a:'#fde6d2',b:'#f8dbc2'},{x:1080,y:1700,w:300,h:260,a:'#e3f3cc',b:'#d8edbf'}];
     const T=40;
     for (let y=0;y<WORLD.h;y+=T) for (let x=0;x<WORLD.w;x+=T){
       let a='#f7f0de', b='#efe5cc';
@@ -503,8 +553,10 @@
       rect(c,x,y,T,T,((x/T+y/T)%2)?a:b);
       if ((x*7+y*13)%23===0) rect(c,x+12,y+14,3,3,'rgba(255,255,255,.7)');
     }
-    box(c,1120,1405,160,70,'#7fd39b',INK,3); rect(c,1130,1415,140,4,'#a8e6bb'); text(c,'ENTRADA',1200,1455,10,INK,'center',PIXEL_FONT);
-    for (const [x,y] of [[1200,1310],[1200,1050]]) { rect(c,x-6,y-14,12,22,'#e8d6b5'); rect(c,x-14,y-14,28,6,'#e8d6b5'); rect(c,x-10,y-20,20,6,'#e8d6b5'); rect(c,x-4,y-26,8,6,'#e8d6b5'); }
+    box(c,CX-80,2080,160,56,'#7fd39b',INK,3); rect(c,CX-70,2090,140,4,'#a8e6bb'); text(c,'ENTRADA',CX,2122,10,INK,'center',PIXEL_FONT);
+    for (const y of [1660,1500]) { const x=CX; rect(c,x-6,y-14,12,22,'#e8d6b5'); rect(c,x-14,y-14,28,6,'#e8d6b5'); rect(c,x-10,y-20,20,6,'#e8d6b5'); rect(c,x-4,y-26,8,6,'#e8d6b5'); }
+    // queue lanes painted on the floor
+    for (const k of counters){ for (let i=0;i<4;i++) rect(c,k.cx+6,k.y+k.h+30+i*64,48,4,k.express?'#9ad88f':'#e8cfae'); }
     // top wall
     rect(c,0,0,WORLD.w,232,th.wall);
     for (let x=0;x<WORLD.w;x+=64) rect(c,x,24,4,190,th.line);
@@ -513,52 +565,48 @@
     const bc=['#f48a7b','#ffd65c','#7fd39b','#8fd0f2','#c7b5f2'];
     for (let i=0,x=20;x<WORLD.w-20;x+=44,i++){ const col=bc[i%bc.length]; rect(c,x,32,28,6,col); rect(c,x+4,38,20,6,col); rect(c,x+8,44,12,6,col); rect(c,x+12,50,4,4,col); }
     decorLeft(c); decorRight(c);
-    // banner
-    box(c,860,62,680,112,CREAM,INK,4); rect(c,868,70,664,10,th.cornice); rect(c,868,156,664,10,th.cornice);
-    text(c,store.title,1200,128,store.title.length>18?20:24,INK,'center',PIXEL_FONT);
-    text(c,store.tagline,1200,150,22,th.base,'center');
-    box(c,1640,74,64,64,'#fff',INK,4); rect(c,1670,86,4,22,INK); rect(c,1670,104,18,4,INK);
-    // side and bottom walls
+    box(c,CX-340,62,680,112,CREAM,INK,4); rect(c,CX-332,70,664,10,th.cornice); rect(c,CX-332,156,664,10,th.cornice);
+    text(c,store.title,CX,128,store.title.length>18?20:24,INK,'center',PIXEL_FONT);
+    text(c,store.tagline,CX,150,22,th.base,'center');
+    box(c,CX+400,74,64,64,'#fff',INK,4); rect(c,CX+430,86,4,22,INK); rect(c,CX+430,104,18,4,INK);
     for (const x of [0,WORLD.w-60]){ rect(c,x,0,60,WORLD.h,th.wall); rect(c,x===0?56:x,0,4,WORLD.h,INK); for(let y=260;y<WORLD.h;y+=64) rect(c,x+10,y,40,4,th.line); }
-    rect(c,0,1480,WORLD.w,80,th.base); rect(c,0,1480,WORLD.w,4,INK);
-    box(c,1110,1480,180,80,'#cfeaf3',INK,4); rect(c,1198,1484,4,76,INK); rect(c,1120,1492,70,6,'#eef9fc'); rect(c,1210,1492,70,6,'#eef9fc');
+    rect(c,0,2140,WORLD.w,60,th.base); rect(c,0,2140,WORLD.w,4,INK);
+    box(c,CX-90,2140,180,60,'#cfeaf3',INK,4); rect(c,CX-2,2144,4,56,INK);
     rect(c,60,232,WORLD.w-120,10,'rgba(59,47,74,.08)');
   }
   function decorLeft(c){
+    const X=110;
     if (store.decor==='mercado'){
-      for (let i=0;i<4;i++){ const x=90+i*150; box(c,x,70,136,140,'#e8f3f6'); rect(c,x+10,80,116,108,'#bfe3f2'); rect(c,x+10,80,116,6,'#e6f6fc');
+      for (let i=0;i<5;i++){ const x=X+i*150; box(c,x,70,136,140,'#e8f3f6'); rect(c,x+10,80,116,108,'#bfe3f2'); rect(c,x+10,80,116,6,'#e6f6fc');
         for (let r=0;r<3;r++){ rect(c,x+10,112+r*30,116,3,'#8db9c9'); for (let k=0;k<6;k++){ const col=['#f48a7b','#ffd65c','#7fd39b','#ffffff','#8fd0f2','#f7b2c6'][(k+r+i)%6]; rect(c,x+16+k*18,96+r*30,12,16,col); rect(c,x+19+k*18,92+r*30,6,4,col); } }
         rect(c,x+64,80,3,108,'#8db9c9'); }
-      text(c,'BEBIDAS GELADAS',390,66,10,INK,'center',PIXEL_FONT);
+      text(c,'BEBIDAS GELADAS',X+370,66,10,INK,'center',PIXEL_FONT);
     } else if (store.decor==='gym'){
-      // dumbbell rack
-      box(c,90,90,560,120,'#5b6170'); rect(c,96,96,548,6,'#8a91a1');
-      for (let r=0;r<2;r++){ rect(c,96,140+r*40,548,6,'#33363d');
-        for (let k=0;k<9;k++){ const x=110+k*60, y=118+r*40, col=['#e04848','#2f6fd6','#ffd65c','#7fd39b','#c2407a'][(k+r)%5];
-          rect(c,x,y+6,40,6,'#9aa1ab'); rect(c,x-4,y,10,18,col); rect(c,x+34,y,10,18,col); rect(c,x-4,y,10,3,'rgba(255,255,255,.4)'); rect(c,x+34,y,10,3,'rgba(255,255,255,.4)'); } }
-      box(c,250,48,240,34,CREAM); text(c,'ZONA DE TREINO',370,72,12,INK,'center',PIXEL_FONT);
+      box(c,X,90,700,120,'#5b6170'); rect(c,X+6,96,688,6,'#8a91a1');
+      for (let r=0;r<2;r++){ rect(c,X+6,140+r*40,688,6,'#33363d');
+        for (let k=0;k<11;k++){ const x=X+20+k*62, y=118+r*40, col=['#e04848','#2f6fd6','#ffd65c','#7fd39b','#c2407a'][(k+r)%5];
+          rect(c,x,y+6,40,6,'#9aa1ab'); rect(c,x-4,y,10,18,col); rect(c,x+34,y,10,18,col); } }
+      box(c,X+230,48,240,34,CREAM); text(c,'ZONA DE TREINO',X+350,72,12,INK,'center',PIXEL_FONT);
     } else {
-      // wall of monitors
-      for (let i=0;i<4;i++){ const x=90+i*150; box(c,x,64,136,92,'#2d3140'); const scr=['#7fd39b','#8fd0f2','#c7b5f2','#ffd65c'][i];
+      for (let i=0;i<5;i++){ const x=X+i*150; box(c,x,64,136,92,'#2d3140'); const scr=['#7fd39b','#8fd0f2','#c7b5f2','#ffd65c','#f48a7b'][i];
         rect(c,x+10,74,116,72,scr); rect(c,x+18,84,60,8,'rgba(255,255,255,.55)'); rect(c,x+18,98,90,6,'rgba(59,47,74,.25)'); rect(c,x+18,110,70,6,'rgba(59,47,74,.25)');
         rect(c,x+60,156,16,26,'#2d3140'); rect(c,x+40,180,56,8,'#2d3140'); }
-      text(c,'MONITORES',390,56,10,INK,'center',PIXEL_FONT);
+      text(c,'MONITORES',X+370,56,10,INK,'center',PIXEL_FONT);
     }
   }
   function decorRight(c){
+    const X=WORLD.w-110-700;
     if (store.decor==='mercado'){
-      box(c,1760,70,560,140,'#eec08a'); rect(c,1766,76,548,10,'#f7d9a8');
-      for (let r=0;r<2;r++){ rect(c,1766,124+r*44,548,6,'#c98d55'); for (let k=0;k<9;k++){ const x=1780+k*60,y=100+r*44; rect(c,x,y,44,20,'#d9893b'); rect(c,x+4,y-4,36,6,'#e9a24f'); rect(c,x+8,y+4,4,4,'#f6c77e'); rect(c,x+20,y+4,4,4,'#f6c77e'); rect(c,x+32,y+4,4,4,'#f6c77e'); } }
-      box(c,1950,40,180,34,CREAM); text(c,'PADARIA',2040,64,12,INK,'center',PIXEL_FONT);
+      box(c,X,70,700,140,'#eec08a'); rect(c,X+6,76,688,10,'#f7d9a8');
+      for (let r=0;r<2;r++){ rect(c,X+6,124+r*44,688,6,'#c98d55'); for (let k=0;k<11;k++){ const x=X+20+k*62,y=100+r*44; rect(c,x,y,44,20,'#d9893b'); rect(c,x+4,y-4,36,6,'#e9a24f'); rect(c,x+8,y+4,4,4,'#f6c77e'); rect(c,x+20,y+4,4,4,'#f6c77e'); rect(c,x+32,y+4,4,4,'#f6c77e'); } }
+      box(c,X+260,40,180,34,CREAM); text(c,'PADARIA',X+350,64,12,INK,'center',PIXEL_FONT);
     } else if (store.decor==='gym'){
-      // mirror wall and motivational poster
-      for (let i=0;i<3;i++){ const x=1780+i*130; box(c,x,64,116,140,'#d9f1fb'); rect(c,x+14,72,10,120,'#ffffff'); rect(c,x+30,72,4,120,'#ffffff'); }
-      box(c,2180,70,130,120,'#ffd65c'); text(c,'TREINO',2245,118,12,INK,'center',PIXEL_FONT); text(c,'PAGO!',2245,146,12,INK,'center',PIXEL_FONT);
+      for (let i=0;i<4;i++){ const x=X+i*130; box(c,x,64,116,140,'#d9f1fb'); rect(c,x+14,72,10,120,'#ffffff'); rect(c,x+30,72,4,120,'#ffffff'); }
+      box(c,X+540,70,150,120,'#ffd65c'); text(c,'TREINO',X+615,118,12,INK,'center',PIXEL_FONT); text(c,'PAGO!',X+615,146,12,INK,'center',PIXEL_FONT);
     } else {
-      // notebook display
-      box(c,1760,90,560,120,'#e4e8f4'); rect(c,1766,96,548,6,'#ffffff');
-      for (let k=0;k<5;k++){ const x=1790+k*104; rect(c,x,110,80,52,'#2d3140'); rect(c,x+6,116,68,40,['#8fd0f2','#7fd39b','#c7b5f2','#ffd65c','#f48a7b'][k]); rect(c,x-8,162,96,10,'#9aa1ab'); }
-      box(c,1950,48,180,34,CREAM); text(c,'NOTEBOOKS',2040,72,12,INK,'center',PIXEL_FONT);
+      box(c,X,90,700,120,'#e4e8f4'); rect(c,X+6,96,688,6,'#ffffff');
+      for (let k=0;k<6;k++){ const x=X+30+k*110; rect(c,x,110,80,52,'#2d3140'); rect(c,x+6,116,68,40,['#8fd0f2','#7fd39b','#c7b5f2','#ffd65c','#f48a7b','#9ad88f'][k]); rect(c,x-8,162,96,10,'#9aa1ab'); }
+      box(c,X+260,48,180,34,CREAM); text(c,'NOTEBOOKS',X+350,72,12,INK,'center',PIXEL_FONT);
     }
   }
 
@@ -579,14 +627,26 @@
     $('timeBox').classList.toggle('low', sec<=20 && state.mode==='playing');
   }
   const shortMoney = n => n>=1000 ? 'R$ '+Math.round(n).toLocaleString('pt-BR') : formatMoney(n);
-  function updateHUD(popId){ $('money').textContent = innerWidth<=760 ? shortMoney(state.money) : formatMoney(state.money); $('score').textContent=String(state.score).padStart(3,'0'); updateTimer(); renderMission(popId); }
+  function updateCarry(){
+    const c=state.container;
+    $('carryIcon').textContent = c ? CONTAINERS[c].icon : '✋';
+    $('carryText').textContent = c ? `${state.carried.length}/${cap()}` : 'SEM CESTA';
+    $('carry').classList.toggle('full', !!c && state.carried.length>=cap());
+  }
+  function updatePower(){
+    const pct = state.powerCd>0 ? (1-state.powerCd/POWER_COOLDOWN)*100 : 100;
+    $('powerFill').style.width=pct+'%';
+    $('powerBtn').classList.toggle('ready', state.powerCd<=0 && state.mode==='playing');
+    $('powerName').textContent = state.powerCd>0 ? `${Math.ceil(state.powerCd)}s` : hero.power;
+  }
+  function updateHUD(popId){ $('money').textContent = state.compact&&innerWidth<=760 ? shortMoney(state.money) : formatMoney(state.money); $('score').textContent=String(state.score).padStart(3,'0'); updateTimer(); renderMission(popId); updateCarry(); updatePower(); }
   function toast(msg,kind=''){ const el=$('toast'); el.textContent=msg; el.className='toast show '+kind; state.toastUntil=performance.now()+2800; }
 
   /* ======================= Character select ======================= */
   let selected = 0;
   try { const saved = localStorage.getItem('market-io-hero'); const i=CHARACTERS.findIndex(c=>c.id===saved); if (i>=0) selected=i; } catch(e){}
   $('charGrid').innerHTML = CHARACTERS.map((c,i)=>{
-    const st=STORES[c.store], icons=st.layout.slice(0,3).map(t=>{ const f=st.items.findIndex(x=>x.id===t); return `<span class="spr" style="--s:26px;--c:${f%4};--r:${Math.floor(f/4)};--sheet:url(${st.sheet})"></span>`; }).join('');
+    const st=STORES[c.store], icons=st.items.slice(0,3).map((t,f)=>`<span class="spr" style="--s:26px;--c:${f%4};--r:${Math.floor(f/4)};--sheet:url(${st.sheet})"></span>`).join('');
     return `<button class="char-card" role="radio" data-i="${i}"><span class="hero" style="${heroStyle(c)}"></span><span class="char-name">${c.name}</span><span class="char-store">${st.label}</span><span class="char-icons">${icons}</span></button>`;
   }).join('');
   function selectChar(i){
@@ -594,37 +654,136 @@
     const c=CHARACTERS[selected], st=STORES[c.store];
     document.querySelectorAll('.char-card').forEach((el,k)=>{ el.classList.toggle('selected',k===selected); el.setAttribute('aria-checked',k===selected); });
     $('startLead').textContent=st.lead; $('chipBudget').textContent='R$ '+st.budget.toLocaleString('pt-BR');
+    $('powerDesc').innerHTML=`<b>⚡ ${c.power}</b> ${c.powerDesc.replace('Poder: ','')}`;
     $('startBtn').textContent=`JOGAR COM ${c.name.toUpperCase()} ▶`;
-    requestAnimationFrame(measureInsets); applyStore(c.id); state.money=st.budget; state.basket={}; state.lastTimerValue=null; state.player.x=START.x; state.player.y=START.y; state.camera.init=false; updateHUD();
+    requestAnimationFrame(measureInsets);
+    applyStore(c.id); state.money=st.budget; state.basket={}; state.lastTimerValue=null; state.time=MATCH_TIME; state.player.x=START.x; state.player.y=START.y; state.camera.init=false;
+    seedQueues(); updateHUD();
   }
   document.querySelectorAll('.char-card').forEach(el=>el.addEventListener('click',()=>selectChar(+el.dataset.i)));
-  selectChar(selected);
+
+  /* ======================= Shoppers, queues and checkouts ======================= */
+  function makeShopper(counter, k){
+    const items = counter.express ? 1+Math.floor(Math.random()*3) : 3+Math.floor(Math.random()*6);
+    const spot = queueSpot(counter, k ?? counter.queue.length);
+    const s={x:spot.x+rnd(-40,40),y:k!=null?spot.y:LANES[2],sheet:Math.floor(Math.random()*6),items,scanned:0,mode:'queue',counter,face:3,step:0,moving:false,wanderT:0,tx:0,ty:0};
+    if (k!=null){ s.x=spot.x; s.y=spot.y; }
+    return s;
+  }
+  function seedQueues(){
+    state.shoppers=[]; for (const c of counters){ c.queue=[]; c.t=0; }
+    const seed={1:2,2:1,3:3,4:2,5:1,0:0};
+    for (const c of counters) for (let k=0;k<seed[c.n];k++){ const s=makeShopper(c,k); state.shoppers.push(s); c.queue.push(s); }
+  }
+  function queueSpot(c,k){ return {x:c.cx+30, y:c.y+c.h+46+k*64}; }
+  const scanTime = c => c.express ? .45 : .8;
+  function bestCounter(){
+    if (state.container==='basket') return counters.find(c=>c.express);
+    let best=null, bw=1e9;
+    for (const c of counters){ if (c.express) continue; const w=c.queue.reduce((a,s)=>a+(s.isPlayer?state.carried.length:(s.items-s.scanned)),0); const d=Math.hypot(c.cx-state.player.x,c.y-state.player.y)/400; if (w+d<bw){bw=w+d;best=c;} }
+    return best;
+  }
+  function moveToward(o,tx,ty,speed,dt){
+    const dx=tx-o.x, dy=ty-o.y, d=Math.hypot(dx,dy);
+    if (d<2){ o.x=tx; o.y=ty; o.moving=false; return true; }
+    const s=Math.min(d,speed*dt); o.x+=dx/d*s; o.y+=dy/d*s; o.moving=true; o.step=(o.step||0)+dt*8;
+    o.face = Math.abs(dx)>Math.abs(dy) ? (dx>0?2:1) : (dy>0?0:3);
+    return false;
+  }
+  function updateQueues(dt){
+    const confused = state.clock<state.confusedUntil;
+    // shoppers walking, waiting, wandering or leaving
+    for (let i=state.shoppers.length-1;i>=0;i--){
+      const s=state.shoppers[i];
+      if (s.mode==='queue'){
+        const k=s.counter.queue.indexOf(s), spot=queueSpot(s.counter,k);
+        if (moveToward(s,spot.x,spot.y,140,dt)) s.face=3;
+      } else if (s.mode==='confused'){
+        s.wanderT-=dt;
+        if (s.wanderT<=0||moveToward(s,s.tx,s.ty,90,dt)){ s.tx=s.x+rnd(-160,160); s.ty=Math.max(LANES[2]-40,Math.min(2030,s.y+rnd(-100,100))); s.wanderT=rnd(.8,1.8); }
+        if (!confused){ const cs=counters.filter(c=>!c.express); const c=cs[Math.floor(Math.random()*cs.length)]; s.mode='queue'; s.counter=c; c.queue.push(s); }
+      } else if (s.mode==='leaving'){
+        if (moveToward(s,EXIT.x,EXIT.y,150,dt)) state.shoppers.splice(i,1);
+      }
+    }
+    // cashiers scan one item at a time
+    for (const c of counters){
+      c.beep=Math.max(0,c.beep-dt);
+      const front=c.queue[0]; if (!front) { c.t=0; continue; }
+      const spot=queueSpot(c,0);
+      if (front.isPlayer){
+        const p=state.player; if (Math.hypot(p.x-spot.x,p.y-spot.y)>6) continue;
+        c.t+=dt; if (c.t<scanTime(c)) continue; c.t=0;
+        if (state.scanned<state.carried.length){
+          const pk=state.carried[state.scanned++]; c.beep=.15;
+          floater(c.cx-40,c.y-10,'bip! '+formatMoney(pk.price),'#3f9a63');
+        } else payDone(c);
+      } else {
+        if (Math.hypot(front.x-spot.x,front.y-spot.y)>6) continue;
+        c.t+=dt; if (c.t<scanTime(c)) continue; c.t=0;
+        if (front.scanned<front.items){ front.scanned++; c.beep=.15; }
+        else { c.queue.shift(); front.mode='leaving'; }
+      }
+    }
+    // new customers arrive
+    state.spawnT-=dt;
+    if (state.spawnT<=0 && !confused){
+      state.spawnT=rnd(3,6);
+      const express=Math.random()<.2, pool=counters.filter(c=>c.express===express && c.queue.length<(express?1:3));
+      if (pool.length){ const c=pool[Math.floor(Math.random()*pool.length)], s=makeShopper(c); state.shoppers.push(s); c.queue.push(s); }
+    }
+  }
+  function joinQueue(c){
+    if (!state.container){ toast('Pegue uma cestinha ou um carrinho na entrada.','warn'); return; }
+    if (!state.carried.length){ toast(state.container==='cart'?'Seu carrinho está vazio.':'Sua cestinha está vazia.','warn'); return; }
+    if (c.express && state.container!=='basket'){ toast('Caixa rápido: só para cestinha (até 3 itens). Use um caixa normal.','warn'); return; }
+    if (c.queue.includes(ME)) return;
+    c.queue.push(ME); state.queueAt=c; state.scanned=0; c.t=0;
+    const ahead=c.queue.length-1;
+    toast(ahead ? `Você entrou na fila do ${c.express?'caixa rápido':'caixa '+c.n}: ${ahead} ${ahead>1?'pessoas':'pessoa'} na frente.` : `Sua vez no ${c.express?'caixa rápido':'caixa '+c.n}!`);
+  }
+  function leaveQueue(msg){
+    const c=state.queueAt; if (!c) return;
+    const i=c.queue.indexOf(ME); if (i>=0) c.queue.splice(i,1);
+    state.queueAt=null; state.scanned=0; if (msg) toast(msg);
+  }
+  function payDone(c){
+    const n=state.carried.length;
+    c.queue.shift(); state.queueAt=null; state.carried=[]; state.scanned=0;
+    addParticles(c.cx,c.y,['#7fd39b','#ffd65c','#ffffff'],18);
+    updateHUD(); updateNearby(true);
+    if (listComplete()) { finish(true); return; }
+    toast(`${n} ${n>1?'itens pagos':'item pago'}! Volte para buscar o resto da lista.`,'good');
+  }
 
   /* ======================= Lifecycle ======================= */
   function reset(){
     try { localStorage.setItem('market-io-hero', hero.id); } catch(e){}
-    Object.assign(state,{mode:'playing',time:120,score:0,money:store.budget,spent:0,basket:{},taken:new Set(),particles:[],floaters:[],nearby:null,nearbyKey:null,lastTimerValue:null,interactCooldown:0,hasBasket:false,carried:[]});
-    requestAnimationFrame(measureInsets);
+    Object.assign(state,{mode:'playing',time:MATCH_TIME,score:0,money:store.budget,spent:0,basket:{},taken:new Set(),particles:[],floaters:[],nearby:null,nearbyKey:null,lastTimerValue:null,interactCooldown:0,
+      container:null,carried:[],queueAt:null,scanned:0,delivered:0,powerCd:0,hintUntil:0,hintSet:new Set(),confusedUntil:0,spawnT:3,clock:0});
     state.player={x:START.x,y:START.y,r:22,face:-Math.PI/2,speed:260,step:0,moving:false};
     state.bots=[
-      {x:400, y:655, lane:{x1:150,x2:2250},dir:1, speed:70,wait:0,step:0,sheet:0,face:2,nextStop:2},
-      {x:1900,y:655, lane:{x1:150,x2:2250},dir:-1,speed:58,wait:0,step:0,sheet:1,face:1,nextStop:4},
-      {x:700, y:1070,lane:{x1:160,x2:2240},dir:1, speed:64,wait:0,step:0,sheet:2,face:2,nextStop:3}
+      {x:400, y:LANES[0],lane:{x1:150,x2:WORLD.w-150},dir:1, speed:70,wait:0,step:0,sheet:0,face:2,nextStop:2},
+      {x:2400,y:LANES[0],lane:{x1:150,x2:WORLD.w-150},dir:-1,speed:58,wait:0,step:0,sheet:1,face:1,nextStop:4},
+      {x:900, y:LANES[1],lane:{x1:150,x2:WORLD.w-150},dir:1, speed:64,wait:0,step:0,sheet:2,face:2,nextStop:3},
+      {x:2000,y:LANES[1],lane:{x1:150,x2:WORLD.w-150},dir:-1,speed:66,wait:0,step:0,sheet:4,face:1,nextStop:5}
     ];
+    seedQueues();
     state.camera.init=false; state.last=performance.now();
     document.body.classList.remove('paused');
-    updateHUD(); toast(`${hero.name}, pegue uma cestinha na entrada e encontre os 7 itens da lista!`);
+    updateHUD(); requestAnimationFrame(measureInsets);
+    toast(`${hero.name}, pegue uma cestinha (3 itens, caixa rápido) ou um carrinho (7 itens, mais lento) na entrada!`);
     $('startScreen').classList.add('hidden'); $('endScreen').classList.add('hidden');
   }
   function finish(success){
     state.mode='ended'; document.body.classList.remove('paused'); $('timeBox').classList.remove('low');
     const bonus = success ? 100 + Math.round(state.time)*2 + Math.round(state.money/store.budget*100) : 0;
+    const base=state.score; state.score+=bonus; updateHUD();
     $('endHero').style.cssText=heroStyle(hero);
     $('endTitle').textContent = success?`${hero.name} fechou a compra!`:'Tempo esgotado!';
-    $('endText').textContent = success?`Lista completa e dentro do orçamento. Bônus de ${bonus} pontos pelo tempo e pelo troco!`:'O tempo acabou antes de passar no caixa. Planeje a rota e tente de novo!';
+    $('endText').textContent = success?`Lista completa, paga e dentro do orçamento. Bônus de ${bonus} pontos pelo tempo e pelo troco!`:'O tempo acabou antes de pagar toda a lista. Planeje a rota, escolha bem entre cestinha e carrinho e tente de novo!';
     $('spent').textContent=formatMoney(state.spent); $('remaining').textContent=formatMoney(state.money);
     $('accuracy').textContent=Math.round(completedCount()/inventory.length*100)+'%'; $('timeLeft').textContent=Math.ceil(state.time)+'s';
-    const base=state.score; state.score+=bonus; updateHUD();
     $('finalScore').textContent=state.score;
     $('scoreBreak').textContent = bonus ? `${base} pontos dos produtos + ${bonus} de bônus` : `${base} pontos dos produtos`;
     $('endScreen').classList.remove('hidden');
@@ -633,6 +792,40 @@
   function pause(){
     if (state.mode==='playing'){ state.mode='paused'; document.body.classList.add('paused'); state.keys={}; }
     else if (state.mode==='paused'){ state.mode='playing'; document.body.classList.remove('paused'); state.last=performance.now(); }
+  }
+
+  /* ======================= Powers ======================= */
+  function bestPackagesNeeded(){
+    const out=[];
+    for (const it of inventory){
+      const n=need(it); if (n<=0) continue;
+      let best=null; for (const p of packages){ if (p.type!==it.id||state.taken.has(p.id)||p.amount>n+1e-9) continue; if (!best||perUnit(p)<perUnit(best)-1e-9) best=p; }
+      if (best) out.push(best);
+    }
+    return out;
+  }
+  function usePower(){
+    if (state.mode!=='playing') return;
+    if (state.powerCd>0){ toast(`Poder recarregando: ${Math.ceil(state.powerCd)}s.`); return; }
+    let used=false;
+    if (hero.id==='gilvan'){
+      const best=bestPackagesNeeded();
+      if (best.length){ state.hintSet=new Set(best.map(p=>p.id)); state.hintUntil=state.clock+5; used=true;
+        toast('Olho clínico! As melhores ofertas estão brilhando por 5 segundos.','good'); }
+      else toast('Nada para destacar: sua lista já está completa.');
+    } else if (hero.id==='watla'){
+      let n=0;
+      for (const c of counters){ const keep=[]; for (const s of c.queue){ if (s.isPlayer||(c.queue[0]===s&&s.scanned>0)) keep.push(s); else { s.mode='confused'; s.wanderT=0; s.tx=s.x; s.ty=s.y; n++; } } c.queue=keep; }
+      state.confusedUntil=state.clock+10; used=true;
+      for (const b of state.bots){ b.wait=0; b.dir*=-1; }
+      toast(`Confusão! ${n} ${n===1?'cliente saiu':'clientes saíram'} das filas por 10 segundos.`,'good');
+    } else if (hero.id==='francisco'){
+      const p0=state.player; let pick=null, far=-1;
+      for (const p of bestPackagesNeeded()){ if (p.price>state.money+1e-9) continue; const d=Math.hypot(p.x-p0.x,p.y-p0.y); if (d>far){far=d;pick=p;} }
+      if (pick){ buy(pick,true); used=true; }
+      else toast('Nada para comprar de longe: lista completa ou sem orçamento.');
+    }
+    if (used){ state.powerCd=POWER_COOLDOWN; updatePower(); }
   }
 
   /* ======================= Movement ======================= */
@@ -645,23 +838,37 @@
     const k=state.keys; let dx=(k.right?1:0)-(k.left?1:0), dy=(k.down?1:0)-(k.up?1:0);
     dx+=state.touch.x; dy+=state.touch.y; const len=Math.hypot(dx,dy);
     if (len>1){dx/=len;dy/=len;}
-    const p=state.player; p.moving=len>.08;
+    const p=state.player, wants=len>.08;
+    if (state.queueAt){
+      const c=state.queueAt, k2=c.queue.indexOf(ME), spot=queueSpot(c,k2);
+      const scanning = k2===0 && Math.hypot(p.x-spot.x,p.y-spot.y)<=6;
+      if (wants && !scanning){ leaveQueue('Você saiu da fila.'); }
+      else {
+        const ddx=spot.x-p.x, ddy=spot.y-p.y, d=Math.hypot(ddx,ddy);
+        if (d>2){ const st=Math.min(d,200*dt); p.x+=ddx/d*st; p.y+=ddy/d*st; p.face=Math.atan2(ddy,ddx); p.moving=true; p.step+=dt*9; }
+        else { p.x=spot.x; p.y=spot.y; p.moving=false; p.step=0; p.face=-Math.PI/2; }
+        return;
+      }
+    }
+    p.moving=wants;
     if (!p.moving){ p.step=0; return; }
-    p.face=Math.atan2(dy,dx); p.step+=dt*9;
-    const nx=p.x+dx*p.speed*dt, ny=p.y+dy*p.speed*dt;
+    const speed=p.speed*(state.container?CONTAINERS[state.container].speed:1);
+    p.face=Math.atan2(dy,dx); p.step+=dt*9*(state.container==='cart'?.75:1);
+    const nx=p.x+dx*speed*dt, ny=p.y+dy*speed*dt;
     const bx=hitsSolid(nx,p.y,p.r)||(hitsBot(nx,p.y,p.r)&&!hitsBot(p.x,p.y,p.r));
     const by=hitsSolid(p.x,ny,p.r)||(hitsBot(p.x,ny,p.r)&&!hitsBot(p.x,p.y,p.r));
     if (!bx) p.x=nx; if (!by) p.y=ny;
   }
   function updateBots(dt){
-    const p=state.player;
+    const p=state.player, confused=state.clock<state.confusedUntil;
     for (const b of state.bots){
       if (b.wait>0){ b.wait-=dt; b.step=0; b.moving=false; continue; }
-      const nx=b.x+b.dir*b.speed*dt;
+      const nx=b.x+b.dir*b.speed*(confused?1.6:1)*dt;
       if (Math.hypot(nx-p.x,(b.y-p.y)*1.4)<p.r+30){ b.moving=false; b.step=0; b.face=p.x>b.x?2:1; continue; }
       b.x=nx; b.moving=true; b.step+=dt*7; b.face=b.dir>0?2:1;
       if (b.x<b.lane.x1){b.x=b.lane.x1;b.dir=1;} else if (b.x>b.lane.x2){b.x=b.lane.x2;b.dir=-1;}
-      b.nextStop-=dt; if (b.nextStop<=0){ b.wait=1.2+Math.random()*1.8; b.face=3; b.nextStop=3+Math.random()*4; }
+      if (confused && Math.random()<dt*.8) b.dir*=-1;
+      b.nextStop-=dt; if (!confused&&b.nextStop<=0){ b.wait=1.2+Math.random()*1.8; b.face=3; b.nextStop=3+Math.random()*4; }
     }
   }
 
@@ -669,93 +876,122 @@
   function distToRect(x,y,r){ const cx=Math.max(r.x,Math.min(x,r.x+r.w)), cy=Math.max(r.y,Math.min(y,r.y+r.h)); return Math.hypot(x-cx,y-cy); }
   function findNearby(){
     const p=state.player;
-    if (!state.hasBasket && Math.hypot(p.x-STAND.x,(p.y-STAND.y)*1.2)<110) return {type:'basket',id:'basket'};
-    for (const c of counters) if (distToRect(p.x,p.y,c)<64) return {type:'checkout',id:'checkout',counter:c};
+    if (state.queueAt) return {type:'queue',id:'queue',counter:state.queueAt};
+    for (const st of Object.values(STANDS)) if (Math.hypot(p.x-st.x,(p.y-st.y)*1.2)<110 && state.container!==st.kind) return {type:'stand',id:'stand-'+st.kind,stand:st};
+    for (const c of counters){ const tail=queueSpot(c,c.queue.length); if (distToRect(p.x,p.y,{x:c.x,y:c.y,w:c.w,h:c.h+60})<70 || Math.hypot(p.x-tail.x,p.y-tail.y)<80) return {type:'checkout',id:'checkout-'+c.n,counter:c}; }
     let best=null,bestD=90;
     for (const pk of packages){ if (state.taken.has(pk.id)) continue; const d=Math.hypot(p.x-pk.x,(p.y-pk.y)*1.2); if (d<bestD){best=pk;bestD=d;} }
     return best;
   }
   function bestDealFor(type){ let best=null; for (const pk of packages) if (pk.type===type&&!state.taken.has(pk.id)&&(!best||perUnit(pk)<perUnit(best)-1e-9)) best=pk; return best; }
+  function setIcon(emoji){ $('nearIcon').style.cssText='--c:0;--r:0;background-image:none;display:grid;place-items:center;font-size:26px'; $('nearIcon').textContent=emoji; }
   function updateNearby(force){
     const n=findNearby(); state.nearby=n;
-    const key=!n?'none':n.type==='checkout'?'checkout-'+completedCount():n.id+'-'+state.money.toFixed(2)+'-'+state.hasBasket;
+    let key=!n?'none':n.id+'-'+state.money.toFixed(2)+'-'+state.container+'-'+state.carried.length;
+    if (n&&n.type==='queue') key+='-'+n.counter.queue.indexOf(ME)+'-'+state.scanned;
+    if (n&&n.type==='checkout') key+='-'+n.counter.queue.length;
     if (key===state.nearbyKey&&!force) return; state.nearbyKey=key;
-    const bx=$('nearby'), btn=$('interact'), tbtn=$('touchAction');
-    if (!n){ bx.classList.remove('show'); btn.classList.remove('enabled'); tbtn.classList.remove('enabled'); tbtn.textContent='PEGAR'; $('interactLabel').textContent='PEGAR'; return; }
-    bx.classList.add('show'); btn.classList.add('enabled'); tbtn.classList.add('enabled');
-    if (n.type==='basket'){
-      $('nearIcon').style.cssText='--c:0;--r:0;background-image:none;display:grid;place-items:center;font-size:26px'; $('nearIcon').textContent='🧺';
-      $('nearTitle').textContent='CESTINHAS'; $('nearSub').textContent='Pegue uma para começar as compras';
-      $('nearPrice').innerHTML='GRÁTIS <small>devolva no caixa</small>'; $('nearBadge').classList.remove('show');
-      $('interactLabel').textContent='PEGAR'; tbtn.textContent='PEGAR';
+    const bx=$('nearby'), btn=$('interact'), tbtn=$('touchAction'), label=t=>{ $('interactLabel').textContent=t; tbtn.textContent=t; };
+    if (!n){ bx.classList.remove('show'); btn.classList.remove('enabled'); tbtn.classList.remove('enabled'); label('PEGAR'); return; }
+    bx.classList.add('show'); btn.classList.add('enabled'); tbtn.classList.add('enabled'); $('nearBadge').classList.remove('show');
+    if (n.type==='stand'){
+      const C=CONTAINERS[n.stand.kind]; setIcon(C.icon);
+      $('nearTitle').textContent=C.name+'S';
+      $('nearSub').textContent = n.stand.kind==='basket' ? 'Até 3 itens · anda rápido · caixa rápido' : 'Até 7 itens · anda mais devagar · caixa normal';
+      $('nearPrice').innerHTML = state.container ? 'TROCAR <small>só com a cesta vazia</small>' : 'GRÁTIS <small>devolva no caixa</small>';
+      label(state.container?'TROCAR':'PEGAR');
+    } else if (n.type==='queue'){
+      const c=n.counter, pos=c.queue.indexOf(ME); setIcon('🧾');
+      $('nearTitle').textContent = c.express?'CAIXA RÁPIDO':`CAIXA ${c.n}`;
+      $('nearSub').textContent = pos>0 ? `Na fila: ${pos} ${pos>1?'pessoas':'pessoa'} na sua frente` : 'Sua vez! Passando as compras...';
+      $('nearPrice').innerHTML = pos>0 ? `posição ${pos+1} <small>ande para sair da fila</small>` : `${state.scanned}/${state.carried.length} <small>itens passados</small>`;
+      label('NA FILA');
     } else if (n.type==='checkout'){
-      const missing=inventory.length-completedCount();
-      $('nearIcon').style.cssText='--c:0;--r:0;background-image:none;display:grid;place-items:center;font-size:26px'; $('nearIcon').textContent='🧾';
-      $('nearTitle').textContent=`CAIXA ${n.counter.n}`;
-      $('nearSub').textContent=missing?`Ainda faltam ${missing} ${missing>1?'itens':'item'} na lista`:'Lista completa! Hora de pagar.';
-      $('nearPrice').innerHTML=`${formatMoney(state.spent)} <small>no carrinho</small>`;
-      $('nearBadge').classList.toggle('show',!missing); $('nearBadge').textContent='PRONTO PARA PAGAR';
-      $('interactLabel').textContent='PAGAR'; tbtn.textContent='PAGAR';
+      const c=n.counter, ppl=c.queue.length; setIcon(c.express?'⚡':'🧾');
+      $('nearTitle').textContent = c.express?'CAIXA RÁPIDO':`CAIXA ${c.n}`;
+      $('nearSub').textContent = c.express ? 'Só cestinha, até 3 itens · passa mais rápido' : 'Cestinha ou carrinho · passa um item por vez';
+      $('nearPrice').innerHTML = `${ppl} <small>${ppl===1?'pessoa':'pessoas'} na fila · ${state.carried.length} itens com você</small>`;
+      label('ENTRAR NA FILA');
     } else {
       const item=itemById[n.type], best=bestDealFor(n.type);
       $('nearIcon').textContent=''; $('nearIcon').style.cssText=sprStyle(n.type);
       $('nearTitle').textContent=`${item.name.toUpperCase()} ${amountLabel(n)}`;
-      $('nearSub').textContent= state.hasBasket ? `Embalagem: ${formatMoney(n.price)}` : 'Pegue uma cestinha na entrada primeiro';
+      $('nearSub').textContent= state.container ? `Embalagem: ${formatMoney(n.price)}` : 'Pegue uma cestinha ou carrinho na entrada';
       $('nearPrice').innerHTML=`${formatMoney(perUnit(n))} <small>${perUnitLabel(n)}</small>`;
       $('nearBadge').textContent='MELHOR PREÇO'; $('nearBadge').classList.toggle('show', !!best && Math.abs(perUnit(best)-perUnit(n))<1e-9);
-      $('interactLabel').textContent='PEGAR'; tbtn.textContent='PEGAR';
+      label('PEGAR');
     }
   }
   function addParticles(x,y,colors,count=14){ for (let i=0;i<count;i++){ const a=Math.random()*Math.PI*2,s=80+Math.random()*160; state.particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-80,life:.5+Math.random()*.4,max:.9,color:colors[i%colors.length],size:4+Math.round(Math.random()*4)}); } }
   function floater(x,y,str,color){ state.floaters.push({x,y,str,color,life:1.2}); }
-  function interact(){
-    if (state.mode!=='playing'||state.interactCooldown>0) return; state.interactCooldown=.2;
-    const n=state.nearby||findNearby();
-    if (!n){ toast(state.hasBasket?'Chegue mais perto de um produto ou do caixa.':'Pegue uma cestinha na entrada para começar.'); return; }
-    if (n.type==='basket'){
-      state.hasBasket=true; addParticles(STAND.x,STAND.y-40,['#e04848','#ff8a7a','#ffd65c'],16); floater(STAND.x,STAND.y-90,'+ cestinha','#c95a4c');
-      updateNearby(true); toast('Cestinha na mão! Agora encontre os 7 itens da lista.','good'); return;
-    }
-    if (n.type==='checkout'){
-      if (listComplete()){ addParticles(n.counter.cx,n.counter.y,['#7fd39b','#ffd65c','#f48a7b','#8fd0f2'],30); finish(true); }
-      else toast(`Sua lista ainda não está completa: faltam ${inventory.length-completedCount()} itens.`,'warn');
-      return;
-    }
-    if (!state.hasBasket){ toast('Pegue uma cestinha na entrada antes de pegar produtos!','warn'); return; }
+  // Takes a package: into the basket/cart, or (Francisco's remote purchase) straight to the checkout, already paid.
+  function buy(n, remote=false){
     const item=itemById[n.type], cur=state.basket[item.id]||0;
-    if (cur>=item.target){ toast(`Você já tem ${item.name} suficiente no carrinho.`); return; }
-    if (cur+n.amount>item.target+1e-9){ toast('Essa embalagem passa da quantidade da lista. Procure uma menor!','warn'); return; }
-    if (n.price>state.money+1e-9){ toast('O orçamento não cobre essa embalagem. Compare outra!','warn'); return; }
-    state.money-=n.price; state.spent+=n.price; state.basket[item.id]=cur+n.amount; state.taken.add(n.id); state.carried.push(n.type);
+    state.money-=n.price; state.spent+=n.price; state.basket[item.id]=cur+n.amount; state.taken.add(n.id);
+    if (remote) state.delivered++; else state.carried.push(n);
     const rate=perUnit(n), spread=item.maxRate-item.minRate;
     const pts = spread>1e-9 ? 20+Math.round(20*(item.maxRate-rate)/spread) : 30; state.score+=pts;
     addParticles(n.cx,n.shelf.y+n.shelf.h-80,[item.color,'#ffd65c','#ffffff']);
     floater(n.cx,n.shelf.y+n.shelf.h-150,`+${pts}`,'#6a50b5'); floater(n.cx,n.shelf.y+n.shelf.h-118,`-${formatMoney(n.price)}`,'#c95a4c');
+    if (remote) floater(n.cx,n.shelf.y+n.shelf.h-190,'ENTREGA REMOTA','#2f6fd6');
     updateHUD(item.id); updateNearby(true);
-    if (listComplete()) toast('Lista completa! Siga a seta até o caixa.','good');
+    if (remote){ toast(`Compra remota: ${item.name} ${amountLabel(n)} foi direto para o caixa, já pago!`,'good'); if (listComplete()&&!state.carried.length) finish(true); return; }
+    if (listComplete()) toast(`Lista completa! Siga a seta até o ${state.container==='basket'?'caixa rápido':'caixa'}.`,'good');
+    else if (state.carried.length>=cap()) toast(`${CONTAINERS[state.container].name} cheia! Passe no ${state.container==='basket'?'caixa rápido':'caixa'} e volte.`.replace('CARRINHO cheia','CARRINHO cheio'),'warn');
     else if (state.basket[item.id]>=item.target) toast(`${item.name} completo! ${formatMoney(rate)} ${perUnitLabel(n)}.`,'good');
-    else toast(`${item.name} no carrinho! Falta ${fmtQty(item.unit,+(item.target-state.basket[item.id]).toFixed(2))}.`);
+    else toast(`${item.name} na cesta! Falta ${fmtQty(item.unit,need(item))}.`);
+  }
+  function interact(){
+    if (state.mode!=='playing'||state.interactCooldown>0) return; state.interactCooldown=.2;
+    const n=state.nearby||findNearby();
+    if (!n){ toast(state.container?'Chegue mais perto de um produto ou de um caixa.':'Pegue uma cestinha ou um carrinho na entrada.'); return; }
+    if (n.type==='queue') return;
+    if (n.type==='stand'){
+      const kind=n.stand.kind;
+      if (state.container && state.carried.length){ toast('Pague os itens que estão com você antes de trocar.','warn'); return; }
+      state.container=kind; addParticles(n.stand.x,n.stand.y-40,['#e04848','#ffd65c','#9aa1ab'],16);
+      floater(n.stand.x,n.stand.y-110,'+ '+CONTAINERS[kind].name.toLowerCase(),'#c95a4c');
+      updateHUD(); updateNearby(true);
+      toast(kind==='basket'?'Cestinha na mão: até 3 itens, caixa rápido sem fila.':'Carrinho pego: cabe a lista toda, mas anda mais devagar e usa o caixa normal.','good'); return;
+    }
+    if (n.type==='checkout'){ joinQueue(n.counter); updateNearby(true); return; }
+    if (!state.container){ toast('Pegue uma cestinha ou um carrinho na entrada antes de pegar produtos!','warn'); return; }
+    const item=itemById[n.type], cur=state.basket[item.id]||0;
+    if (state.carried.length>=cap()){ toast(`${state.container==='basket'?'Cestinha cheia (3 itens)! Passe no caixa rápido':'Carrinho cheio! Passe no caixa'}.`,'warn'); return; }
+    if (cur>=item.target){ toast(`Você já tem ${item.name} suficiente.`); return; }
+    if (cur+n.amount>item.target+1e-9){ toast('Essa embalagem passa da quantidade da lista. Procure uma menor!','warn'); return; }
+    if (n.price>state.money+1e-9){ toast('O orçamento não cobre essa embalagem. Compare outra!','warn'); return; }
+    buy(n);
   }
 
   /* ======================= Drawing ======================= */
-  const now=()=>performance.now()/1000;
   function drawShadow(x,y,w){ rect(ctx,x-w/2,y-5,w,10,'rgba(59,47,74,.18)'); rect(ctx,x-w/2+8,y-8,w-16,16,'rgba(59,47,74,.12)'); }
   function drawShelf(s){
-    const {x,y,w,h}=s, it=s.item, fridge=it.style==='fridge', produce=it.style==='produce';
+    const {x,y,w,h}=s, it=s.item, fridge=it&&it.style==='fridge', produce=it&&it.style==='produce';
     const body=fridge?'#dceef4':produce?'#d9a46a':store.shelf.body, top=fridge?'#eef7fa':produce?'#a8d47a':store.shelf.top, lip=fridge?'#a9cfdc':produce?'#b97a44':store.shelf.lip;
+    const sign = it ? it.sign : s.decor, signColor = it ? it.signColor : '#e6dccb', dark = it ? it.dark : '#b8aa92';
     rect(ctx,x+6,y+h-2,w,14,'rgba(59,47,74,.16)');
-    box(ctx,x+10,y-66,w-20,88,it.signColor); rect(ctx,x+13,y-63,w-26,8,'rgba(255,255,255,.45)');
+    box(ctx,x+10,y-66,w-20,88,signColor); rect(ctx,x+13,y-63,w-26,8,'rgba(255,255,255,.45)');
     if (fridge) for (let i=0;i<3;i++) rect(ctx,x+20+i*140+SLOT/2-2,y-56,4,70,'rgba(255,255,255,.5)');
-    const sw=it.sign.length*17+40; box(ctx,x+w/2-sw/2,y-60,sw,38,CREAM); text(ctx,it.sign,x+w/2,y-31,34,INK,'center');
+    const sw=sign.length*17+40; box(ctx,x+w/2-sw/2,y-60,sw,38,CREAM); text(ctx,sign,x+w/2,y-31,34,it?INK:'#8a7d6a','center');
     box(ctx,x,y+6,w,h-6,body); rect(ctx,x+3,y+9,w-6,6,'rgba(255,255,255,.4)');
     rect(ctx,x+10,y+20,w-20,h-54,top);
     if (produce) for (let k=0;k<12;k++) rect(ctx,x+18+k*36,y+26+(k%2)*8,14,6,'#8cc05e');
     for (let i=1;i<3;i++) rect(ctx,x+20+i*SLOT-2,y+20,4,h-54,lip);
-    rect(ctx,x+3,y+h-34,w-6,31,lip); rect(ctx,x+3,y+h-34,w-6,3,'rgba(255,255,255,.35)'); rect(ctx,x+3,y+h-9,w-6,6,it.dark);
+    rect(ctx,x+3,y+h-34,w-6,31,lip); rect(ctx,x+3,y+h-34,w-6,3,'rgba(255,255,255,.35)'); rect(ctx,x+3,y+h-9,w-6,6,dark);
+    if (!it){ // decorative stock: rows of boxes and bottles that are not on the list
+      const seed=s.x+s.y, pal=['#f48a7b','#8fd0f2','#ffd65c','#c7b5f2','#7fd39b','#ffb870'];
+      for (let k=0;k<9;k++){ const bx=x+28+k*46, bh=30+((seed+k*7)%3)*10, col=pal[(seed/10+k)%pal.length|0];
+        box(ctx,bx,y+h-36-bh,36,bh,col,INK,2); rect(ctx,bx+6,y+h-30-bh,24,4,'rgba(255,255,255,.55)'); }
+      text(ctx,'FORA DA LISTA',x+w/2,y+h-12,16,'#8a7d6a','center');
+      return;
+    }
     for (const p of s.items) drawProduct(p);
   }
   function drawProduct(p){
     const s=p.shelf, cx=p.cx, base=s.y+s.h-30, taken=state.taken.has(p.id), near=state.nearby&&state.nearby.id===p.id;
+    const hinted = !taken && state.clock<state.hintUntil && state.hintSet.has(p.id);
+    if (hinted){ const g=Math.floor(now()*6)%2; rect(ctx,cx-68,base-132,136,128,g?'rgba(255,214,92,.55)':'rgba(255,243,176,.45)'); }
     if (near){ const g=Math.floor(now()*4)%2, col=g?'#ffd65c':'#fff3b0'; rect(ctx,cx-66,base-128,132,4,col); rect(ctx,cx-66,base-128,4,124,col); rect(ctx,cx+62,base-128,4,124,col); }
     if (!taken){
       const sheet=productSheets[hero.store];
@@ -764,56 +1000,100 @@
       else { const item=itemById[p.type]; box(ctx,cx-30,base-80,60,76,item.color); text(ctx,item.icon,cx,base-30,32,INK,'center','sans-serif'); }
     } else text(ctx,'✓',cx,base-36,40,'rgba(63,154,99,.55)','center','sans-serif');
     const tx=cx-64, ty=s.y+s.h-26;
-    box(ctx,tx,ty,128,30,taken?'#e9e1d3':near?'#fff3b0':CREAM,INK,3);
-    if (taken) text(ctx,'NO CARRINHO',cx,ty+22,19,'#3f9a63','center');
+    box(ctx,tx,ty,128,30,taken?'#e9e1d3':near||hinted?'#fff3b0':CREAM,INK,3);
+    if (taken) text(ctx,'VENDIDO',cx,ty+22,19,'#3f9a63','center');
     else { const price=formatMoney(p.price), small=price.length>8; text(ctx,amountLabel(p),tx+7,ty+22,small?18:20,INK); text(ctx,price,tx+122,ty+22,small?18:20,'#3f9a63','right'); }
-    if (near&&!taken){ const b=Math.round(Math.abs(Math.sin(now()*5))*8); rect(ctx,cx-4,base-162-b,8,14,'#ffd65c'); rect(ctx,cx-12,base-150-b,24,6,INK); rect(ctx,cx-10,base-150-b,20,4,'#ffd65c'); rect(ctx,cx-6,base-146-b,12,4,'#ffd65c'); rect(ctx,cx-2,base-142-b,4,4,'#ffd65c'); }
+    if (hinted){ const b=Math.round(Math.abs(Math.sin(now()*5))*6); box(ctx,cx-50,base-176-b,100,30,'#ffd65c'); text(ctx,'MELHOR',cx,base-154-b,10,INK,'center',PIXEL_FONT); }
+    else if (near&&!taken) arrowDown(ctx,cx,base-162-Math.round(Math.abs(Math.sin(now()*5))*8));
   }
   function drawCounter(c){
-    const {x,y,w,h}=c, ok=listComplete()&&state.mode==='playing';
+    const {x,y,w,h}=c, rec=state.mode==='playing'&&state.carried.length&&(state.carried.length>=cap()||listComplete()||!bestPackagesNeeded().length)&&bestCounter()===c&&!state.queueAt;
     rect(ctx,x+6,y+h-2,w,14,'rgba(59,47,74,.16)');
-    rect(ctx,x+16,y-90,6,96,INK); box(ctx,x+2,y-112,40,36,ok?'#7fd39b':'#ffd65c'); text(ctx,String(c.n),x+22,y-86,14,INK,'center',PIXEL_FONT);
-    box(ctx,x,y,w,h,'#7cc6b9'); rect(ctx,x+3,y+3,w-6,6,'#a9e0d6');
-    rect(ctx,x+10,y+14,130,26,'#5d5470'); for (let i=0;i<8;i++) rect(ctx,x+14+i*16+Math.floor(now()*20)%16,y+18,6,18,'#7b7192');
-    box(ctx,x+150,y-10,58,48,'#efeadb'); rect(ctx,x+158,y-4,42,16,'#7fd39b'); rect(ctx,x+158,y+18,42,12,'#c9c2b0');
-    rect(ctx,x+3,y+h-14,w-6,11,'#4f9e92');
-    if (ok){ const g=Math.floor(now()*4)%2; ctx.strokeStyle=g?'#ffd65c':'#7fd39b'; ctx.lineWidth=4; ctx.strokeRect(x-10,y-18,w+20,h+40); }
+    rect(ctx,x+16,y-90,6,96,INK);
+    if (c.express){ box(ctx,x-20,y-118,110,44,'#7fd39b'); text(ctx,'RÁPIDO',x+35,y-94,24,INK,'center'); text(ctx,'até 3 itens',x+35,y-80,16,INK,'center'); }
+    else { box(ctx,x+2,y-112,40,36,'#ffd65c'); text(ctx,String(c.n),x+22,y-86,14,INK,'center',PIXEL_FONT); }
+    box(ctx,x,y,w,h,c.express?'#9ad88f':'#7cc6b9'); rect(ctx,x+3,y+3,w-6,6,c.express?'#c3ecb8':'#a9e0d6');
+    rect(ctx,x+10,y+14,130,26,'#5d5470');
+    const front=c.queue[0], moving=front&&c.t>0;
+    for (let i=0;i<8;i++) rect(ctx,x+14+i*16+(moving?Math.floor(now()*20)%16:0),y+18,6,18,'#7b7192');
+    // items on the belt: the customer at the front, one passing at a time
+    if (front){
+      const left = front.isPlayer ? state.carried.slice(state.scanned) : Array(Math.max(0,front.items-front.scanned)).fill(null);
+      const sheet=productSheets[hero.store];
+      left.slice(0,4).forEach((pk,i)=>{ const ix=x+16+i*30;
+        if (pk&&ready(sheet)){ const f=frameOf(pk.type); ctx.drawImage(sheet,(f%4)*FRAME,Math.floor(f/4)*FRAME,FRAME,FRAME,ix-4,y+6,32,32); }
+        else box(ctx,ix,y+16,22,20,['#f48a7b','#8fd0f2','#ffd65c','#c7b5f2'][i%4],INK,2); });
+    }
+    box(ctx,x+150,y-10,58,48,'#efeadb'); rect(ctx,x+158,y-4,42,16,c.beep>0?'#ffd65c':'#7fd39b'); rect(ctx,x+158,y+18,42,12,'#c9c2b0');
+    rect(ctx,x+3,y+h-14,w-6,11,c.express?'#6ea83c':'#4f9e92');
+    if (rec){ const g=Math.floor(now()*4)%2; ctx.strokeStyle=g?'#ffd65c':'#7fd39b'; ctx.lineWidth=4; ctx.strokeRect(x-10,y-18,w+20,h+40);
+      const b=Math.round(Math.abs(Math.sin(now()*4))*10); box(ctx,c.cx-72,y-200-b,144,40,'#7fd39b'); text(ctx,'PAGUE AQUI',c.cx,y-173-b,11,INK,'center',PIXEL_FONT); }
+    const ql=c.queue.length; if (ql>1&&!c.express) { box(ctx,x+w-50,y-60,48,30,'#fff'); text(ctx,`${ql}`,x+w-26,y-37,24,INK,'center'); }
   }
-  function drawCashier(c){ if (!ready(npcBase)) return; const sheet=npcSheets[c.n===1?0:c.n===4?2:3]||npcBase; ctx.drawImage(sheet,0,0,FRAME,FRAME,c.cx-24-64,c.y+8-112,FRAME,FRAME); }
+  function drawCashier(c){ if (!ready(npcBase)) return; ctx.drawImage(npcSheet(c.n+2),0,0,FRAME,FRAME,c.cx-24-64,c.y+8-112,FRAME,FRAME); }
   function drawPlant(p){
     drawShadow(p.x,p.y+6,56); box(ctx,p.x-22,p.y-30,44,38,'#d9893b'); rect(ctx,p.x-19,p.y-27,38,6,'#f0a85c');
     for (const [dx,dy] of [[-30,-70],[-8,-92],[14,-74],[-20,-50],[6,-54],[24,-52]]){ rect(ctx,p.x+dx-2,p.y+dy-2,28,24,INK); rect(ctx,p.x+dx,p.y+dy,24,20,'#7fd39b'); rect(ctx,p.x+dx+4,p.y+dy+3,10,5,'#a8e6bb'); }
   }
   function charRow(face){ return Math.abs(Math.cos(face))>Math.abs(Math.sin(face)) ? (Math.cos(face)>=0?2:1) : (Math.sin(face)>=0?0:3); }
   function drawCharacter(sheet,x,y,row,frame){ drawShadow(x,y,50); ctx.drawImage(sheet,frame*FRAME,row*FRAME,FRAME,FRAME,Math.round(x-64),Math.round(y-112),FRAME,FRAME); }
-  // Red plastic shopping basket; `items` are product types shown peeking out of it.
+  // Red plastic basket; `items` are packages (or product types) peeking out of it.
   function drawBasket(x,y,items=[],w=44){
     const h=Math.round(w*.6), sheet=productSheets[hero.store];
     rect(ctx,x-w/2+4,y-h-14,4,16,INK); rect(ctx,x+w/2-8,y-h-14,4,16,INK); rect(ctx,x-w/2+4,y-h-16,w-8,4,INK);
-    if (ready(sheet)) items.slice(-4).forEach((t,i,a)=>{ const f=frameOf(t); ctx.drawImage(sheet,(f%4)*FRAME,Math.floor(f/4)*FRAME,FRAME,FRAME,Math.round(x-w/2-6+i*(w-4)/Math.max(1,a.length)),y-h-22,32,32); });
+    if (ready(sheet)) items.slice(-3).forEach((pk,i,a)=>{ const f=frameOf(pk.type||pk); ctx.drawImage(sheet,(f%4)*FRAME,Math.floor(f/4)*FRAME,FRAME,FRAME,Math.round(x-w/2-6+i*(w-4)/Math.max(1,a.length)),y-h-22,32,32); });
     box(ctx,x-w/2,y-h,w,h,'#e04848',INK,3); rect(ctx,x-w/2+3,y-h+3,w-6,4,'#ff8a7a');
     for (let yy=y-h+10;yy<y-6;yy+=6) for (let xx=x-w/2+7;xx<x+w/2-6;xx+=7) rect(ctx,xx,yy,3,3,'#b03535');
   }
-  function drawStand(){
-    drawShadow(STAND.x,STAND.y+4,80);
-    rect(ctx,STAND.x-30,STAND.y-4,60,8,'#9aa1ab');
-    for (let i=0;i<(state.hasBasket||state.mode==='menu'?3:4);i++) drawBasket(STAND.x,STAND.y-4-i*7,[],56);
-    rect(ctx,STAND.x-3,STAND.y-120,6,80,INK); box(ctx,STAND.x-58,STAND.y-148,116,34,CREAM); text(ctx,'CESTINHAS',STAND.x,STAND.y-123,24,INK,'center');
-    if (!state.hasBasket && state.mode==='playing'){ const b=Math.round(Math.abs(Math.sin(now()*5))*8); rect(ctx,STAND.x-4,STAND.y-182-b,8,14,'#ffd65c'); rect(ctx,STAND.x-12,STAND.y-170-b,24,6,INK); rect(ctx,STAND.x-10,STAND.y-170-b,20,4,'#ffd65c'); rect(ctx,STAND.x-6,STAND.y-166-b,12,4,'#ffd65c'); rect(ctx,STAND.x-2,STAND.y-162-b,4,4,'#ffd65c'); }
+  // Metal shopping cart seen from above at 3/4; dir: 0 down, 1 left, 2 right, 3 up.
+  function drawCart(x,y,items=[],side=false){
+    const w=side?78:64, h=side?40:44, sheet=productSheets[hero.store];
+    rect(ctx,x-w/2+4,y-4,8,8,INK); rect(ctx,x+w/2-12,y-4,8,8,INK); rect(ctx,x-w/2+4,y-h-2,6,6,INK); rect(ctx,x+w/2-10,y-h-2,6,6,INK);
+    if (ready(sheet)) items.slice(-5).forEach((pk,i)=>{ const f=frameOf(pk.type||pk); ctx.drawImage(sheet,(f%4)*FRAME,Math.floor(f/4)*FRAME,FRAME,FRAME,Math.round(x-w/2-4+(i%3)*(w/3)),y-h-20-Math.floor(i/3)*10,32,32); });
+    box(ctx,x-w/2,y-h,w,h-6,'#c9d2da',INK,3); rect(ctx,x-w/2+3,y-h+3,w-6,4,'#eef2f5');
+    for (let yy=y-h+11;yy<y-10;yy+=7) rect(ctx,x-w/2+5,yy,w-10,2,'#8f9aa5');
+    for (let xx=x-w/2+10;xx<x+w/2-6;xx+=9) rect(ctx,xx,y-h+8,2,h-16,'#8f9aa5');
+  }
+  function drawCarried(x,y,row,container,items,behind){
+    // position relative to the shopper by facing direction (0 down,1 left,2 right,3 up)
+    if (container==='cart'){
+      const pos=[[0,44],[-66,6],[66,6],[0,-28]][row];
+      if ((row===3)===behind) drawCart(x+pos[0],y+pos[1],items,row===1||row===2);
+    } else if (container==='basket'){
+      const pos=[[30,-34],[-34,-36],[34,-36],[28,-46]][row];
+      if ((row===3)===behind) drawBasket(x+pos[0],y+pos[1],items);
+    }
+  }
+  function drawStand(st){
+    drawShadow(st.x,st.y+4,90);
+    if (st.kind==='basket'){ rect(ctx,st.x-30,st.y-4,60,8,'#9aa1ab'); for (let i=0;i<4;i++) drawBasket(st.x,st.y-4-i*7,[],56); }
+    else for (let i=0;i<3;i++) drawCart(st.x-12+i*12,st.y+2-i*4,[],false);
+    const label=st.kind==='basket'?'CESTINHAS':'CARRINHOS';
+    rect(ctx,st.x-3,st.y-120,6,80,INK); box(ctx,st.x-62,st.y-170,124,52,CREAM); text(ctx,label,st.x,st.y-147,24,INK,'center');
+    text(ctx,st.kind==='basket'?'3 itens · rápido':'7 itens · lento',st.x,st.y-127,18,'#6e6280','center');
+    if (!state.container && state.mode==='playing') arrowDown(ctx,st.x,st.y-206-Math.round(Math.abs(Math.sin(now()*5))*8));
   }
   function drawPlayer(){
     const p=state.player, sheet=heroSheets[hero.id];
     if (!ready(sheet)){ drawShadow(p.x,p.y,40); box(ctx,p.x-16,p.y-70,32,70,'#8d6186'); return; }
     const row=charRow(p.face), bob=p.moving&&Math.floor(p.step)%2?2:0;
-    const pos=[[30,-34],[-34,-36],[34,-36],[28,-46]][row];
-    if (state.hasBasket && row===3) drawBasket(p.x+pos[0],p.y+pos[1]+bob,state.carried);
+    drawCarried(p.x,p.y+bob,row,state.container,state.carried,true);
     drawCharacter(sheet,p.x,p.y,row,p.moving?Math.floor(p.step)%4:0);
-    if (state.hasBasket && row!==3) drawBasket(p.x+pos[0],p.y+pos[1]+bob,state.carried);
+    drawCarried(p.x,p.y+bob,row,state.container,state.carried,false);
+  }
+  function drawShopper(s){
+    if (!ready(npcBase)) return;
+    const sheet=npcSheet(s.sheet), row=s.face, kind=s.items>3?'cart':'basket', items=Array(Math.min(3,s.items-s.scanned)).fill(inventory[(s.sheet+1)%7].id);
+    drawCarried(s.x,s.y,row,s.mode==='leaving'?null:kind,items,true);
+    drawCharacter(sheet,s.x,s.y,row,s.moving?Math.floor(s.step)%4:0);
+    drawCarried(s.x,s.y,row,s.mode==='leaving'?null:kind,items,false);
+    if (s.mode==='confused'){ const b=Math.round(Math.abs(Math.sin(now()*6+s.sheet))*6); box(ctx,s.x-14,s.y-150-b,28,30,'#fff'); text(ctx,'?',s.x,s.y-126-b,28,'#c2407a','center'); }
   }
   function drawBot(b){
     if (!ready(npcBase)) return;
-    drawCharacter(npcSheets[b.sheet]||npcBase,b.x,b.y,b.face,b.moving?Math.floor(b.step)%4:0);
+    drawCharacter(npcSheet(b.sheet),b.x,b.y,b.face,b.moving?Math.floor(b.step)%4:0);
     const side=b.face===1?-1:1; if (b.face!==3){ box(ctx,b.x+side*30-12,b.y-50,24,18,'#e9a24f',INK,2); rect(ctx,b.x+side*30-8,b.y-58,16,4,INK); }
+    if (state.clock<state.confusedUntil){ box(ctx,b.x-14,b.y-150,28,30,'#fff'); text(ctx,'?',b.x,b.y-126,28,'#c2407a','center'); }
   }
   function drawParticles(dt){
     for (let i=state.particles.length-1;i>=0;i--){ const q=state.particles[i]; q.life-=dt; q.x+=q.vx*dt; q.y+=q.vy*dt; q.vy+=420*dt; q.vx*=.96; if (q.life<=0){state.particles.splice(i,1);continue;} ctx.globalAlpha=Math.min(1,q.life/q.max*1.5); rect(ctx,q.x,q.y,q.size,q.size,q.color); }
@@ -821,16 +1101,17 @@
     for (let i=state.floaters.length-1;i>=0;i--){ const f=state.floaters[i]; f.life-=dt; f.y-=50*dt; if (f.life<=0){state.floaters.splice(i,1);continue;} ctx.globalAlpha=Math.min(1,f.life*2); text(ctx,f.str,f.x+2,f.y+2,30,'rgba(59,47,74,.35)','center'); text(ctx,f.str,f.x,f.y,30,f.color,'center'); }
     ctx.globalAlpha=1;
   }
-  function nearestCounter(){ const p=state.player; let best=counters[0]; for (const c of counters) if (Math.hypot(c.cx-p.x,c.y-p.y)<Math.hypot(best.cx-p.x,best.y-p.y)) best=c; return best; }
-  function drawCheckoutGuide(){
-    if (!listComplete()||state.mode!=='playing') return;
-    const c=nearestCounter(), b=Math.round(Math.abs(Math.sin(now()*4))*10);
-    box(ctx,c.cx-72,c.y-200-b,144,40,'#7fd39b'); text(ctx,'PAGUE AQUI',c.cx,c.y-173-b,11,INK,'center',PIXEL_FONT);
-    rect(ctx,c.cx-12,c.y-160-b,24,10,INK); rect(ctx,c.cx-8,c.y-150-b,16,8,INK); rect(ctx,c.cx-4,c.y-142-b,8,8,INK);
+  // Where the off-screen guide arrow points, if anywhere.
+  function guideTarget(){
+    if (state.mode!=='playing'||state.queueAt) return null;
+    const p=state.player;
+    if (!state.container){ const a=STANDS.basket, b=STANDS.cart; const s=Math.hypot(a.x-p.x,a.y-p.y)<Math.hypot(b.x-p.x,b.y-p.y)?a:b; return {x:s.x,y:s.y-60}; }
+    if (state.clock<state.hintUntil){ let best=null,bd=1e9; for (const pk of packages) if (state.hintSet.has(pk.id)&&!state.taken.has(pk.id)){ const d=Math.hypot(pk.x-p.x,pk.y-p.y); if (d<bd){bd=d;best=pk;} } if (best) return {x:best.x,y:best.shelf.y+60}; }
+    if (state.carried.length && (state.carried.length>=cap()||listComplete()||!bestPackagesNeeded().length)){ const c=bestCounter(); return {x:c.cx,y:c.y}; }
+    return null;
   }
   function drawEdgeArrow(viewW,viewH){
-    if (state.mode!=='playing'||(state.hasBasket&&!listComplete())) return;
-    const tgt = state.hasBasket ? {x:nearestCounter().cx,y:nearestCounter().y} : {x:STAND.x,y:STAND.y-60};
+    const tgt=guideTarget(); if (!tgt) return;
     const cam=state.camera, sx=(tgt.x-cam.x)*state.zoom, sy=(tgt.y-cam.y)*state.zoom;
     const ins=state.insets, m=50, l=ins.l+m, r=viewW-ins.r-m, t=ins.t+m, bt=viewH-ins.b-m;
     if (sx>l&&sx<r&&sy>t&&sy<bt) return;
@@ -842,9 +1123,9 @@
     ctx.restore();
   }
   function render(dt){
-    const viewW=innerWidth, viewH=innerHeight, z=state.zoom, s=state.dpr*z, vw=viewW/z, vh=viewH/z, cam=state.camera, p=state.player;
+    const viewW=innerWidth, viewH=innerHeight, z=state.zoom, s=state.dpr*z, cam=state.camera, p=state.player;
     const ins=state.insets, freeW=viewW-ins.l-ins.r, freeH=viewH-ins.t-ins.b;
-    const focusY = state.mode==='menu' ? 900 : p.y-56, focusX = state.mode==='menu' ? WORLD.w/2 : p.x;
+    const focusY = state.mode==='menu' ? 1500 : p.y-56, focusX = state.mode==='menu' ? CX : p.x;
     let tx=focusX-(ins.l+freeW/2)/z, ty=focusY-(ins.t+freeH/2)/z;
     const minX=-ins.l/z, maxX=WORLD.w-(viewW-ins.r)/z, minY=-ins.t/z, maxY=WORLD.h-(viewH-ins.b)/z;
     tx = maxX<minX ? (minX+maxX)/2 : Math.max(minX,Math.min(maxX,tx));
@@ -858,21 +1139,24 @@
     for (const sh of shelves) scene.push({y:sh.y+sh.h,draw:()=>drawShelf(sh)});
     for (const c of counters){ scene.push({y:c.y+12,draw:()=>drawCashier(c)}); scene.push({y:c.y+c.h,draw:()=>drawCounter(c)}); }
     for (const pl of plants) scene.push({y:pl.y+8,draw:()=>drawPlant(pl)});
-    scene.push({y:STAND.y+4,draw:drawStand});
+    for (const st of Object.values(STANDS)) scene.push({y:st.y+4,draw:()=>drawStand(st)});
     for (const b of state.bots) scene.push({y:b.y,draw:()=>drawBot(b)});
+    for (const sh of state.shoppers) scene.push({y:sh.y,draw:()=>drawShopper(sh)});
     if (state.mode!=='menu') scene.push({y:p.y,draw:drawPlayer});
     scene.sort((a,b)=>a.y-b.y); for (const e of scene) e.draw();
-    drawCheckoutGuide(); drawParticles(dt); drawEdgeArrow(viewW,viewH);
+    drawParticles(dt); drawEdgeArrow(viewW,viewH);
   }
 
   /* ======================= Loop and input ======================= */
   function update(dt){
-    state.time-=dt; state.interactCooldown=Math.max(0,state.interactCooldown-dt);
+    state.clock+=dt; state.time-=dt; state.interactCooldown=Math.max(0,state.interactCooldown-dt);
+    if (state.powerCd>0){ state.powerCd=Math.max(0,state.powerCd-dt); }
     if (state.time<=0){ state.time=0; updateTimer(); finish(false); return; }
-    movePlayer(dt); updateBots(dt); updateNearby(); updateTimer();
+    movePlayer(dt); updateBots(dt); updateQueues(dt); if (state.mode!=='playing') return;
+    updateNearby(); updateTimer(); updatePower();
     if (performance.now()>state.toastUntil) $('toast').classList.remove('show');
   }
-  function loop(t){ const dt=Math.min(.05,(t-state.last)/1000||0); state.last=t; if (state.mode==='playing') update(dt); render(state.mode==='playing'?dt:0); requestAnimationFrame(loop); }
+  function loop(t){ const dt=Math.min(.05,(t-state.last)/1000||0); state.last=t; if (state.mode==='playing') update(dt); else if (state.mode==='menu') updateQueues(dt); render(state.mode==='paused'||state.mode==='ended'?0:dt); requestAnimationFrame(loop); }
   const dirKeys={w:'up',arrowup:'up',s:'down',arrowdown:'down',a:'left',arrowleft:'left',d:'right',arrowright:'right'};
   window.addEventListener('keydown',e=>{
     const k=e.key.toLowerCase();
@@ -885,13 +1169,16 @@
     }
     if (dirKeys[k]) state.keys[dirKeys[k]]=true;
     if ((k==='e'||k===' '||k==='enter')&&state.mode==='playing') interact();
+    if (k==='q'&&state.mode==='playing') usePower();
     if (k==='escape'||k==='p') pause();
   });
   window.addEventListener('keyup',e=>{ const k=e.key.toLowerCase(); if (dirKeys[k]) state.keys[dirKeys[k]]=false; });
   window.addEventListener('blur',()=>{ state.keys={}; state.touch={x:0,y:0}; });
   document.addEventListener('visibilitychange',()=>{ if (document.hidden&&state.mode==='playing') pause(); });
   $('startBtn').addEventListener('click',reset); $('againBtn').addEventListener('click',reset); $('switchBtn').addEventListener('click',toMenu);
-  $('interact').addEventListener('click',interact); $('touchAction').addEventListener('pointerdown',e=>{ e.preventDefault(); interact(); }); $('pauseBtn').addEventListener('click',pause);
+  $('interact').addEventListener('click',interact); $('pauseBtn').addEventListener('click',pause);
+  $('touchAction').addEventListener('pointerdown',e=>{ e.preventDefault(); interact(); });
+  $('powerBtn').addEventListener('pointerdown',e=>{ e.preventDefault(); usePower(); });
   const stick=$('stick'), knob=$('knob'); let pointer=null;
   function stickMove(e){ const r=stick.getBoundingClientRect(), cx=r.left+r.width/2, cy=r.top+r.height/2; let dx=e.clientX-cx, dy=e.clientY-cy; const m=Math.hypot(dx,dy), lim=40; if (m>lim){dx=dx/m*lim;dy=dy/m*lim;} state.touch={x:dx/lim,y:dy/lim}; knob.style.transform=`translate(${dx}px,${dy}px)`; }
   stick.addEventListener('pointerdown',e=>{ pointer=e.pointerId; try{ stick.setPointerCapture(pointer); }catch(_){} stickMove(e); });
@@ -902,8 +1189,9 @@
   window.addEventListener('resize',()=>updateHUD());
 
   // Test hook (no effect on gameplay): lets automated checks read and drive the game.
-  window.__market={ state, measureInsets, get packages(){return packages;}, counters, interact, reset, findNearby, selectChar, get hero(){return hero;} };
+  window.__market={ state, measureInsets, get packages(){return packages;}, counters, STANDS, interact, usePower, reset, findNearby, selectChar, get hero(){return hero;} };
 
+  selectChar(selected);
   state.last=performance.now(); requestAnimationFrame(loop);
 })();
 </script>
