@@ -175,7 +175,17 @@
   @keyframes walk128{to{background-position:-512px 0}}
   .brand-mark{overflow:hidden;background:#fff3c4}
   .pick-label{font:9px var(--pixel);color:var(--ink-soft);margin:18px 0 8px}
-  .char-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .char-carousel{position:relative;display:flex;align-items:center;gap:6px}
+  .char-grid{flex:1;min-width:0;display:flex;gap:12px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-behavior:smooth;padding:6px 40% 14px;touch-action:pan-x;-webkit-overflow-scrolling:touch;scrollbar-width:none;
+    -webkit-mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent)}
+  .char-grid::-webkit-scrollbar{display:none}
+  .char-grid .char-card{flex:0 0 150px;scroll-snap-align:center;opacity:.6;transition:opacity .15s,transform .1s}
+  .char-grid .char-card.selected{opacity:1}
+  .car-arrow{flex:none;cursor:pointer;width:38px;height:56px;padding:0;background:#fff;border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink);font:24px var(--pixel);line-height:1}
+  .car-arrow:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+  .car-dots{display:flex;justify-content:center;gap:8px;margin-top:2px}
+  .car-dots span{width:10px;height:10px;background:#e2d6bf;border:2px solid var(--ink);cursor:pointer}
+  .car-dots span.on{background:var(--yellow)}
   .char-card{cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px 8px;background:#fff;border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);transition:transform .1s}
   .char-card:hover{background:#fffbea}
   .char-card.selected{background:#fff1c4;transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--ink)}
@@ -191,11 +201,9 @@
     .char-card{padding:6px 2px}
     .hero{width:72px;height:72px;background-size:288px 288px}
     @keyframes walk96{to{background-position:-288px 0}}
-    .char-name{font-size:7px}
-    .char-grid .hero{width:60px;height:60px;background-size:240px 240px}
-    .char-card.selected .hero{animation-name:walk60}
-    @keyframes walk60{to{background-position:-240px 0}}
-    .char-icons .spr{--s:20px!important}
+    .char-name{font-size:9px}
+    .char-grid .char-card{flex-basis:128px}
+    .car-arrow{width:30px;height:48px;font-size:16px}
     .char-store{font-size:16px}
     .hero.big{width:96px;height:96px;background-size:384px 384px;animation-name:walk96}
     .modal h1{margin-top:12px}
@@ -341,13 +349,18 @@
 <div class="shade hidden" id="startScreen">
   <div class="modal">
     <div class="pick-label first">ESCOLHA SEU PERSONAGEM</div>
-    <div class="char-grid" id="charGrid" role="radiogroup" aria-label="Personagem"></div>
+    <div class="char-carousel">
+      <button class="car-arrow" id="charPrev" aria-label="Personagem anterior">‹</button>
+      <div class="char-grid" id="charGrid" role="radiogroup" aria-label="Personagem"></div>
+      <button class="car-arrow" id="charNext" aria-label="Próximo personagem">›</button>
+    </div>
+    <div class="car-dots" id="charDots"></div>
     <div class="power-desc" id="powerDesc"></div>
     <p class="lead" id="startLead"></p>
     <div class="chips"><div class="chip"><b>7</b>itens na lista</div><div class="chip"><b id="chipBudget">R$ 90</b>de orçamento</div><div class="chip"><b>3:00</b>minutos</div></div>
     <button class="play" id="startBtn">JOGAR ▶</button>
     <button class="play secondary" id="selectBack">← VOLTAR</button>
-    <div class="foot" id="startFoot">← → escolhe · WASD anda · E pega · Q poder · ESC pausa</div>
+    <div class="foot" id="startFoot">← → ou role para escolher · WASD anda · E pega · Q poder · ESC pausa</div>
   </div>
 </div>
 <div class="shade hidden" id="rankScreen">
@@ -684,7 +697,7 @@
   function relayout(){ resize(); layout(); requestAnimationFrame(measureInsets); }
   window.addEventListener('resize',relayout);
   relayout();
-  if (isTouch){ document.body.classList.add('touch'); $('startFoot').textContent='Toque no personagem para escolher · joystick anda · PEGAR interage · PODER usa o poder'; }
+  if (isTouch){ document.body.classList.add('touch'); $('startFoot').textContent='Arraste para o lado para escolher · joystick anda · PEGAR interage · PODER usa o poder'; }
 
   /* ======================= Static layer ======================= */
   const staticLayer=document.createElement('canvas'); staticLayer.width=WORLD.w; staticLayer.height=WORLD.h;
@@ -811,10 +824,12 @@
     const st=STORES[c.store], icons=st.items.slice(0,3).map((t,f)=>`<span class="spr" style="--s:26px;--c:${f%4};--r:${Math.floor(f/4)};--sheet:url(${st.sheet})"></span>`).join('');
     return `<button class="char-card" role="radio" data-i="${i}"><span class="hero" style="${heroStyle(c)}"></span><span class="char-name">${c.name}</span><span class="char-store">${st.label}</span><span class="char-icons">${icons}</span></button>`;
   }).join('');
-  function selectChar(i){
+  function selectChar(i, scroll=true){
     selected=(i+CHARACTERS.length)%CHARACTERS.length;
     const c=CHARACTERS[selected], st=STORES[c.store];
     document.querySelectorAll('.char-card').forEach((el,k)=>{ el.classList.toggle('selected',k===selected); el.setAttribute('aria-checked',k===selected); });
+    document.querySelectorAll('#charDots span').forEach((d,k)=>d.classList.toggle('on',k===selected));
+    if (scroll && typeof centerCard==='function') centerCard(selected);
     $('startLead').textContent=st.lead; $('chipBudget').textContent='R$ '+st.budget.toLocaleString('pt-BR');
     $('powerDesc').innerHTML=`<b>⚡ ${c.power}</b> ${c.powerDesc.replace('Poder: ','')}`;
     $('startBtn').textContent=`JOGAR COM ${c.name.toUpperCase()} ▶`;
@@ -823,6 +838,28 @@
     seedQueues(); updateHUD();
   }
   document.querySelectorAll('.char-card').forEach(el=>el.addEventListener('click',()=>selectChar(+el.dataset.i)));
+  $('charDots').innerHTML = CHARACTERS.map((c,i)=>`<span data-i="${i}" title="${c.name}"></span>`).join('');
+  $('charDots').querySelectorAll('span').forEach(d=>d.addEventListener('click',()=>selectChar(+d.dataset.i)));
+  $('charPrev').addEventListener('click',()=>selectChar(selected-1));
+  $('charNext').addEventListener('click',()=>selectChar(selected+1));
+  // Scrolling the carousel selects whichever card stops in the middle.
+  let scrollTimer=0, autoScrolling=false;
+  $('charGrid').addEventListener('scroll',()=>{
+    clearTimeout(scrollTimer);
+    scrollTimer=setTimeout(()=>{
+      if (autoScrolling){ autoScrolling=false; return; }
+      const g=$('charGrid'), mid=g.getBoundingClientRect().left+g.clientWidth/2; let best=0, bd=1e9;
+      g.querySelectorAll('.char-card').forEach((el,i)=>{ const r=el.getBoundingClientRect(), d=Math.abs(r.left+r.width/2-mid); if (d<bd){bd=d;best=i;} });
+      if (best!==selected) selectChar(best,false);
+    },120);
+  },{passive:true});
+  $('charGrid').addEventListener('wheel',e=>{ if (Math.abs(e.deltaY)>Math.abs(e.deltaX)){ e.preventDefault(); $('charGrid').scrollBy({left:e.deltaY,behavior:'smooth'}); } },{passive:false});
+  function centerCard(i,smooth=true){
+    const g=$('charGrid'), el=g.querySelectorAll('.char-card')[i]; if (!el||!g.clientWidth) return;
+    const left=el.offsetLeft+el.offsetWidth/2-g.clientWidth/2;
+    if (Math.abs(g.scrollLeft-left)<2) return;
+    autoScrolling=true; g.scrollTo({left,behavior:smooth?'smooth':'auto'});
+  }
 
   /* ======================= Shoppers, queues and checkouts ======================= */
   function makeShopper(counter, k){
@@ -976,7 +1013,7 @@
   function showScreen(id){ screen=id; for (const k of SCREENS) $(k).classList.toggle('hidden',k!==id); if (document.activeElement&&document.activeElement.blur) document.activeElement.blur(); }
   function enterMenu(id){ state.mode='menu'; state.keys={}; state.touch={x:0,y:0}; document.body.classList.add('in-menu'); showScreen(id); }
   function showTitle(){ enterMenu('titleScreen'); state.camera.init=false; loadRanking(); }
-  function showSelect(){ enterMenu('startScreen'); selectChar(selected); }
+  function showSelect(){ enterMenu('startScreen'); selectChar(selected); requestAnimationFrame(()=>centerCard(selected,false)); }
   function showRanking(tab){ rankTab = tab ?? selected; enterMenu('rankScreen'); renderRank(); loadRanking(); }
   function exitGame(){ $('byeHero').style.cssText=heroStyle(CHARACTERS[selected]); enterMenu('byeScreen'); try { window.close(); } catch(e){} }
   const toMenu = showTitle;
@@ -1062,7 +1099,7 @@
       toast(`Confusão! ${n} ${n===1?'cliente saiu':'clientes saíram'} das filas por 10 segundos.`,'good');
     } else if (hero.id==='jardeson'){
       state.motoUntil=state.clock+8; state.activeUntil=state.motoUntil; used=true;
-      addParticles(state.player.x,state.player.y-20,['#e04848','#ffd65c','#9aa1ab'],18);
+      addParticles(state.player.x,state.player.y-20,['#7d838f','#ffd65c','#c9ced6'],18);
       toast('Moto turbo! Velocidade em dobro por 8 segundos.','good');
     } else if (hero.id==='francisco'){
       const p0=state.player; let pick=null, far=-1;
@@ -1323,7 +1360,7 @@
   }
   // Jardeson's motorcycle, seen from above at 3/4 (row: 0 down, 1 left, 2 right, 3 up).
   function drawMoto(x,y,row,front){
-    const RED='#e04848', RED_HI='#ff8a7a', DARK='#2a2a33', GREY='#9aa1ab';
+    const RED='#7d838f', RED_HI='#b9bfc9', DARK='#2a2a33', GREY='#c9ced6';   // grey bodywork
     if (row===1||row===2){
       const d=row===2?1:-1;
       if (front) return;
