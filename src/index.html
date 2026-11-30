@@ -98,6 +98,37 @@
   .modal{width:min(560px,100%);max-height:calc(100vh - 32px);overflow:auto;padding:clamp(20px,4vw,32px);text-align:center;background:var(--cream);border:4px solid var(--ink);box-shadow:8px 8px 0 var(--ink);position:relative}
   .modal:before{content:'';position:absolute;left:0;right:0;top:0;height:10px;background:repeating-linear-gradient(90deg,var(--coral) 0 24px,var(--yellow) 24px 48px,var(--green) 48px 72px,var(--sky) 72px 96px)}
   .modal h1{font:clamp(22px,6vw,34px)/1.1 var(--pixel);letter-spacing:-2px;margin:18px 0 0}
+  /* iPhone / iPad (Safari): size to the visible area (toolbars and notch excluded) and let menus scroll */
+  html.ios,html.ios body{height:var(--app-h,100%);overscroll-behavior:none}
+  html.ios body{position:fixed;inset:0 0 auto 0;touch-action:manipulation}
+  html.ios #game{height:var(--app-h,100%);touch-action:none}
+  html.ios .hud{bottom:auto;height:var(--app-h,100%)}
+  html.ios .controls{bottom:auto;top:calc(var(--app-h,100vh) - 200px);height:200px;align-items:flex-end}
+  html.ios .shade{bottom:auto;height:var(--app-h,100%);display:flex;flex-direction:column;align-items:center;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;
+    padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+  html.ios .shade>.modal{margin:auto 0;flex:none;max-height:none;overflow:visible;padding:18px 16px 20px;box-shadow:6px 6px 0 var(--ink);width:min(560px,calc(100% - 6px))}
+  html.ios .modal h1{font-size:clamp(22px,7.4vw,32px);margin-top:12px}
+  html.ios .tagline{font-size:20px;margin-top:4px}
+  html.ios .title-heroes{margin-top:8px}
+  html.ios .title-heroes .hero{width:64px;height:64px;background-size:256px 256px;animation-name:walk64}
+  @keyframes walk64{to{background-position:-256px 0}}
+  html.ios .menu-buttons{gap:10px;margin-top:12px}
+  html.ios .play{padding:13px 12px;font-size:12px}
+  html.ios .menu-buttons .play{padding:12px}
+  html.ios .sound-box{margin-top:12px;padding:5px 10px}
+  html.ios .sound-row{font-size:19px;grid-template-columns:72px 1fr 40px}
+  html.ios .best-box{margin-top:12px;padding:8px 10px}
+  html.ios .best-row{font-size:18px}
+  html.ios .best-row b{font-size:9px;min-width:80px}
+  html.ios .best-row .t{font-size:21px}
+  html.ios .lead{font-size:19px;margin:10px auto 12px}
+  html.ios .hero.big{width:96px;height:96px;background-size:384px 384px;animation-name:walk96}
+  @media (max-height:700px){
+    html.ios .title-heroes .hero{width:52px;height:52px;background-size:208px 208px;animation-name:walk52}
+    html.ios .play,html.ios .menu-buttons .play{padding:10px}
+    html.ios .tagline{font-size:18px}
+  }
+  @keyframes walk52{to{background-position:-208px 0}}
   .modal h1 span{color:var(--green-dark)}
   .tagline{font:22px var(--mono);color:var(--ink-soft);margin-top:6px}
   .shelf-row{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin:18px auto 6px;padding:10px 8px 6px;background:#f7d9a8;border:3px solid var(--ink);box-shadow:inset 0 -8px 0 #d99a5c}
@@ -831,10 +862,11 @@
   const storeData = () => ({ layout:shelves.map(s=>s.item?s.type:s.decor), pkgs:packages.map(({id,type,amount,price})=>({id,type,amount,price})), slots:shelves.map(s=>s.items.map(p=>p.id)) });
 
   /* ======================= Canvas sizing and layout ======================= */
+  function viewH(){ return document.documentElement.classList.contains('ios') ? (window.visualViewport?Math.round(visualViewport.height):innerHeight) : innerHeight; }
   function resize(){
     const dpr=Math.min(window.devicePixelRatio||1,3); state.dpr=dpr;
-    canvas.width=Math.round(innerWidth*dpr); canvas.height=Math.round(innerHeight*dpr);
-    const w=innerWidth,h=innerHeight;
+    const w=innerWidth,h=viewH();
+    canvas.width=Math.round(w*dpr); canvas.height=Math.round(h*dpr);
     state.zoom = w<520 ? .6 : (w<900||h<640) ? .78 : h>1100 ? 1.25 : 1;
     ctx.imageSmoothingEnabled=false;
   }
@@ -842,7 +874,7 @@
   // Compact layout for phones/tablets (any touch screen) and narrow windows, including landscape phones.
   function layout(){
     const compact = isTouch || innerWidth<=760;
-    const landscape = compact && innerHeight<=560 && innerWidth>innerHeight;
+    const vh=viewH(), landscape = compact && vh<=560 && innerWidth>vh;
     document.body.classList.toggle('compact',compact); document.body.classList.toggle('landscape',landscape);
     state.compact=compact; state.landscape=landscape;
     if (landscape) state.zoom=.6;
@@ -856,12 +888,24 @@
     else {
       ins.t = vis(mission) ? mission.getBoundingClientRect().bottom+6 : (vis(top)?top.getBoundingClientRect().bottom+6:0);
       mmb.style.top = ((state.landscape&&vis(top)) ? top.getBoundingClientRect().bottom+6 : ins.t) + 'px';
-      if (!state.landscape && vis(stick)) ins.b = innerHeight-stick.getBoundingClientRect().top+8;
+      if (!state.landscape && vis(stick)) ins.b = viewH()-stick.getBoundingClientRect().top+8;
       if (state.landscape && vis(stick)){ ins.l = stick.getBoundingClientRect().right+8; ins.r = innerWidth-$('touchAction').getBoundingClientRect().left+8; }
     }
     state.insets=ins;
   }
-  function relayout(){ resize(); layout(); requestAnimationFrame(measureInsets); }
+  const isIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  if (isIOS) document.documentElement.classList.add('ios');
+  // iOS Safari: 100vh includes the area behind its toolbars, so track the real visible height
+  function appHeight(){ const vv=window.visualViewport; return Math.round(vv?vv.height:innerHeight); }
+  function syncAppHeight(){ if (isIOS) document.documentElement.style.setProperty('--app-h',appHeight()+'px'); }
+  function relayout(){ syncAppHeight(); resize(); layout(); requestAnimationFrame(measureInsets); }
+  if (isIOS){
+    if (window.visualViewport) visualViewport.addEventListener('resize',relayout);
+    window.addEventListener('orientationchange',()=>setTimeout(relayout,350));
+    window.addEventListener('pageshow',relayout);
+    // keep the page pinned when the keyboard closes
+    document.addEventListener('focusout',()=>setTimeout(()=>{ window.scrollTo(0,0); relayout(); },120));
+  }
   window.addEventListener('resize',relayout);
   relayout();
   if (isTouch){ document.body.classList.add('touch'); $('startFoot').textContent='Arraste para o lado para escolher · joystick anda · PEGAR interage · PODER usa o poder'; }
@@ -1622,11 +1666,11 @@
     ctx.restore();
   }
   function render(dt){
-    const viewW=innerWidth, viewH=innerHeight, z=state.zoom, s=state.dpr*z, cam=state.camera, p=state.player;
-    const ins=state.insets, freeW=viewW-ins.l-ins.r, freeH=viewH-ins.t-ins.b;
+    const viewW=innerWidth, viewHt=viewH(), z=state.zoom, s=state.dpr*z, cam=state.camera, p=state.player;
+    const ins=state.insets, freeW=viewW-ins.l-ins.r, freeH=viewHt-ins.t-ins.b;
     const focusY = state.mode==='menu' ? 1500 : p.y-56, focusX = state.mode==='menu' ? CX : p.x;
     let tx=focusX-(ins.l+freeW/2)/z, ty=focusY-(ins.t+freeH/2)/z;
-    const minX=-ins.l/z, maxX=WORLD.w-(viewW-ins.r)/z, minY=-ins.t/z, maxY=WORLD.h-(viewH-ins.b)/z;
+    const minX=-ins.l/z, maxX=WORLD.w-(viewW-ins.r)/z, minY=-ins.t/z, maxY=WORLD.h-(viewHt-ins.b)/z;
     tx = maxX<minX ? (minX+maxX)/2 : Math.max(minX,Math.min(maxX,tx));
     ty = maxY<minY ? (minY+maxY)/2 : Math.max(minY,Math.min(maxY,ty));
     if (!cam.init){ cam.x=tx; cam.y=ty; cam.init=true; } else { const k=Math.min(1,dt*6); cam.x+=(tx-cam.x)*k; cam.y+=(ty-cam.y)*k; }
@@ -1683,7 +1727,7 @@
     const p=state.player, blink=Math.floor(now()*3)%2;
     R(p.x-56,p.y-56,112,112,INK); R(p.x-42,p.y-42,84,84, blink?'#ffd65c':'#ffffff');
     const cam=state.camera, z=state.zoom; mm.strokeStyle='rgba(59,47,74,.6)'; mm.lineWidth=1;
-    mm.strokeRect(Math.round(cam.x*sx)+.5,Math.round(cam.y*sy)+.5,Math.round(innerWidth/z*sx),Math.round(innerHeight/z*sy));
+    mm.strokeRect(Math.round(cam.x*sx)+.5,Math.round(cam.y*sy)+.5,Math.round(innerWidth/z*sx),Math.round(viewH()/z*sy));
   }
 
   /* ======================= Multiplayer (PeerJS, the room creator is the authority) ======================= */
