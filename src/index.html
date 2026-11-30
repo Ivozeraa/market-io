@@ -233,6 +233,56 @@
   body.compact.landscape .power-area{bottom:10px;flex-direction:row}
   body.compact.landscape .action-area{bottom:68px}
   @media (max-width:760px){ .power-desc{font-size:17px;margin-top:8px} }
+  /* Collapsible shopping list */
+  .mission{position:absolute}
+  .collapse-btn{pointer-events:auto;cursor:pointer;position:absolute;top:6px;right:6px;width:28px;height:26px;padding:0;background:#fff;border:2px solid var(--ink);box-shadow:2px 2px 0 var(--ink);font:14px var(--pixel);line-height:1;z-index:1}
+  .mission{pointer-events:auto}
+  .mission-mini{display:none;font:10px var(--pixel);padding:4px 36px 2px 2px}
+  body.list-collapsed .mission .items, body.list-collapsed .mission .progress-caption, body.list-collapsed .mission h2, body.list-collapsed .mission .eyebrow{display:none}
+  body.list-collapsed .mission-mini{display:block}
+  body.list-collapsed .mission{width:200px}
+  body.compact .collapse-btn{top:4px;right:4px;width:24px;height:22px;font-size:11px}
+  body.compact .mission .items{padding-right:28px}
+  body.compact.list-collapsed .mission{width:auto;right:auto;padding:4px 6px}
+  body.compact.list-collapsed .mission-mini{font-size:8px;padding:3px 32px 2px 2px}
+  body.compact.list-collapsed .progress{width:150px}
+  /* Minimap */
+  .minimap{position:absolute;right:12px;top:84px;padding:4px;background:#fff}
+  .minimap canvas{display:block;width:220px;height:164px;image-rendering:pixelated}
+  body.compact .minimap{top:auto;right:8px;padding:2px}
+  body.compact .minimap canvas{width:112px;height:84px}
+  body.compact .toast{left:8px;right:130px;transform:translateY(-8px);max-width:none;min-width:0}
+  body.compact .toast.show{transform:none}
+  /* Multiplayer */
+  .mp-board{display:none;position:absolute;right:12px;top:272px;width:236px;padding:6px 8px;font:19px var(--mono)}
+  body.mp-on .mp-board{display:block}
+  .mp-board div{display:flex;align-items:center;gap:6px;line-height:1.15}
+  .mp-board i{width:10px;height:10px;border:2px solid var(--ink);flex:none}
+  .mp-board b{margin-left:auto;font:9px var(--pixel)}
+  body.compact .mp-board{display:none!important}
+  .play.multi{background:#c7b5f2;box-shadow:5px 5px 0 var(--ink),inset -6px -6px 0 #9d86d8}
+  .play.multi:hover{background:#d5c6f6}
+  .mp-lead{font-size:19px;margin:8px auto 12px}
+  .mp-label{display:block;text-align:left;font:9px var(--pixel);color:var(--ink-soft);margin:10px 0 6px}
+  .mp-input{width:100%;padding:8px 10px;border:3px solid var(--ink);background:#fff;font:24px var(--mono);color:var(--ink);outline:none;-webkit-user-select:text;user-select:text}
+  .mp-input.code{text-transform:uppercase;letter-spacing:8px;text-align:center;font:22px var(--pixel)}
+  .mp-input:focus{box-shadow:inset 0 -4px 0 var(--yellow)}
+  .mp-heroes{display:flex;gap:8px;justify-content:center;margin-bottom:14px}
+  .mp-hero{cursor:pointer;padding:4px;background:#fff;border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink);display:flex;flex-direction:column;align-items:center;font:8px var(--pixel)}
+  .mp-hero .hero{width:56px;height:56px;background-size:224px 224px}
+  .mp-hero.selected{background:#fff1c4;transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
+  .mp-hero.taken{opacity:.95}
+  .mp-or{font:18px var(--mono);color:var(--ink-soft);margin:14px 0 8px}
+  .room-code{font:40px var(--pixel);letter-spacing:10px;margin:6px 0;color:#6a50b5}
+  .room-hint{font:19px var(--mono);color:var(--ink-soft)}
+  .lobby-list{list-style:none;margin:12px 0;padding:0;background:#fff;border:3px solid var(--ink);text-align:left}
+  .lobby-list li{display:flex;align-items:center;gap:10px;padding:6px 10px;border-top:2px dashed #eadfc6;font:22px var(--mono)}
+  .lobby-list li:first-child{border-top:0}
+  .lobby-list .dot{width:14px;height:14px;border:2px solid var(--ink);flex:none}
+  .lobby-list .tag{margin-left:auto;font:18px var(--mono);color:var(--ink-soft)}
+  .lobby-list .empty{color:#b9ad97}
+  #lobbyStart:disabled{opacity:.5;cursor:default}
+
   /* Menus and ranking */
   body.in-menu .hud, body.in-menu .controls{visibility:hidden}
   .link-btn{border:0;background:none;padding:0;font:inherit;color:#6a50b5;text-decoration:underline;cursor:pointer}
@@ -301,12 +351,17 @@
   </div>
 
   <section class="mission panel" aria-label="Lista de compras">
+    <button class="collapse-btn" id="missionToggle" aria-label="Recolher lista">▾</button>
+    <div class="mission-mini" id="missionMini">LISTA 0/7</div>
     <div class="eyebrow" id="missionEyebrow">MISSÃO DO GILVAN</div>
     <h2 id="missionTitle">Cesta econômica</h2>
     <div class="items" id="missionItems"></div>
     <div class="progress"><div class="progress-fill" id="progress"></div></div>
     <div class="progress-caption"><span id="progressLabel">0 de 7 itens</span><span id="progressPct">0%</span></div>
   </section>
+
+  <div class="mp-board panel" id="mpBoard"></div>
+  <div class="minimap panel" id="minimapBox"><canvas id="minimap" width="220" height="164" aria-label="Minimapa da loja"></canvas></div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -337,6 +392,7 @@
     <div class="title-heroes" id="titleHeroes"></div>
     <div class="menu-buttons">
       <button class="play" id="menuPlay">JOGAR ▶</button>
+      <button class="play multi" id="menuMulti">MULTIPLAYER ⚔</button>
       <button class="play secondary" id="menuRank">VER RANKING</button>
       <button class="play secondary danger" id="menuExit">SAIR</button>
     </div>
@@ -380,6 +436,44 @@
     <button class="play" id="byeBack">VOLTAR AO MENU</button>
   </div>
 </div>
+<div class="shade hidden" id="mpScreen">
+  <div class="modal">
+    <div class="pick-label first">MULTIPLAYER ONLINE</div>
+    <p class="lead mp-lead">Até 4 jogadores, cada um no seu aparelho. A loja é sorteada e todos disputam as mesmas prateleiras. Quem pagar a lista primeiro vence!</p>
+    <label class="mp-label" for="mpName">SEU NOME</label>
+    <input id="mpName" class="mp-input" maxlength="14" placeholder="Seu nome" autocomplete="off" />
+    <div class="mp-label">SEU PERSONAGEM</div>
+    <div class="mp-heroes" id="mpHeroes"></div>
+    <button class="play" id="mpCreate">CRIAR SALA</button>
+    <div class="mp-or">ou entre com o código de uma sala</div>
+    <div class="name-row"><input id="mpCode" class="mp-input code" maxlength="4" placeholder="ABCD" autocomplete="off" /><button class="play" id="mpJoin">ENTRAR</button></div>
+    <div class="name-status" id="mpStatus"></div>
+    <button class="play secondary" id="mpBack">← VOLTAR</button>
+  </div>
+</div>
+<div class="shade hidden" id="lobbyScreen">
+  <div class="modal">
+    <div class="pick-label first">SALA</div>
+    <div class="room-code" id="roomCode">----</div>
+    <div class="room-hint">Passe este código para os amigos <button class="link-btn" id="copyCode">copiar</button></div>
+    <ul class="lobby-list" id="lobbyList"></ul>
+    <div class="mp-label">SEU PERSONAGEM</div>
+    <div class="mp-heroes" id="lobbyHeroes"></div>
+    <div class="name-status" id="lobbyStatus"></div>
+    <button class="play" id="lobbyStart">COMEÇAR PARTIDA</button>
+    <button class="play secondary danger" id="lobbyLeave">SAIR DA SALA</button>
+  </div>
+</div>
+<div class="shade hidden" id="mpEndScreen">
+  <div class="modal">
+    <div class="end-hero"><span class="hero big" id="mpEndHero"></span></div>
+    <h2 class="end-title" id="mpEndTitle">Fim de partida</h2>
+    <p class="lead" id="mpEndText"></p>
+    <ol class="rank-list" id="mpStandings"></ol>
+    <button class="play" id="mpAgain">VOLTAR PARA A SALA</button>
+    <button class="play secondary danger" id="mpQuit">SAIR DO MULTIPLAYER</button>
+  </div>
+</div>
 <div class="shade hidden" id="pauseScreen">
   <div class="modal small-modal">
     <h2 class="end-title">PAUSADO</h2>
@@ -413,6 +507,7 @@
   </div>
 </div>
 
+<script src="vendor/peerjs.min.js"></script>
 <script>
 (() => {
   'use strict';
@@ -527,6 +622,7 @@
         ['paodequeijo',5,6.00],['paodequeijo',5,6.00],['paodequeijo',10,11.50]
       ]
   };
+  for (const [k,v] of Object.entries(STORES)) v.key=k;
   const CONTAINERS = {
     basket:{name:'CESTINHA', icon:'🧺', cap:3, speed:1},
     cart:  {name:'CARRINHO', icon:'🛒', cap:7, speed:.9}
@@ -642,19 +738,24 @@
     }
     return base;
   }
-  function applyStore(charId, randomize=true){
+  function itemRates(it){ const rates=packages.filter(p=>p.type===it.id).map(perUnit); it.minRate=Math.min(...rates); it.maxRate=Math.max(...rates); }
+  // storeKey/data come from the room host in multiplayer: everybody gets the same shelves and prices.
+  function applyStore(charId, randomize=true, storeKey=null, data=null){
     hero = CHARACTERS.find(c=>c.id===charId) || CHARACTERS[0];
-    store = STORES[hero.store];
+    store = STORES[storeKey||hero.store];
     inventory = store.items;
     itemById = Object.fromEntries(inventory.map(i=>[i.id,i]));
     const counts={};
-    const priced = randomize ? randomPrices() : store.packages.map(([type,amount,price])=>({type,amount,price}));
-    packages = priced.map(({type,amount,price})=>{ counts[type]=(counts[type]||0)+1; return {id:type+counts[type],type,amount,price,unit:itemById[type].unit}; });
-    for (const it of inventory){ const rates=packages.filter(p=>p.type===it.id).map(perUnit); it.minRate=Math.min(...rates); it.maxRate=Math.max(...rates); }
-    const layout = randomize ? shuffle([...store.layout]) : store.layout;
+    if (data) packages = data.pkgs.map(p=>({...p,unit:itemById[p.type].unit}));
+    else {
+      const priced = randomize ? randomPrices() : store.packages.map(([type,amount,price])=>({type,amount,price}));
+      packages = priced.map(({type,amount,price})=>{ counts[type]=(counts[type]||0)+1; return {id:type+counts[type],type,amount,price,unit:itemById[type].unit}; });
+    }
+    for (const it of inventory) itemRates(it);
+    const layout = data ? data.layout : randomize ? shuffle([...store.layout]) : store.layout;
     shelves.forEach((s,i)=>{
       const key=layout[i]; s.item=itemById[key]||null; s.decor=s.item?null:key; s.type=s.item?key:null;
-      s.items=s.item?(randomize?shuffle(packages.filter(p=>p.type===key)):packages.filter(p=>p.type===key)):[];
+      s.items = !s.item ? [] : data ? data.slots[i].map(id=>packages.find(p=>p.id===id)) : (randomize?shuffle(packages.filter(p=>p.type===key)):packages.filter(p=>p.type===key));
       s.items.forEach((p,k)=>{ p.shelf=s; p.slot=k; p.cx=s.x+20+SLOT/2+k*SLOT; p.x=p.cx; p.y=s.y+s.h+30; });
     });
     buildStatic();
@@ -664,6 +765,7 @@
     $('brandHero').style.cssText=heroStyle(hero);
     $('powerName').textContent=hero.power;
   }
+  const storeData = () => ({ layout:shelves.map(s=>s.item?s.type:s.decor), pkgs:packages.map(({id,type,amount,price})=>({id,type,amount,price})), slots:shelves.map(s=>s.items.map(p=>p.id)) });
 
   /* ======================= Canvas sizing and layout ======================= */
   function resize(){
@@ -686,9 +788,11 @@
   function measureInsets(){
     const ins={l:0,t:0,r:0,b:0}, vis=el=>el&&el.offsetParent!==null&&el.getBoundingClientRect().width>0;
     const mission=document.querySelector('.mission'), stick=$('stick'), top=document.querySelector('.topbar');
-    if (!state.compact){ if (vis(mission)) ins.l=mission.getBoundingClientRect().right+8; }
+    const collapsed=document.body.classList.contains('list-collapsed'), mmb=$('minimapBox');
+    if (!state.compact){ if (vis(mission)&&!collapsed) ins.l=mission.getBoundingClientRect().right+8; mmb.style.top=''; }
     else {
       ins.t = vis(mission) ? mission.getBoundingClientRect().bottom+6 : (vis(top)?top.getBoundingClientRect().bottom+6:0);
+      mmb.style.top = ((state.landscape&&vis(top)) ? top.getBoundingClientRect().bottom+6 : ins.t) + 'px';
       if (!state.landscape && vis(stick)) ins.b = innerHeight-stick.getBoundingClientRect().top+8;
       if (state.landscape && vis(stick)){ ins.l = stick.getBoundingClientRect().right+8; ins.r = innerWidth-$('touchAction').getBoundingClientRect().left+8; }
     }
@@ -792,6 +896,7 @@
       return `<div class="mi ${done?'done':part?'partial':''} ${popId===p.id?'pop':''}" title="${p.name}"><span class="spr" style="${sprStyle(p.id)}"></span><span class="mi-name">${p.name}</span><span class="mi-qty">${qty}</span></div>`;
     }).join('');
     const n=completedCount(), pct=Math.round(n/inventory.length*100);
+    $('missionMini').textContent=`LISTA ${n}/${inventory.length}`;
     $('progress').style.width=pct+'%'; $('progressLabel').textContent=`${n} de ${inventory.length} itens`; $('progressPct').textContent=pct+'%';
   }
   function updateTimer(){
@@ -803,7 +908,7 @@
   function updateCarry(){
     const c=state.container;
     $('carryIcon').textContent = c ? CONTAINERS[c].icon : '✋';
-    $('carryText').textContent = c ? `${state.carried.length}/${cap()}` : 'SEM CESTA';
+    $('carryText').textContent = c ? `${state.carried.length}/${cap()}` : (state.compact ? '—' : 'SEM CESTA');
     $('carry').classList.toggle('full', !!c && state.carried.length>=cap());
   }
   function updatePower(){
@@ -963,16 +1068,16 @@
     c.queue.shift(); state.queueAt=null; state.carried=[]; state.scanned=0;
     addParticles(c.cx,c.y,['#7fd39b','#ffd65c','#ffffff'],18);
     updateHUD(); updateNearby(true);
-    if (listComplete()) { finish(true); return; }
+    if (listComplete()) { completeRun(); return; }
     toast(`${n} ${n>1?'itens pagos':'item pago'}! Volte para buscar o resto da lista.`,'good');
   }
 
   /* ======================= Lifecycle ======================= */
-  function reset(){
+  function reset(keepStore=false){
     try { localStorage.setItem('market-io-hero', hero.id); } catch(e){}
-    applyStore(hero.id);
+    if (!keepStore) applyStore(hero.id);
     Object.assign(state,{mode:'playing',time:MATCH_TIME,score:0,money:store.budget,spent:0,basket:{},taken:new Set(),particles:[],floaters:[],nearby:null,nearbyKey:null,lastTimerValue:null,interactCooldown:0,
-      container:null,carried:[],queueAt:null,scanned:0,delivered:0,powerCd:0,hintUntil:0,hintSet:new Set(),confusedUntil:0,motoUntil:0,activeUntil:0,spawnT:3,clock:0});
+      container:null,carried:[],queueAt:null,scanned:0,delivered:0,powerCd:0,hintUntil:0,hintSet:new Set(),confusedUntil:0,motoUntil:0,activeUntil:0,spawnT:3,clock:0,pendingPick:null,mpMenu:false,mpFinished:false});
     state.player={x:START.x,y:START.y,r:22,face:-Math.PI/2,speed:260,step:0,moving:false};
     state.bots=[
       {x:400, y:LANES[0],lane:{x1:150,x2:WORLD.w-150},dir:1, speed:70,wait:0,step:0,sheet:0,face:2,nextStop:2},
@@ -987,6 +1092,7 @@
     state.saved=false; document.body.classList.remove('in-menu'); showScreen(null);
     toast(`${hero.name}, pegue uma cestinha (3 itens, caixa rápido) ou um carrinho (7 itens, mais lento) na entrada!`);
   }
+  function completeRun(){ if (mp&&mp.inMatch) mpDone(true); else finish(true); }
   function finish(success){
     state.mode='ended'; document.body.classList.remove('paused'); $('timeBox').classList.remove('low');
     const bonus = success ? 100 + Math.round(state.time)*2 + Math.round(state.money/store.budget*100) : 0;
@@ -1008,7 +1114,7 @@
   }
 
   /* ======================= Menus ======================= */
-  const SCREENS=['titleScreen','startScreen','rankScreen','byeScreen','pauseScreen','endScreen'];
+  const SCREENS=['titleScreen','startScreen','rankScreen','byeScreen','pauseScreen','endScreen','mpScreen','lobbyScreen','mpEndScreen'];
   let screen='titleScreen';
   function showScreen(id){ screen=id; for (const k of SCREENS) $(k).classList.toggle('hidden',k!==id); if (document.activeElement&&document.activeElement.blur) document.activeElement.blur(); }
   function enterMenu(id){ state.mode='menu'; state.keys={}; state.touch={x:0,y:0}; document.body.classList.add('in-menu'); showScreen(id); }
@@ -1018,13 +1124,21 @@
   function exitGame(){ $('byeHero').style.cssText=heroStyle(CHARACTERS[selected]); enterMenu('byeScreen'); try { window.close(); } catch(e){} }
   const toMenu = showTitle;
   function pause(){
+    if (mp&&mp.inMatch){   // multiplayer keeps running: the menu only stops your own input
+      if (state.mpMenu) return resume();
+      if (state.mode!=='playing') return;
+      state.mpMenu=true; state.keys={}; state.touch={x:0,y:0};
+      $('pauseInfo').textContent='Multiplayer: a partida continua rodando para todos.'; $('pauseRestart').style.display='none'; $('pauseExit').textContent='SAIR DA SALA';
+      showScreen('pauseScreen'); return;
+    }
+    $('pauseRestart').style.display=''; $('pauseExit').textContent='SAIR PARA O MENU';
     if (state.mode==='playing'){
       state.mode='paused'; state.keys={}; state.touch={x:0,y:0};
       $('pauseInfo').textContent=`${hero.name} · ${store.label} · ${$('time').textContent} restantes`;
       showScreen('pauseScreen');
     } else if (state.mode==='paused') resume();
   }
-  function resume(){ if (state.mode!=='paused') return; state.mode='playing'; showScreen(null); state.last=performance.now(); }
+  function resume(){ if (state.mpMenu){ state.mpMenu=false; showScreen(null); return; } if (state.mode!=='paused') return; state.mode='playing'; showScreen(null); state.last=performance.now(); }
 
   /* ======================= Time ranking (online, /api/ranking) ======================= */
   const API='/api/ranking';
@@ -1104,7 +1218,7 @@
     } else if (hero.id==='francisco'){
       const p0=state.player; let pick=null, far=-1;
       for (const p of bestPackagesNeeded()){ if (p.price>state.money+1e-9) continue; const d=Math.hypot(p.x-p0.x,p.y-p0.y); if (d>far){far=d;pick=p;} }
-      if (pick){ buy(pick,true); used=true; }
+      if (pick){ if (mp&&mp.inMatch) requestPick(pick,true); else buy(pick,true); used=true; }
       else toast('Nada para comprar de longe: lista completa ou sem orçamento.');
     }
     if (used){ state.powerCd=POWER_COOLDOWN; updatePower(); }
@@ -1117,8 +1231,8 @@
   }
   function hitsBot(x,y,r){ for (const b of state.bots) if (Math.hypot(x-b.x,(y-b.y)*1.4)<r+24) return true; return false; }
   function movePlayer(dt){
-    const k=state.keys; let dx=(k.right?1:0)-(k.left?1:0), dy=(k.down?1:0)-(k.up?1:0);
-    dx+=state.touch.x; dy+=state.touch.y; const len=Math.hypot(dx,dy);
+    const k=state.mpMenu?{}:state.keys; let dx=(k.right?1:0)-(k.left?1:0), dy=(k.down?1:0)-(k.up?1:0);
+    if (!state.mpMenu){ dx+=state.touch.x; dy+=state.touch.y; } const len=Math.hypot(dx,dy);
     if (len>1){dx/=len;dy/=len;}
     const p=state.player, wants=len>.08;
     if (state.queueAt){
@@ -1219,7 +1333,7 @@
     floater(n.cx,n.shelf.y+n.shelf.h-150,`+${pts}`,'#6a50b5'); floater(n.cx,n.shelf.y+n.shelf.h-118,`-${formatMoney(n.price)}`,'#c95a4c');
     if (remote) floater(n.cx,n.shelf.y+n.shelf.h-190,'ENTREGA REMOTA','#2f6fd6');
     updateHUD(item.id); updateNearby(true);
-    if (remote){ toast(`Compra remota: ${item.name} ${amountLabel(n)} foi direto para o caixa, já pago!`,'good'); if (listComplete()&&!state.carried.length) finish(true); return; }
+    if (remote){ toast(`Compra remota: ${item.name} ${amountLabel(n)} foi direto para o caixa, já pago!`,'good'); if (listComplete()&&!state.carried.length) completeRun(); return; }
     if (listComplete()) toast(`Lista completa! Siga a seta até o ${state.container==='basket'?'caixa rápido':'caixa'}.`,'good');
     else if (state.carried.length>=cap()) toast(`${CONTAINERS[state.container].name} cheia! Passe no ${state.container==='basket'?'caixa rápido':'caixa'} e volte.`.replace('CARRINHO cheia','CARRINHO cheio'),'warn');
     else if (state.basket[item.id]>=item.target) toast(`${item.name} completo! ${formatMoney(rate)} ${perUnitLabel(n)}.`,'good');
@@ -1246,7 +1360,7 @@
     if (cur>=item.target){ toast(`Você já tem ${item.name} suficiente.`); return; }
     if (cur+n.amount>item.target+1e-9){ toast('Essa embalagem passa da quantidade da lista. Procure uma menor!','warn'); return; }
     if (n.price>state.money+1e-9){ toast('O orçamento não cobre essa embalagem. Compare outra!','warn'); return; }
-    buy(n);
+    if (mp&&mp.inMatch) requestPick(n,false); else buy(n);
   }
 
   /* ======================= Drawing ======================= */
@@ -1279,7 +1393,7 @@
     if (hinted){ const g=Math.floor(now()*6)%2; rect(ctx,cx-68,base-132,136,128,g?'rgba(255,214,92,.55)':'rgba(255,243,176,.45)'); }
     if (near){ const g=Math.floor(now()*4)%2, col=g?'#ffd65c':'#fff3b0'; rect(ctx,cx-66,base-128,132,4,col); rect(ctx,cx-66,base-128,4,124,col); rect(ctx,cx+62,base-128,4,124,col); }
     if (!taken){
-      const sheet=productSheets[hero.store];
+      const sheet=productSheets[store.key];
       if (ready(sheet)){ const f=frameOf(p.type), sx=(f%4)*FRAME, sy=Math.floor(f/4)*FRAME, lift=near?-4-Math.round(Math.abs(Math.sin(now()*6))*4):0;
         ctx.drawImage(sheet,sx,sy,FRAME,FRAME,cx-64,base-122+lift,FRAME,FRAME); }
       else { const item=itemById[p.type]; box(ctx,cx-30,base-80,60,76,item.color); text(ctx,item.icon,cx,base-30,32,INK,'center','sans-serif'); }
@@ -1304,7 +1418,7 @@
     // items on the belt: the customer at the front, one passing at a time
     if (front){
       const left = front.isPlayer ? state.carried.slice(state.scanned) : Array(Math.max(0,front.items-front.scanned)).fill(null);
-      const sheet=productSheets[hero.store];
+      const sheet=productSheets[store.key];
       left.slice(0,4).forEach((pk,i)=>{ const ix=x+16+i*30;
         if (pk&&ready(sheet)){ const f=frameOf(pk.type); ctx.drawImage(sheet,(f%4)*FRAME,Math.floor(f/4)*FRAME,FRAME,FRAME,ix-4,y+6,32,32); }
         else box(ctx,ix,y+16,22,20,['#f48a7b','#8fd0f2','#ffd65c','#c7b5f2'][i%4],INK,2); });
@@ -1324,7 +1438,7 @@
   function drawCharacter(sheet,x,y,row,frame){ drawShadow(x,y,50); ctx.drawImage(sheet,frame*FRAME,row*FRAME,FRAME,FRAME,Math.round(x-64),Math.round(y-112),FRAME,FRAME); }
   // Red plastic basket; `items` are packages (or product types) peeking out of it.
   function drawBasket(x,y,items=[],w=44){
-    const h=Math.round(w*.6), sheet=productSheets[hero.store];
+    const h=Math.round(w*.6), sheet=productSheets[store.key];
     rect(ctx,x-w/2+4,y-h-14,4,16,INK); rect(ctx,x+w/2-8,y-h-14,4,16,INK); rect(ctx,x-w/2+4,y-h-16,w-8,4,INK);
     if (ready(sheet)) items.slice(-3).forEach((pk,i,a)=>{ const f=frameOf(pk.type||pk); ctx.drawImage(sheet,(f%4)*FRAME,Math.floor(f/4)*FRAME,FRAME,FRAME,Math.round(x-w/2-6+i*(w-4)/Math.max(1,a.length)),y-h-22,32,32); });
     box(ctx,x-w/2,y-h,w,h,'#e04848',INK,3); rect(ctx,x-w/2+3,y-h+3,w-6,4,'#ff8a7a');
@@ -1332,7 +1446,7 @@
   }
   // Metal shopping cart seen from above at 3/4; dir: 0 down, 1 left, 2 right, 3 up.
   function drawCart(x,y,items=[],side=false){
-    const w=side?78:64, h=side?40:44, sheet=productSheets[hero.store];
+    const w=side?78:64, h=side?40:44, sheet=productSheets[store.key];
     rect(ctx,x-w/2+4,y-4,8,8,INK); rect(ctx,x+w/2-12,y-4,8,8,INK); rect(ctx,x-w/2+4,y-h-2,6,6,INK); rect(ctx,x+w/2-10,y-h-2,6,6,INK);
     if (ready(sheet)) items.slice(-5).forEach((pk,i)=>{ const f=frameOf(pk.type||pk); ctx.drawImage(sheet,(f%4)*FRAME,Math.floor(f/4)*FRAME,FRAME,FRAME,Math.round(x-w/2-4+(i%3)*(w/3)),y-h-20-Math.floor(i/3)*10,32,32); });
     box(ctx,x-w/2,y-h,w,h-6,'#c9d2da',INK,3); rect(ctx,x-w/2+3,y-h+3,w-6,4,'#eef2f5');
@@ -1461,20 +1575,394 @@
     for (const b of state.bots) scene.push({y:b.y,draw:()=>drawBot(b)});
     for (const sh of state.shoppers) scene.push({y:sh.y,draw:()=>drawShopper(sh)});
     if (state.mode!=='menu') scene.push({y:p.y,draw:drawPlayer});
+    if (mp&&(mp.inMatch||state.mpFinished)){
+      for (const r of mp.remotes.values()) scene.push({y:r.y,draw:()=>drawRemote(r)});
+      for (const st of mp.stockers) scene.push({y:st.y,draw:()=>drawStocker(st)});
+      if (state.mode!=='menu') scene.push({y:p.y+1,draw:()=>nameTag(p.x,p.y-(state.clock<state.motoUntil?24:0),'VOCÊ',myColor())});
+    }
     scene.sort((a,b)=>a.y-b.y); for (const e of scene) e.draw();
     drawParticles(dt); drawEdgeArrow(viewW,viewH);
+    if (state.mode!=='menu') drawMinimap();
+  }
+
+  /* ======================= Shopping list toggle ======================= */
+  function toggleList(force){
+    const on = force ?? !document.body.classList.contains('list-collapsed');
+    document.body.classList.toggle('list-collapsed', on);
+    $('missionToggle').textContent = on ? '▸' : '▾';
+    $('missionToggle').setAttribute('aria-label', on ? 'Mostrar lista' : 'Recolher lista');
+    try { localStorage.setItem('market-io-list', on ? 'min' : 'max'); } catch(e){}
+    requestAnimationFrame(measureInsets);
+  }
+  $('missionToggle').addEventListener('click', ()=>toggleList());
+  try { if (localStorage.getItem('market-io-list')==='min') toggleList(true); } catch(e){}
+
+  /* ======================= Minimap ======================= */
+  const mmCanvas=$('minimap'), mm=mmCanvas.getContext('2d');
+  function drawMinimap(){
+    const W=mmCanvas.width, H=mmCanvas.height, sx=W/WORLD.w, sy=H/WORLD.h, R=(x,y,w,h,c)=>{ mm.fillStyle=c; mm.fillRect(Math.round(x*sx),Math.round(y*sy),Math.max(1,Math.round(w*sx)),Math.max(1,Math.round(h*sy))); };
+    R(0,0,WORLD.w,WORLD.h,'#f6efdc'); R(0,0,WORLD.w,232,store.theme.wall); R(0,2140,WORLD.w,60,store.theme.base);
+    R(0,0,60,WORLD.h,store.theme.wall); R(WORLD.w-60,0,60,WORLD.h,store.theme.wall);
+    for (const s of shelves){
+      const done = s.item && need(s.item)<=0;
+      R(s.x-8,s.y-48,s.w+16,s.h+56,INK);
+      R(s.x,s.y-40,s.w,s.h+40, !s.item ? '#e2d9c7' : done ? '#cfc6b4' : s.item.signColor);
+      if (s.item && !done) for (const p of s.items) R(p.cx-14,s.y+20,28,60, state.taken.has(p.id)?'#b9ad97':'#ffffff');
+    }
+    for (const c of counters){ R(c.x-8,c.y-8,c.w+16,c.h+16,INK); R(c.x,c.y,c.w,c.h,c.express?'#9ad88f':'#7cc6b9'); }
+    for (const st of Object.values(STANDS)) R(st.x-40,st.y-30,80,40,st.kind==='basket'?'#e04848':'#9aa1ab');
+    if (mp) for (const st of mp.stockers) R(st.x-30,st.y-30,60,60,'#f08a24');
+    if (mp) for (const r of mp.remotes.values()){ const pl=mp.players.find(q=>q.id===r.id); R(r.x-46,r.y-46,92,92,INK); R(r.x-34,r.y-34,68,68,pl?pl.color:'#fff'); }
+    const p=state.player, blink=Math.floor(now()*3)%2;
+    R(p.x-56,p.y-56,112,112,INK); R(p.x-42,p.y-42,84,84, blink?'#ffd65c':'#ffffff');
+    const cam=state.camera, z=state.zoom; mm.strokeStyle='rgba(59,47,74,.6)'; mm.lineWidth=1;
+    mm.strokeRect(Math.round(cam.x*sx)+.5,Math.round(cam.y*sy)+.5,Math.round(innerWidth/z*sx),Math.round(innerHeight/z*sy));
+  }
+
+  /* ======================= Multiplayer (PeerJS, the room creator is the authority) ======================= */
+  // The host owns the shelves: picks are confirmed by the host, so two players can never take the same package.
+  // Every player simulates their own movement, checkout queues and aisle shoppers; positions are shared ~14x/s.
+  const MP_COLORS=['#ffd65c','#7fd39b','#8fd0f2','#f48a7b'];
+  const CODE_CHARS='ABCDEFGHJKLMNPQRSTUVWXYZ';
+  const DOOR={x:WORLD.w-110,y:250};          // stock room door the restockers come from
+  let mp=null, mpHero=CHARACTERS[0].id;
+  const peerOptions=()=>{ const h=new URLSearchParams(location.search).get('peerhost'); if (!h) return {debug:1}; const [host,port]=h.split(':'); return {host,port:+port||9000,path:'/peer',secure:false,debug:1}; };
+  const cleanName = v => String(v||'').normalize('NFC').replace(/[^\p{L}\p{N} ._-]/gu,'').replace(/\s+/g,' ').trim().slice(0,14);
+  const validHero = id => CHARACTERS.some(c=>c.id===id) ? id : CHARACTERS[0].id;
+  const myColor = () => { const me=mp&&mp.players.find(q=>q.id===mp.myId); return me?me.color:'#ffd65c'; };
+  function mpStatus(msg,err){ $('mpStatus').textContent=msg||''; $('mpStatus').className='name-status'+(err?' err':''); }
+  function netError(err){
+    const t=err&&err.type;
+    if (t==='browser-incompatible') return 'Este navegador não suporta o modo multiplayer.';
+    if (t==='network'||t==='server-error'||t==='socket-error'||t==='socket-closed') return 'Sem conexão com o servidor do multiplayer. Verifique a internet e tente de novo.';
+    return 'Não foi possível conectar. Tente de novo.';
+  }
+  function heroChooser(el, current, onPick){
+    el.innerHTML = CHARACTERS.map(c=>`<button class="mp-hero ${c.id===current?'selected':''}" data-id="${c.id}"><span class="hero" style="${heroStyle(c)}"></span>${c.name.toUpperCase()}</button>`).join('');
+    el.querySelectorAll('.mp-hero').forEach(b=>b.addEventListener('click',()=>onPick(b.dataset.id)));
+  }
+  function showMulti(){
+    enterMenu('mpScreen'); mpStatus('');
+    try { $('mpName').value = $('mpName').value || localStorage.getItem('market-io-name') || ''; } catch(e){}
+    mpHero = mp ? mpHero : CHARACTERS[selected].id;
+    const pick=id=>{ mpHero=id; heroChooser($('mpHeroes'), mpHero, pick); }; heroChooser($('mpHeroes'), mpHero, pick);
+  }
+  function rememberName(n){ try { localStorage.setItem('market-io-name', n); } catch(e){} }
+  function myName(){ const n=cleanName($('mpName').value); return n || CHARACTERS.find(c=>c.id===mpHero).name; }
+
+  // ----- creating and joining rooms -----
+  function mpCreate(){
+    if (typeof Peer==='undefined'){ mpStatus('Não foi possível carregar o multiplayer.',true); return; }
+    if (mp) mpLeave();
+    const name=myName(); rememberName(name); mpStatus('Criando sala...');
+    const attempt=n=>{
+      const code=Array.from({length:4},()=>CODE_CHARS[Math.floor(Math.random()*CODE_CHARS.length)]).join('');
+      const peer=new Peer('marketio-'+code.toLowerCase(), peerOptions());
+      peer.on('open',()=>{
+        mp={role:'host',code,peer,conns:new Map(),myId:'host',players:[{id:'host',name,hero:mpHero,color:MP_COLORS[0]}],remotes:new Map(),inMatch:false,results:[],over:false,sendT:0,stockers:[],restocks:[],base:{},clock:0};
+        showLobby();
+      });
+      peer.on('connection',conn=>hostAccept(conn));
+      peer.on('disconnected',()=>{ try { if (mp&&mp.peer===peer) peer.reconnect(); } catch(e){} });
+      peer.on('error',err=>{
+        if (err.type==='unavailable-id' && n<5){ peer.destroy(); attempt(n+1); return; }
+        if (!mp||mp.peer!==peer){ mpStatus(netError(err),true); peer.destroy(); }
+      });
+    };
+    attempt(0);
+  }
+  function mpJoin(){
+    if (typeof Peer==='undefined'){ mpStatus('Não foi possível carregar o multiplayer.',true); return; }
+    const code=$('mpCode').value.toUpperCase().replace(/[^A-Z]/g,'');
+    if (code.length!==4){ mpStatus('Digite o código de 4 letras da sala.',true); return; }
+    if (mp) mpLeave();
+    const name=myName(); rememberName(name); mpStatus('Conectando à sala '+code+'...');
+    const peer=new Peer(undefined, peerOptions()); let opened=false;
+    const timer=setTimeout(()=>{ if (!opened){ mpStatus('Sala não encontrada. Confira o código.',true); peer.destroy(); } },15000);
+    peer.on('open',id=>{
+      const conn=peer.connect('marketio-'+code.toLowerCase(),{reliable:true});
+      conn.on('open',()=>{
+        opened=true; clearTimeout(timer);
+        mp={role:'client',code,peer,conn,myId:id,players:[],remotes:new Map(),inMatch:false,results:[],over:false,sendT:0,stockers:[],clock:0};
+        conn.send({t:'hello',name,hero:mpHero});
+        showLobby();
+      });
+      conn.on('data',d=>clientOnData(d));
+      conn.on('close',()=>{ if (mp&&mp.conn===conn) mpLost('A sala foi encerrada.'); });
+    });
+    peer.on('error',err=>{
+      clearTimeout(timer);
+      if (mp&&mp.peer===peer){ if (err.type==='network'||err.type==='server-error') mpLost('A conexão com a sala caiu.'); return; }
+      mpStatus(err.type==='peer-unavailable'?'Sala não encontrada. Confira o código.':netError(err),true); peer.destroy();
+    });
+  }
+  function mpLeave(){
+    if (!mp) return;
+    const was=mp; mp=null;
+    try { if (was.role==='client'&&was.conn) was.conn.close(); } catch(e){}
+    setTimeout(()=>{ try { was.peer.destroy(); } catch(e){} },150);
+    document.body.classList.remove('mp-on'); state.mpFinished=false; state.mpMenu=false;
+  }
+  function mpLost(msg){ mpLeave(); if (state.mode==='playing'||state.mode==='ended') state.mode='menu'; showMulti(); mpStatus(msg,true); }
+
+  // ----- host side -----
+  function hostAccept(conn){
+    conn.on('data',d=>hostOnData(conn,d));
+    conn.on('close',()=>hostDrop(conn.peer));
+    conn.on('error',()=>hostDrop(conn.peer));
+  }
+  function mpSendAll(msg, except){ if (!mp||mp.role!=='host') return; for (const [id,c] of mp.conns) if (id!==except&&c.open) c.send(msg); }
+  function sendTo(id,msg){ if (id===mp.myId) clientOnData(msg); else { const c=mp.conns.get(id); if (c&&c.open) c.send(msg); } }
+  function broadcastLobby(){ mpSendAll({t:'lobby',players:mp.players,inMatch:mp.inMatch}); renderLobby(); renderBoard(); }
+  function hostOnData(conn,d){
+    if (!mp||mp.role!=='host'||!d) return;
+    const id=conn.peer;
+    if (d.t==='hello'){
+      if (mp.inMatch){ conn.send({t:'deny',reason:'A partida já começou. Espere a próxima rodada e entre de novo.'}); setTimeout(()=>conn.close(),400); return; }
+      if (mp.players.length>=4){ conn.send({t:'deny',reason:'A sala está cheia (4 jogadores).'}); setTimeout(()=>conn.close(),400); return; }
+      mp.conns.set(id,conn);
+      mp.players.push({id,name:cleanName(d.name)||'Jogador',hero:validHero(d.hero),color:MP_COLORS.find(c=>!mp.players.some(q=>q.color===c))});
+      broadcastLobby(); return;
+    }
+    if (!mp.conns.has(id)) return;
+    hostHandle(id,d);
+  }
+  function hostHandle(id,d){
+    if (d.t==='hero'){ const pl=mp.players.find(q=>q.id===id); if (pl&&!mp.inMatch){ pl.hero=validHero(d.hero); broadcastLobby(); } }
+    else if (d.t==='pos'){ const m={...d,id}; mpSendAll(m,id); if (id!==mp.myId) applyPos(id,m); }
+    else if (d.t==='pick') hostPick(id,d.pkg,!!d.remote);
+    else if (d.t==='done') hostDone(id,d.time);
+  }
+  function hostDrop(id){
+    if (!mp||mp.role!=='host'||!mp.conns.has(id)) return;
+    mp.conns.delete(id); mp.players=mp.players.filter(q=>q.id!==id); mp.remotes.delete(id);
+    mpSendAll({t:'left',id}); broadcastLobby();
+    if (mp.inMatch) hostCheckOver();
+  }
+  function hostStart(){
+    if (!mp||mp.role!=='host') return;
+    const keys=Object.keys(STORES), key=keys[Math.floor(Math.random()*keys.length)];
+    applyStore(mp.players[0].hero,true,key);
+    const data=storeData();
+    mp.inMatch=true; mp.over=false; mp.results=[]; mp.restocks=[]; mp.base=Object.fromEntries(data.pkgs.map(p=>[p.id,p.price]));
+    mpSendAll({t:'start',store:key,data}); broadcastLobby();
+    startMatch(key,data);
+  }
+  function hostPick(id,pkgId,remote){
+    if (!mp.inMatch) return;
+    const pk=packages.find(p=>p.id===pkgId);
+    if (!pk||state.taken.has(pkgId)||mp.restocks.some(r=>r.pkg===pkgId)){ sendTo(id,{t:'denied',pkg:pkgId}); return; }
+    const msg={t:'taken',pkg:pkgId,by:id,remote};
+    mp.restocks.push({pkg:pkgId,at:mp.clock+rnd(6,11),phase:'wait'});
+    mpSendAll(msg); clientOnData(msg);
+  }
+  function hostDone(id,time){
+    if (mp.results.some(r=>r.id===id)) return;
+    const pl=mp.players.find(q=>q.id===id); if (!pl) return;
+    mp.results.push({id,name:pl.name,hero:pl.hero,color:pl.color,time:time==null?null:+time});
+    hostCheckOver(true);
+  }
+  function hostCheckOver(changed){
+    const over = mp.players.every(q=>mp.results.some(r=>r.id===q.id));
+    if (over){ mp.inMatch=false; mp.over=true; }
+    if (changed||over){ const m={t:'result',results:mp.results,over}; mpSendAll(m); onResult(m.results,over); }
+    if (over) broadcastLobby();
+  }
+  function hostRestocks(){
+    for (let i=mp.restocks.length-1;i>=0;i--){
+      const r=mp.restocks[i];
+      if (mp.clock<r.at) continue;
+      const pk=packages.find(p=>p.id===r.pkg); if (!pk){ mp.restocks.splice(i,1); continue; }
+      if (r.phase==='wait'){ const m={t:'stocker',pkg:r.pkg}; mpSendAll(m); clientOnData(m); r.phase='fill'; r.at=mp.clock+pathTime(stockerPath(pk))+1.4; }
+      else { const base=mp.base[r.pkg]||pk.price, price=+shopPrice(base*(0.8+Math.random()*0.45)).toFixed(2);
+        const m={t:'restock',pkg:r.pkg,price}; mpSendAll(m); clientOnData(m); mp.restocks.splice(i,1); }
+    }
+  }
+
+  // ----- everybody (the host also goes through here for its own events) -----
+  function mpSend(msg){ if (!mp) return; if (mp.role==='host') hostHandle(mp.myId,msg); else if (mp.conn&&mp.conn.open) mp.conn.send(msg); }
+  function clientOnData(d){
+    if (!mp||!d) return;
+    switch(d.t){
+      case 'lobby': mp.players=d.players; mp.inMatch=d.inMatch; renderLobby(); renderBoard(); break;
+      case 'deny': { const r=d.reason; mpLeave(); showMulti(); mpStatus(r,true); break; }
+      case 'start': startMatch(d.store,d.data); break;
+      case 'pos': applyPos(d.id,d); break;
+      case 'taken': onTaken(d.pkg,d.by,d.remote); break;
+      case 'denied': if (state.pendingPick===d.pkg){ state.pendingPick=null; toast('Outro jogador pegou antes de você! Um repositor vai trazer mais.','warn'); } break;
+      case 'stocker': startStocker(d.pkg); break;
+      case 'restock': onRestock(d.pkg,d.price); break;
+      case 'result': onResult(d.results,d.over); break;
+      case 'left': mp.remotes.delete(d.id); break;
+      case 'toLobby': endMatchLocal(); showLobby(); break;
+    }
+  }
+  function startMatch(key,data){
+    const me=mp.players.find(q=>q.id===mp.myId), idx=Math.max(0,mp.players.indexOf(me));
+    mp.inMatch=true; mp.over=false; mp.results=[]; mp.stockers=[]; mp.remotes.clear(); mp.sendT=0;
+    applyStore(me?me.hero:mpHero,false,key,data);
+    reset(true);
+    state.player.x=START.x+(idx-1.5)*70; state.camera.init=false;
+    document.body.classList.add('mp-on'); renderBoard();
+    toast(`Loja sorteada: ${STORES[key].label}! Pegue uma cesta e dispute os produtos com os outros jogadores.`);
+  }
+  function endMatchLocal(){ if (mp){ mp.inMatch=false; mp.stockers=[]; mp.remotes.clear(); } state.mpFinished=false; state.mpMenu=false; document.body.classList.remove('mp-on'); }
+  function requestPick(pk,remote){
+    if (state.pendingPick) return;
+    state.pendingPick=pk.id; state.pendingAt=state.clock;
+    mpSend({t:'pick',pkg:pk.id,remote});
+  }
+  function onTaken(pkgId,by,remote){
+    const pk=packages.find(p=>p.id===pkgId); if (!pk) return;
+    if (by===mp.myId){ state.pendingPick=null; if (!state.taken.has(pkgId)) buy(pk,remote); return; }
+    state.taken.add(pkgId);
+    const pl=mp.players.find(q=>q.id===by);
+    floater(pk.cx,pk.shelf.y+pk.shelf.h-150,`${pl?pl.name:'Alguém'} pegou!`,'#c95a4c');
+    if (state.pendingPick===pkgId){ state.pendingPick=null; toast('Outro jogador pegou antes de você! Um repositor vai trazer mais.','warn'); }
+    updateNearby(true);
+  }
+  function onRestock(pkgId,price){
+    const pk=packages.find(p=>p.id===pkgId); if (!pk) return;
+    pk.price=price; state.taken.delete(pkgId); itemRates(itemById[pk.type]);
+    floater(pk.cx,pk.shelf.y+pk.shelf.h-150,'REPOSTO','#3f9a63');
+    const st=mp.stockers.find(s=>s.pkg===pkgId); if (st){ st.mode='back'; st.box=false; st.i=st.path.length-2; }
+    updateNearby(true);
+  }
+  function applyPos(id,d){
+    if (!mp||id===mp.myId) return;
+    let r=mp.remotes.get(id);
+    if (!r){ r={id,x:d.x,y:d.y,step:0}; mp.remotes.set(id,r); }
+    Object.assign(r,{tx:d.x,ty:d.y,row:d.row,moving:!!d.mv,container:d.c||null,n:d.n|0,moto:!!d.m,done:d.k|0});
+  }
+  function onResult(results,over){ mp.results=results; mp.over=over; renderBoard(); if (screen==='mpEndScreen') renderMpEnd(); }
+  function mpDone(success){
+    if (state.mpFinished) return;
+    state.mode='ended'; state.mpFinished=true; state.mpMenu=false; $('timeBox').classList.remove('low');
+    mpSend({t:'done',time:success?+(MATCH_TIME-state.time).toFixed(1):null});
+    $('mpEndHero').style.cssText=heroStyle(hero);
+    showScreen('mpEndScreen'); renderMpEnd();
+  }
+  function renderMpEnd(){
+    if (!mp) return;
+    const fin=mp.results.filter(r=>r.time!=null).sort((a,b)=>a.time-b.time), dnf=mp.results.filter(r=>r.time==null);
+    const mine=mp.results.find(r=>r.id===mp.myId), place=mine&&mine.time!=null ? fin.indexOf(mine)+1 : 0;
+    $('mpEndTitle').textContent = !mine ? 'Fim de partida' : place===1 ? 'Você venceu! 🏆' : place ? `Você chegou em ${place}º lugar!` : 'Tempo esgotado!';
+    $('mpEndText').textContent = mp.over ? 'Partida encerrada. Voltem para a sala para jogar de novo.' : 'Aguardando os outros jogadores terminarem...';
+    const pending=mp.players.filter(q=>!mp.results.some(r=>r.id===q.id));
+    $('mpStandings').innerHTML = [
+      ...fin.map((r,i)=>`<li class="${r.id===mp.myId?'me':''}"><span class="rank-pos">${i+1}º</span><span>${esc(r.name)}</span><span class="rank-time">${fmtTime(r.time)}</span><span class="rank-score"><i style="display:inline-block;width:10px;height:10px;background:${r.color};border:2px solid #3b2f4a"></i></span></li>`),
+      ...pending.map(q=>`<li><span class="rank-pos">…</span><span>${esc(q.name)}</span><span class="rank-score">comprando</span><span></span></li>`),
+      ...dnf.map(r=>`<li class="${r.id===mp.myId?'me':''}"><span class="rank-pos">—</span><span>${esc(r.name)}</span><span class="rank-score">não terminou</span><span></span></li>`)
+    ].join('');
+    $('mpAgain').textContent = mp.role==='host' ? 'VOLTAR PARA A SALA' : 'IR PARA A SALA';
+  }
+  function renderBoard(){
+    if (!mp) return;
+    $('mpBoard').innerHTML = '<div style="font:8px var(--pixel);color:var(--ink-soft);margin-bottom:4px">JOGADORES</div>' + mp.players.map(q=>{
+      const res=mp.results.find(r=>r.id===q.id), r=mp.remotes.get(q.id), k=q.id===mp.myId?completedCount():(r?r.done:0);
+      const tag = res ? (res.time!=null?fmtTime(res.time):'fim') : `${k}/7`;
+      return `<div><i style="background:${q.color}"></i>${esc(q.name)}${q.id===mp.myId?' (você)':''}<b>${tag}</b></div>`; }).join('');
+  }
+
+  // ----- lobby -----
+  function showLobby(){ enterMenu('lobbyScreen'); renderLobby(); }
+  function renderLobby(){
+    if (!mp) return;
+    $('roomCode').textContent=mp.code;
+    const rows=[]; for (let i=0;i<4;i++){ const q=mp.players[i];
+      rows.push(q ? `<li><span class="dot" style="background:${q.color}"></span><span class="hero mini" style="${heroStyle(CHARACTERS.find(c=>c.id===q.hero))}"></span>${esc(q.name)}${q.id===mp.myId?' (você)':''}<span class="tag">${q.id==='host'?'ANFITRIÃO':CHARACTERS.find(c=>c.id===q.hero).name.toUpperCase()}</span></li>`
+                  : `<li class="empty"><span class="dot"></span>vaga livre</li>`); }
+    $('lobbyList').innerHTML=rows.join('');
+    const me=mp.players.find(q=>q.id===mp.myId); if (me) mpHero=me.hero;
+    const pick=id=>{ if (mp.inMatch) return; mpHero=id; mpSend({t:'hero',hero:id}); heroChooser($('lobbyHeroes'),mpHero,pick); };
+    heroChooser($('lobbyHeroes'), mpHero, pick);
+    const host=mp.role==='host';
+    $('lobbyStart').style.display = host ? '' : 'none';
+    $('lobbyStart').disabled = mp.inMatch;
+    $('lobbyStart').textContent = `COMEÇAR PARTIDA (${mp.players.length}/4)`;
+    $('lobbyStatus').textContent = mp.inMatch ? 'Partida em andamento... espere ela terminar.' : host ? (mp.players.length<2?'Esperando amigos entrarem com o código. Dá para começar sozinho para treinar.':'Todos prontos? A loja será sorteada.') : 'Aguardando o anfitrião começar a partida...';
+    $('lobbyStatus').className='name-status';
+  }
+  $('mpCreate').addEventListener('click',mpCreate);
+  $('mpJoin').addEventListener('click',mpJoin);
+  $('mpCode').addEventListener('keydown',e=>{ if (e.key==='Enter') mpJoin(); });
+  $('mpBack').addEventListener('click',()=>{ mpLeave(); showTitle(); });
+  $('lobbyStart').addEventListener('click',hostStart);
+  $('lobbyLeave').addEventListener('click',()=>{ mpLeave(); showMulti(); });
+  $('copyCode').addEventListener('click',()=>{ try { navigator.clipboard.writeText(mp.code); $('copyCode').textContent='copiado!'; setTimeout(()=>$('copyCode').textContent='copiar',1500); } catch(e){} });
+  $('mpAgain').addEventListener('click',()=>{ if (!mp) return showMulti(); if (mp.role==='host'){ mp.inMatch=false; mpSendAll({t:'toLobby'}); broadcastLobby(); } endMatchLocal(); showLobby(); });
+  $('mpQuit').addEventListener('click',()=>{ mpLeave(); showTitle(); });
+
+  // ----- restockers, remote players and the network tick -----
+  function stockerPath(pk){ const lane=pk.shelf.y+pk.shelf.h+150; return [{x:DOOR.x,y:DOOR.y},{x:DOOR.x,y:lane},{x:pk.cx+50,y:lane},{x:pk.cx+50,y:pk.y+10}]; }
+  const pathTime = path => path.reduce((t,pt,i)=>i?t+Math.hypot(pt.x-path[i-1].x,pt.y-path[i-1].y):0,0)/220;
+  function startStocker(pkgId){
+    const pk=packages.find(p=>p.id===pkgId); if (!pk||mp.stockers.some(s=>s.pkg===pkgId)) return;
+    const path=stockerPath(pk);
+    mp.stockers.push({pkg:pkgId,path,i:1,x:path[0].x,y:path[0].y,mode:'go',face:0,step:0,moving:true,box:true});
+  }
+  function updateStockers(dt){
+    for (let k=mp.stockers.length-1;k>=0;k--){
+      const s=mp.stockers[k], pt=s.path[Math.max(0,Math.min(s.path.length-1,s.i))];
+      if (s.mode==='work'){ s.face=3; s.moving=false; continue; }
+      if (moveToward(s,pt.x,pt.y,220,dt)){
+        if (s.mode==='go'){ s.i++; if (s.i>=s.path.length){ s.mode='work'; s.i=s.path.length-1; } }
+        else { s.i--; if (s.i<0) mp.stockers.splice(k,1); }
+      }
+    }
+  }
+  function drawStocker(s){
+    if (!ready(npcBase)) return;
+    drawCharacter(npcSheet(5),s.x,s.y,s.face,s.moving?Math.floor(s.step)%4:0);
+    if (s.box){ box(ctx,s.x-20,s.y-72,40,30,'#d9a46a',INK,3); rect(ctx,s.x-17,s.y-66,34,4,'#f0c38a'); rect(ctx,s.x-3,s.y-69,6,24,'#b97a44'); }
+    if (s.mode==='work'){ const b=Math.floor(now()*4)%2; box(ctx,s.x-56,s.y-158,112,28,'#fff'); text(ctx,b?'repondo...':'repondo.. ',s.x,s.y-138,20,'#d17f35','center'); }
+  }
+  function nameTag(x,y,name,color){
+    const w=Math.max(56,name.length*11+20);
+    box(ctx,x-w/2,y-150,w,26,color,INK,3); text(ctx,name,x,y-131,20,INK,'center');
+  }
+  function drawRemote(r){
+    const pl=mp.players.find(q=>q.id===r.id); if (!pl) return;
+    const sheet=heroSheets[pl.hero]; if (!ready(sheet)) return;
+    const row=r.row|0, items=Array.from({length:Math.min(5,r.n)},(_, i)=>inventory[i%inventory.length].id);
+    if (r.moto){
+      drawShadow(r.x,r.y,90); drawMoto(r.x,r.y,row,false);
+      ctx.drawImage(sheet,0,row*FRAME,FRAME,FRAME,Math.round(r.x-64),Math.round(r.y-136),FRAME,FRAME);
+      drawMoto(r.x,r.y,row,true);
+    } else {
+      drawCarried(r.x,r.y,row,r.container,items,true);
+      drawCharacter(sheet,r.x,r.y,row,r.moving?Math.floor(r.step)%4:0);
+      drawCarried(r.x,r.y,row,r.container,items,false);
+    }
+    nameTag(r.x,r.y-(r.moto?24:0),pl.name,pl.color);
+  }
+  let boardT=0;
+  function mpTick(dt){
+    if (!mp) return;
+    mp.clock+=dt;
+    if (!mp.inMatch && !state.mpFinished) return;
+    for (const r of mp.remotes.values()){ const k=Math.min(1,dt*12); r.x+=(r.tx-r.x)*k; r.y+=(r.ty-r.y)*k; if (r.moving) r.step+=dt*9; }
+    updateStockers(dt);
+    if (mp.role==='host' && mp.inMatch) hostRestocks();
+    mp.sendT-=dt;
+    if (mp.sendT<=0 && state.mode==='playing'){
+      mp.sendT=.07; const p=state.player;
+      mpSend({t:'pos',x:Math.round(p.x),y:Math.round(p.y),row:charRow(p.face),mv:p.moving?1:0,c:state.container,n:state.carried.length,m:state.clock<state.motoUntil?1:0,k:completedCount()});
+    }
+    boardT-=dt; if (boardT<=0){ boardT=.5; renderBoard(); }
   }
 
   /* ======================= Loop and input ======================= */
   function update(dt){
     state.clock+=dt; state.time-=dt; state.interactCooldown=Math.max(0,state.interactCooldown-dt);
     if (state.powerCd>0){ state.powerCd=Math.max(0,state.powerCd-dt); }
-    if (state.time<=0){ state.time=0; updateTimer(); finish(false); return; }
+    if (state.time<=0){ state.time=0; updateTimer(); if (mp&&mp.inMatch) mpDone(false); else finish(false); return; }
+    if (state.pendingPick && state.clock-state.pendingAt>2.5) state.pendingPick=null;
     movePlayer(dt); updateBots(dt); updateQueues(dt); if (state.mode!=='playing') return;
     updateNearby(); updateTimer(); updatePower();
     if (performance.now()>state.toastUntil) $('toast').classList.remove('show');
   }
-  function loop(t){ const dt=Math.min(.05,(t-state.last)/1000||0); state.last=t; if (state.mode==='playing') update(dt); else if (state.mode==='menu') updateQueues(dt); render(state.mode==='paused'||state.mode==='ended'?0:dt); requestAnimationFrame(loop); }
+  function loop(t){ const dt=Math.min(.05,(t-state.last)/1000||0); state.last=t; if (mp) mpTick(dt); if (state.mode==='playing') update(dt); else if (state.mode==='menu') updateQueues(dt); render(state.mode==='paused'||state.mode==='ended'?0:dt); requestAnimationFrame(loop); }
   const dirKeys={w:'up',arrowup:'up',s:'down',arrowdown:'down',a:'left',arrowleft:'left',d:'right',arrowright:'right'};
   window.addEventListener('keydown',e=>{
     if (e.target && /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
@@ -1486,6 +1974,7 @@
         else if (k==='arrowright'||k==='d') selectChar(selected+1);
         else if (k==='enter'||k===' ') reset();
         else if (k==='escape') showTitle();
+      } else if (screen==='mpScreen'){ if (k==='escape') showTitle();
       } else if (screen==='rankScreen'){
         if (k==='arrowleft'||k==='a'){ rankTab=(rankTab+CHARACTERS.length-1)%CHARACTERS.length; renderRank(); }
         else if (k==='arrowright'||k==='d'){ rankTab=(rankTab+1)%CHARACTERS.length; renderRank(); }
@@ -1499,15 +1988,18 @@
     if ((k==='e'||k===' '||k==='enter')&&state.mode==='playing') interact();
     if (k==='q'&&state.mode==='playing') usePower();
     if (k==='escape'||k==='p') pause();
+    if (k==='l') toggleList();
   });
   window.addEventListener('keyup',e=>{ const k=e.key.toLowerCase(); if (dirKeys[k]) state.keys[dirKeys[k]]=false; });
   window.addEventListener('blur',()=>{ state.keys={}; state.touch={x:0,y:0}; });
-  document.addEventListener('visibilitychange',()=>{ if (document.hidden&&state.mode==='playing') pause(); });
+  document.addEventListener('visibilitychange',()=>{ if (document.hidden&&state.mode==='playing'&&!(mp&&mp.inMatch)) pause(); });
   $('startBtn').addEventListener('click',()=>{ document.body.classList.remove('in-menu'); reset(); });
-  $('againBtn').addEventListener('click',reset); $('switchBtn').addEventListener('click',showTitle);
+  $('menuMulti').addEventListener('click',showMulti);
+  $('againBtn').addEventListener('click',()=>reset()); $('switchBtn').addEventListener('click',showTitle);
   $('menuPlay').addEventListener('click',showSelect); $('menuRank').addEventListener('click',()=>showRanking()); $('menuExit').addEventListener('click',exitGame);
   $('selectBack').addEventListener('click',showTitle); $('rankBack').addEventListener('click',showTitle); $('byeBack').addEventListener('click',showTitle);
-  $('pauseResume').addEventListener('click',resume); $('pauseRestart').addEventListener('click',reset); $('pauseExit').addEventListener('click',showTitle);
+  $('pauseResume').addEventListener('click',resume); $('pauseRestart').addEventListener('click',()=>reset());
+  $('pauseExit').addEventListener('click',()=>{ if (mp){ mpLeave(); state.mpMenu=false; } showTitle(); });
   $('nameForm').addEventListener('submit',saveRanking);
   $('interact').addEventListener('click',interact); $('pauseBtn').addEventListener('click',pause);
   $('touchAction').addEventListener('pointerdown',e=>{ e.preventDefault(); interact(); });
@@ -1522,7 +2014,7 @@
   window.addEventListener('resize',()=>updateHUD());
 
   // Test hook (no effect on gameplay): lets automated checks read and drive the game.
-  window.__market={ state, measureInsets, showTitle, showRanking, loadRanking, get packages(){return packages;}, counters, STANDS, interact, usePower, reset, findNearby, selectChar, get hero(){return hero;} };
+  window.__market={ get mp(){return mp;}, mpCreate, mpJoin, hostStart, storeData, state, measureInsets, showTitle, showRanking, loadRanking, get packages(){return packages;}, counters, STANDS, interact, usePower, reset, findNearby, selectChar, get hero(){return hero;} };
 
   $('titleHeroes').innerHTML = CHARACTERS.map(c=>`<span class="hero" style="${heroStyle(c)}"></span>`).join('');
   selectChar(selected); showTitle();
