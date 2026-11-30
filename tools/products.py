@@ -151,9 +151,80 @@ def teclado(g):
     g.r(50, 34, 6, 1, '#7fd39b')
 
 
+def chocolate(g):
+    g.r(20, 18, 24, 38, '#6a3fa0'); g.r(40, 18, 4, 38, '#4e2d7a')
+    g.r(20, 14, 24, 6, '#d9b44a'); g.r(20, 14, 24, 1, '#f5dc8a')
+    for x in (21, 30): 
+        for y in (20, 27):
+            g.r(x, y, 8, 6, '#5b3324'); g.r(x, y, 8, 1, '#8a5a3e'); g.r(x + 7, y, 1, 6, '#3e2218')
+    g.r(20, 34, 24, 3, '#d9b44a'); g.r(23, 40, 16, 8, '#ffffff'); g.r(25, 42, 12, 4, '#c2407a')
+    g.r(22, 50, 18, 2, '#9c7ad6')
+
+
+def jujuba(g):
+    g.r(18, 18, 28, 38, '#f4e6f0'); g.r(42, 18, 4, 38, '#dcc8d8')
+    for i in range(14):
+        g.px(18 + (i % 2), 12 + i // 2, None)
+    g.r(18, 12, 28, 6, '#f48aa8'); 
+    for x in range(18, 46, 4): g.r(x, 11, 2, 1, '#f48aa8')
+    cols = ['#e04848', '#ffd65c', '#7fd39b', '#3ea0e6', '#f08a24', '#c2407a']
+    k = 0
+    for y in range(22, 52, 6):
+        for x in range(21 + (y // 6) % 2 * 2, 42, 6):
+            g.r(x, y, 4, 4, cols[k % 6]); g.px(x, y, '#ffffff'); k += 1
+    g.r(24, 46, 16, 6, '#f48aa8'); g.r(26, 48, 12, 2, '#ffffff')
+
+
+def biscoito(g):
+    g.r(8, 28, 48, 26, '#2f6fd6'); g.r(8, 28, 48, 2, '#6aa2f0'); g.r(52, 28, 4, 26, '#2556aa')
+    for x in range(8, 56, 3): g.px(x, 27, '#2f6fd6'); g.px(x + 1, 54, '#2556aa')
+    g.r(12, 33, 30, 16, '#dceaff')
+    for i, x in enumerate((13, 23, 33)):
+        g.r(x, 35, 9, 12, '#5b3324'); g.r(x, 40, 9, 2, '#fff4e0'); g.px(x + 2, 37, '#8a5a3e'); g.px(x + 6, 44, '#8a5a3e')
+    g.r(44, 34, 9, 3, '#ffd65c'); g.r(44, 39, 7, 2, '#ffffff'); g.r(44, 43, 9, 2, '#ffffff')
+
+
+def chips(g):
+    g.r(18, 16, 28, 40, '#ffd65c'); g.r(42, 16, 4, 40, '#e0b43a')
+    for x in range(18, 46, 3): g.r(x, 14, 2, 2, '#e04848'); g.r(x + 1, 56, 2, 1, '#c33333')
+    g.r(18, 16, 28, 4, '#e04848'); g.r(18, 50, 28, 4, '#e04848')
+    g.r(24, 26, 16, 12, '#f5c96a'); g.r(26, 24, 12, 2, '#f5c96a'); g.r(26, 38, 12, 2, '#f5c96a')
+    g.px(28, 29, '#d9a23a'); g.px(34, 32, '#d9a23a'); g.px(30, 35, '#d9a23a')
+    g.r(22, 42, 20, 5, '#e04848'); g.r(24, 43, 16, 3, '#ffffff')
+
+
+def refri(g):
+    g.r(28, 8, 8, 4, '#e04848'); g.r(28, 8, 8, 1, '#ff8a7a')
+    g.r(29, 12, 6, 5, '#4a2a22'); g.r(27, 17, 10, 4, '#4a2a22'); g.r(25, 21, 14, 35, '#3a1f1a')
+    g.r(26, 22, 2, 30, '#6b3a2e')
+    g.r(25, 30, 14, 11, '#e04848'); g.r(25, 30, 14, 1, '#ff8a7a')
+    g.r(27, 34, 10, 2, '#ffffff'); g.r(29, 36, 6, 1, '#ffffff')
+    g.r(25, 52, 4, 4, '#2a1612'); g.r(35, 52, 4, 4, '#2a1612')
+
+
+def coxinha(g):
+    g.r(8, 48, 48, 8, '#f4ece0'); g.r(8, 48, 48, 2, '#ffffff'); g.r(52, 48, 4, 8, '#d8cfc0')
+    shape = [2, 4, 4, 6, 6, 8, 8, 10, 10, 12, 12, 12, 14, 14, 14, 14, 14, 12, 12, 10]  # teardrop, narrow top
+    for x0, top in ((9, 30), (35, 30), (22, 24)):
+        for i, w in enumerate(shape):
+            x = x0 + 8 - w // 2
+            g.r(x - 1, top + i, w + 2, 1, '#7a4a1e')            # crust outline keeps the pieces apart
+            g.r(x, top + i, w, 1, '#e3a04a' if i < 17 else '#c9822e')
+        g.r(x0 + 6, top + 6, 2, 3, '#f6c77e'); g.px(x0 + 10, top + 13, '#b8722a'); g.px(x0 + 4, top + 15, '#b8722a')
+
+
+def paodequeijo(g):
+    g.r(10, 46, 44, 10, '#c98d55'); g.r(10, 46, 44, 2, '#e9b97a'); g.r(50, 46, 4, 10, '#a86f3d')
+    for x, y in ((11, 34), (25, 34), (39, 34), (18, 23), (32, 23), (25, 12)):
+        g.r(x + 2, y, 10, 13, '#a8782e'); g.r(x, y + 2, 14, 9, '#a8782e')        # rim
+        g.r(x + 3, y + 1, 8, 11, '#f2cf7a'); g.r(x + 1, y + 3, 12, 7, '#f2cf7a')
+        g.r(x + 3, y + 3, 4, 3, '#fff0c0'); g.r(x + 8, y + 8, 3, 2, '#d9a64a')
+
+
 SHEETS = {
     'products-gym-128': [whey, creatina, pretreino, barra, coqueteleira, squeeze, halter],
     'products-tech-128': [pendrive, sdcard, ssd, ram, hdmi, mouse, teclado],
+    'products-snack-128': [chocolate, jujuba, biscoito, chips, refri, coxinha, paodequeijo],
 }
 
 if __name__ == '__main__':

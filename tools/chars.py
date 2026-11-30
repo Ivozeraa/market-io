@@ -89,6 +89,14 @@ def curls(g, x0, x1, y0, y1, c, hh):
         for xx in range(x0 + (yy % 4) // 2, x1, 3):
             if g.get(xx, yy) == hexc(c): g.px(xx, yy, hh)
 
+JARDESON = dict(
+    skin='#c68b5e', skin_sh='#a46b44', lip='#9a5446', blush=None,
+    hair='#1b1512', hair_hi='#3a2d26', hair_style='fade', beard=None, beard_c=None,
+    hat=False, glasses=False, eyes_lidded=False, earbud=True,
+    shirt='#f6f7f8', shirt_sh='#d3d8de', shirt_hi='#ffffff', shirt_style='tee',
+    pants='#b6eac2', pants_sh='#8fd1a0', shoes='#f2f2f4', sole='#aeb3bd', torso_w=18, shorts=True,
+)
+
 LEG = [0, 2, 0, -2]      # stride offset per frame
 BOB = [0, 1, 0, 1]       # body bob per frame
 
@@ -99,6 +107,11 @@ def legs_front(g, c, f, back=False):
     g.r(24, 44, 16, 3, c['pants'])
     for x0, lift, sh in ((24, lift_l, False), (33, lift_r, True)):
         g.r(x0, 46, 7, 7 - lift, c['pants_sh'] if sh else c['pants'])
+        if c.get('shorts'):
+            g.r(x0, 48, 7, 1, c['pants_sh'])
+            g.r(x0, 49, 7, 3 - lift, 'clear')
+            g.r(x0 + 1, 49, 5, 3 - lift, c['skin_sh'] if sh else c['skin'])
+            g.r(x0 + 1, 51 - lift, 5, 1, '#ffffff')
         g.r(x0 - (1 if x0 == 24 else 0), 52 - lift, 8, 3, c['shoes'])
         g.r(x0 - (1 if x0 == 24 else 0), 55 - lift, 8, 1, c['sole'])
     g.r(31, 47, 2, 6, None) if False else None
@@ -109,6 +122,8 @@ def legs_side(g, c, f):
     # back leg first (darker), then front leg
     for x0, col, shoe_shift in ((31 - off, c['pants_sh'], 0), (28 + off, c['pants'], 0)):
         g.r(x0, 44, 6, 9, col)
+        if c.get('shorts'):
+            g.r(x0, 49, 6, 3, 'clear'); g.r(x0 + 1, 49, 4, 3, c['skin'] if col == c['pants'] else c['skin_sh']); g.r(x0 + 1, 51, 4, 1, '#ffffff')
         g.r(x0 - 2, 52, 8, 3, c['shoes'])
         g.r(x0 - 2, 55, 8, 1, c['sole'])
     g.r(28, 44, 9, 2, c['pants'])
@@ -153,6 +168,15 @@ def torso_front(g, c, b, back=False):
         g.r(30, y0 + 9, 4, 4, '#4a2a18')
         g.r(31, y0 + 10, 2, 2, '#c8a27a')
         return
+    if st == 'tee':
+        if back:
+            g.r(x0 + 4, y0, w - 8, 1, c['shirt_sh'])
+            return
+        g.r(29, y0, 6, 1, c['skin']); g.r(30, y0 + 1, 4, 1, c['skin'])
+        g.r(28, y0, 1, 2, c['shirt_sh']); g.r(35, y0, 1, 2, c['shirt_sh']); g.r(29, y0 + 2, 6, 1, c['shirt_sh'])
+        g.r(35, y0 + 4, 2, 2, '#222222')                       # small chest logo
+        g.px(30, y0 + 1, '#d9b44a'); g.px(33, y0 + 1, '#d9b44a')  # thin chain
+        return
     if back:
         g.r(x0 + 4, y0, w - 8, 2, c['shirt_hi'])
         return
@@ -182,6 +206,10 @@ def arms_front(g, c, f, b):
             g.r(x0, y0 + 6, 4, 2, c['shirt_hi'])
             g.r(x0, y0 + 8, 4, 4, c['skin'])
             g.r(x0, y0 + 12, 4, 3, c['skin_sh'] if x0 == rx else c['skin'])
+        elif c['shirt_style'] == 'tee':
+            g.r(x0, y0, 4, 5, c['shirt'] if x0 == lx else c['shirt_sh'])
+            g.r(x0, y0 + 5, 4, 9, c['skin'] if x0 == lx else c['skin_sh'])
+            if x0 == rx: g.r(x0, y0 + 11, 4, 1, '#dfe3e8')
         elif c['shirt_style'] == 'jacket':
             g.r(x0, y0, 4, 10, c['shirt'])
             g.px(x0 + 1, y0 + 3, '#cbbfd6'); g.px(x0 + 2, y0 + 6, '#cbbfd6')
@@ -247,6 +275,13 @@ def head_front(g, c, b):
         g.r(hx - 1, y + 2, 3, 6, hc); g.r(hx + hw - 2, y + 2, 3, 6, hc)
         g.r(hx + 2, y + 3, hw - 4, 1, hc)
         for xx in (26, 30, 34): g.px(xx, y - 1, hh)
+    elif c['hair_style'] == 'fade':
+        g.r(hx, y - 2, hw, 5, hc)
+        for xx in range(hx + 1, hx + hw - 1, 3): g.r(xx, y - 3, 2, 1, hc)
+        for xx in (hx + 3, hx + 8, hx + 13): g.px(xx, y - 1, hh)
+        g.r(hx + 3, y + 3, hw - 9, 1, hc)
+        g.r(hx - 1, y + 2, 2, 7, '#5c4130'); g.r(hx + hw - 1, y + 2, 2, 7, '#5c4130')
+        if c.get('earbud'): g.r(hx - 2, y + 10, 2, 2, '#ffffff')
     elif c['hair_style'] == 'receding':
         g.r(hx + 1, y - 2, hw - 2, 4, hc)
         for xx in range(hx + 3, hx + hw - 3, 3): g.r(xx, y - 3, 2, 1, hc)
@@ -291,6 +326,11 @@ def head_back(g, c, b):
         for xx, yy in ((26, y + 2), (32, y + 5), (36, y + 1), (29, y + 9), (34, y + 11)): g.px(xx, yy, hh)
         if c['beard']:
             g.r(hx, y + 15, 2, 4, c['beard_c']); g.r(hx + hw - 2, y + 15, 2, 4, c['beard_c'])
+    elif c['hair_style'] == 'fade':
+        g.r(hx - 1, y - 2, hw + 2, 10, hc)
+        for xx in range(hx + 1, hx + hw - 1, 3): g.r(xx, y - 3, 2, 1, hc)
+        g.r(hx - 1, y + 8, hw + 2, 6, '#5c4130')
+        for xx, yy in ((hx + 4, y), (hx + 11, y + 3), (hx + 15, y + 1)): g.px(xx, yy, hh)
     elif c['hair_style'] == 'receding':
         g.r(hx - 1, y - 2, hw + 2, 16, hc)
         for xx in range(hx + 2, hx + hw - 2, 3): g.r(xx, y - 3, 2, 1, hc)
@@ -360,6 +400,10 @@ def side(g, c, f):
         g.r(hx + 1, y - 2, 16, 5, hc); g.r(hx + 8, y + 2, 9, 12, hc)
         for xx in (26, 29, 32, 35, 38): g.r(xx, y - 3, 2, 1, hc)
         g.px(30, y - 1, hh); g.px(35, y + 3, hh)
+    elif c['hair_style'] == 'fade':
+        g.r(hx + 1, y - 2, 16, 5, hc); g.r(hx + 9, y + 2, 8, 5, hc); g.r(hx + 10, y + 7, 7, 6, '#5c4130')
+        for xx in (hx + 3, hx + 6, hx + 9, hx + 12): g.r(xx, y - 3, 2, 1, hc)
+        if c.get('earbud'): g.r(hx + 9, y + 10, 2, 2, '#ffffff')
     elif c['hair_style'] == 'receding':
         g.r(hx + 3, y - 2, 14, 4, hc); g.r(hx + 8, y + 1, 9, 10, hc)
         for xx in (hx + 4, hx + 7, hx + 10, hx + 13): g.r(xx, y - 3, 2, 1, hc)
@@ -379,6 +423,8 @@ def side(g, c, f):
     y0 = 32 + b
     if c['shirt_style'] == 'button_rolled':
         g.r(ax, y0, 4, 7, c['shirt']); g.r(ax, y0 + 6, 4, 2, c['shirt_hi']); g.r(ax, y0 + 8, 4, 7, s)
+    elif c['shirt_style'] == 'tee':
+        g.r(ax, y0, 4, 5, c['shirt_sh']); g.r(ax, y0 + 5, 4, 10, s); g.r(ax, y0 + 11, 4, 1, '#dfe3e8')
     elif c['shirt_style'] == 'jacket':
         g.r(ax, y0, 4, 10, c['shirt']); g.px(ax + 1, y0 + 4, '#cbbfd6')
         g.r(ax, y0 + 10, 4, 1, '#f2f2f2'); g.r(ax, y0 + 11, 4, 1, '#1c1c24'); g.r(ax, y0 + 12, 4, 3, s)
@@ -411,7 +457,7 @@ def sheet(c):
 
 if __name__ == '__main__':
     out = sys.argv[1]
-    for name, c in (('gilvan', GILVAN), ('watla', WATLA), ('francisco', FRANCISCO)):
+    for name, c in (('gilvan', GILVAN), ('watla', WATLA), ('francisco', FRANCISCO), ('jardeson', JARDESON)):
         c['name'] = name
         im = sheet(c)
         im.save(f'{out}/{name}-spritesheet-128.png')

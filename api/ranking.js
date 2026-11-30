@@ -4,7 +4,7 @@
 //   ranking/<hero>/<time in tenths, 5 digits>-<score, 5 digits>-<timestamp>-<name as hex>-<random>.json
 import { list, put, del } from '@vercel/blob';
 
-const HEROES = ['gilvan', 'watla', 'francisco'];
+const HEROES = ['gilvan', 'watla', 'francisco', 'jardeson'];
 const SHOW = 10;          // entries returned per hero
 const STORE_MAX = 40;     // entries kept per hero; slower runs beyond this are deleted
 const MIN_TIME = 15, MAX_TIME = 180;   // seconds; a full match lasts 3:00
