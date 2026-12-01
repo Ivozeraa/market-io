@@ -382,6 +382,8 @@
   .diff-opt[data-d="dificil"].selected{background:var(--coral)}
   .diff-opt:focus-visible{outline:3px solid var(--sky-dark);outline-offset:-5px}
   .diff-toggle.small .diff-opt{padding:6px 2px}
+  .store-toggle{grid-template-columns:1fr 1fr}
+  .store-toggle .diff-opt.selected{background:var(--lilac)}
   .diff-toggle.small .diff-opt small{display:none}
   .room-diff{font:19px var(--mono);color:var(--ink-soft);margin-top:2px}
   .best-title{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
@@ -542,6 +544,8 @@
     <div class="power-desc" id="powerDesc"></div>
     <p class="lead" id="startLead"></p>
     <div class="chips"><div class="chip"><b>7</b>itens na lista</div><div class="chip"><b id="chipBudget">R$ 90</b>de orçamento</div><div class="chip"><b id="chipTime">3:00</b>minutos</div></div>
+    <div class="pick-label">LOJA</div>
+    <div class="diff-toggle store-toggle" id="storePick" role="radiogroup" aria-label="Loja"></div>
     <div class="pick-label">DIFICULDADE</div>
     <div class="diff-toggle" id="diffPick" role="radiogroup" aria-label="Dificuldade"></div>
     <button class="play" id="startBtn" data-ic="play">JOGAR</button>
@@ -788,6 +792,52 @@
         ['biscoito',140,3.49],['biscoito',140,3.49],['biscoito',280,6.49], ['chips',120,8.90],['chips',120,8.90],['chips',240,16.50],
         ['refri',1,6.50],['refri',1,6.50],['refri',2,10.90], ['coxinha',3,9.00],['coxinha',3,9.00],['coxinha',6,16.90],
         ['paodequeijo',5,6.00],['paodequeijo',5,6.00],['paodequeijo',10,11.50]
+      ]
+  };
+  STORES.farmacia = {
+      label:'Farmácia', title:'DROGARIA VIDA', tagline:'+ saúde e bem-estar perto de você +', mission:'Kit saúde econômico',
+      lead:'Compare o preço por unidade e por ml, encha a cestinha ou o carrinho e passe no caixa antes do tempo acabar.',
+      sheet:'./assets/products-pharma-128.webp', budget:210, decor:'farmacia', extra:true,
+      theme:{wall:'#e3f4ef',line:'#cfeae2',cornice:'#2f9e6e',base:'#237a55',baseHi:'#5cc596'},
+      shelf:{body:'#e6eef3',top:'#f8fbfd',lip:'#aebfcb'},
+      layout:['vitamina','MAQUIAGEM','protetor','shampoo','INFANTIL','curativo','PERFUMES','alcoolgel','pastadente','DERMO','CABELOS','sabonete'],
+      items:[
+        {id:'vitamina',  name:'Vitamina C',     icon:'💊',target:60,  unit:'un',color:'#f08a24',sign:'VITAMINAS',     signColor:'#ffbd7a',dark:'#d17f35'},
+        {id:'protetor',  name:'Protetor solar', icon:'☀️',target:200, unit:'ml',color:'#ffd65c',sign:'PROTETOR SOLAR',signColor:'#f8d36e',dark:'#c79a2e'},
+        {id:'shampoo',   name:'Shampoo',        icon:'🧴',target:800, unit:'ml',color:'#3fb3a8',sign:'SHAMPOOS',      signColor:'#8fdcd3',dark:'#2c8a80'},
+        {id:'curativo',  name:'Curativo',       icon:'🩹',target:40,  unit:'un',color:'#e9b98a',sign:'CURATIVOS',     signColor:'#f59a8e',dark:'#c4594f'},
+        {id:'alcoolgel', name:'Álcool em gel',  icon:'🧴',target:1000,unit:'ml',color:'#5aaef0',sign:'ÁLCOOL EM GEL', signColor:'#9cc7f4',dark:'#4d82c4'},
+        {id:'pastadente',name:'Creme dental',   icon:'🪥',target:180, unit:'g', color:'#e04848',sign:'HIGIENE BUCAL', signColor:'#f5a6c4',dark:'#c4507f'},
+        {id:'sabonete',  name:'Sabonete',       icon:'🧼',target:6,   unit:'un',color:'#9ad88f',sign:'SABONETES',     signColor:'#bfe582',dark:'#6ea83c'}
+      ],
+      packages:[
+        ['vitamina',30,19.90],['vitamina',30,19.90],['vitamina',60,34.90], ['protetor',100,32.90],['protetor',100,32.90],['protetor',200,56.90],
+        ['shampoo',400,16.90],['shampoo',400,16.90],['shampoo',800,29.90], ['curativo',20,9.90],['curativo',20,9.90],['curativo',40,16.90],
+        ['alcoolgel',500,12.90],['alcoolgel',500,12.90],['alcoolgel',1000,21.90], ['pastadente',90,5.49],['pastadente',90,5.49],['pastadente',180,9.49],
+        ['sabonete',3,7.90],['sabonete',3,7.90],['sabonete',6,13.90]
+      ]
+  };
+  STORES.pet = {
+      label:'Pet Shop', title:'PET SHOP MIAU-AU', tagline:'tudo para o seu bichinho',  mission:'Mimos econômicos',
+      lead:'Compare o preço por kg, por ml e por unidade, encha a cestinha ou o carrinho e passe no caixa antes do tempo acabar.',
+      sheet:'./assets/products-pet-128.webp', budget:340, decor:'pet', extra:true,
+      theme:{wall:'#fff0d6',line:'#ffe2b3',cornice:'#f08a24',base:'#c66a14',baseHi:'#f7b066'},
+      shelf:{body:'#e9c89a',top:'#f6dfbd',lip:'#c79a64'},
+      layout:['racao','AQUÁRIOS','areia','petisco','COLEIRAS','bolinha','PÁSSAROS','shampoopet','sache','CAMINHAS','GAIOLAS','tapete'],
+      items:[
+        {id:'racao',     name:'Ração',          icon:'🦴',target:10,  unit:'kg',color:'#c66a14',sign:'RAÇÃO',          signColor:'#ffbd7a',dark:'#d17f35'},
+        {id:'areia',     name:'Areia de gato',  icon:'🐈',target:8,   unit:'kg',color:'#9aa1ab',sign:'AREIA',          signColor:'#d7dbe2',dark:'#7a818c'},
+        {id:'petisco',   name:'Petisco',        icon:'🍖',target:300, unit:'g', color:'#7c4dd6',sign:'PETISCOS',       signColor:'#c7b5f2',dark:'#6a50b5'},
+        {id:'bolinha',   name:'Bolinha',        icon:'🎾',target:4,   unit:'un',color:'#c8e04a',sign:'BRINQUEDOS',     signColor:'#bfe582',dark:'#6ea83c'},
+        {id:'shampoopet',name:'Shampoo pet',    icon:'🧴',target:1000,unit:'ml',color:'#f5a6c4',sign:'BANHO PET',      signColor:'#f5a6c4',dark:'#c4507f'},
+        {id:'sache',     name:'Sachê',          icon:'🥫',target:12,  unit:'un',color:'#3ea0e6',sign:'SACHÊS',         signColor:'#9cc7f4',dark:'#4d82c4'},
+        {id:'tapete',    name:'Tapete higiênico',icon:'🧻',target:30, unit:'un',color:'#8fd0f2',sign:'TAPETES',        signColor:'#8fdcd3',dark:'#2c8a80'}
+      ],
+      packages:[
+        ['racao',5,49.90],['racao',5,49.90],['racao',10,89.90], ['areia',4,19.90],['areia',4,19.90],['areia',8,34.90],
+        ['petisco',150,12.90],['petisco',150,12.90],['petisco',300,22.90], ['bolinha',2,14.90],['bolinha',2,14.90],['bolinha',4,26.90],
+        ['shampoopet',500,24.90],['shampoopet',500,24.90],['shampoopet',1000,42.90], ['sache',6,15.90],['sache',6,15.90],['sache',12,28.90],
+        ['tapete',15,29.90],['tapete',15,29.90],['tapete',30,54.90]
       ]
   };
   for (const [k,v] of Object.entries(STORES)) v.key=k;
@@ -1073,6 +1123,18 @@
         for (let r=0;r<3;r++){ rect(c,x+10,112+r*30,116,3,'#8db9c9'); for (let k=0;k<6;k++){ const col=['#f48a7b','#ffd65c','#7fd39b','#ffffff','#8fd0f2','#f7b2c6'][(k+r+i)%6]; rect(c,x+16+k*18,96+r*30,12,16,col); rect(c,x+19+k*18,92+r*30,6,4,col); } }
         rect(c,x+64,80,3,108,'#8db9c9'); }
       text(c,'BEBIDAS GELADAS',X+370,66,10,INK,'center',PIXEL_FONT);
+    } else if (store.decor==='farmacia'){
+      box(c,X,70,700,140,'#f6fbfd'); rect(c,X+6,76,688,8,'#ffffff');
+      for (let r=0;r<3;r++){ rect(c,X+6,116+r*32,688,4,'#aebfcb');
+        for (let k=0;k<16;k++){ const x=X+16+k*42, col=['#f08a24','#3fb3a8','#e04848','#2f6fd6','#ffd65c','#9ad88f','#c7b5f2'][(k*3+r)%7]; box(c,x,92+r*32,30,22,'#fff'); rect(c,x+3,96+r*32,24,8,col); } }
+      box(c,X+260,40,180,34,CREAM); text(c,'VITAMINAS',X+350,64,12,INK,'center',PIXEL_FONT);
+    } else if (store.decor==='pet'){
+      for (let i=0;i<3;i++){ const x=X+i*236; box(c,x,70,216,136,'#5b6170'); rect(c,x+8,78,200,112,'#7cc6e8'); rect(c,x+8,78,200,10,'#a8dcf2');
+        rect(c,x+8,176,200,14,'#e9c89a'); for (let k=0;k<5;k++) rect(c,x+24+k*38,160-(k%2)*12,6,18,'#46a56b');
+        const fish=[['#f08a24',40,112],['#ffd65c',120,132],['#e04848',80,150],['#c7b5f2',160,104]];
+        for (const [col,fx,fy] of fish){ rect(c,x+fx,fy,18,10,col); rect(c,x+fx-6,fy+2,6,6,col); rect(c,x+fx+12,fy+2,2,2,INK); }
+        for (let b=0;b<4;b++) rect(c,x+190-b*6,150-b*18,4,4,'#e6f6fc'); }
+      box(c,X+260,40,180,34,CREAM); text(c,'PEIXES',X+350,64,12,INK,'center',PIXEL_FONT);
     } else if (store.decor==='doces'){
       box(c,X,96,700,114,'#d99a6c'); rect(c,X+6,102,688,6,'#f6cfa0');
       for (let k=0;k<10;k++){ const x=X+22+k*68, cols=['#f48aa8','#ffd65c','#7fd39b','#3ea0e6','#f08a24','#c7b5f2'];
@@ -1098,6 +1160,20 @@
       box(c,X,70,700,140,'#eec08a'); rect(c,X+6,76,688,10,'#f7d9a8');
       for (let r=0;r<2;r++){ rect(c,X+6,124+r*44,688,6,'#c98d55'); for (let k=0;k<11;k++){ const x=X+20+k*62,y=100+r*44; rect(c,x,y,44,20,'#d9893b'); rect(c,x+4,y-4,36,6,'#e9a24f'); rect(c,x+8,y+4,4,4,'#f6c77e'); rect(c,x+20,y+4,4,4,'#f6c77e'); rect(c,x+32,y+4,4,4,'#f6c77e'); } }
       box(c,X+260,40,180,34,CREAM); text(c,'PADARIA',X+350,64,12,INK,'center',PIXEL_FONT);
+    } else if (store.decor==='farmacia'){
+      box(c,X,70,320,140,'#2f9e6e'); rect(c,X+8,78,304,124,'#e3f4ef');
+      rect(c,X+130,92,60,96,'#2f9e6e'); rect(c,X+112,110,96,60,'#2f9e6e'); rect(c,X+136,98,48,84,'#5cc596'); rect(c,X+118,116,84,48,'#5cc596');
+      box(c,X+360,90,340,120,'#f6fbfd');
+      for (let r=0;r<2;r++){ rect(c,X+366,146+r*40,328,4,'#aebfcb');
+        for (let k=0;k<12;k++){ const x=X+376+k*26, col=['#f5a6c4','#c7b5f2','#8fd0f2','#ffd65c'][(k+r)%4]; rect(c,x,118+r*40,14,28,INK); rect(c,x+2,120+r*40,10,24,col); rect(c,x+4,112+r*40,6,8,INK); } }
+      box(c,X+440,48,180,34,CREAM); text(c,'BELEZA',X+530,72,12,INK,'center',PIXEL_FONT);
+    } else if (store.decor==='pet'){
+      box(c,X,70,700,140,'#8fd0f2'); rect(c,X+8,78,684,124,'#e9f6fb');
+      box(c,X+60,140,220,54,'#f6f6f6'); rect(c,X+66,146,208,12,'#bfe3f2'); rect(c,X+84,194,10,12,INK); rect(c,X+246,194,10,12,INK);
+      rect(c,X+130,108,70,40,'#e3b37a'); rect(c,X+186,96,34,34,'#e3b37a'); rect(c,X+212,104,14,10,'#c7955f'); rect(c,X+194,104,4,4,INK); rect(c,X+186,92,10,12,'#c7955f');
+      for (let b=0;b<8;b++) box(c,X+90+b*26,118-(b%3)*12,12,12,'#ffffff');
+      box(c,X+340,92,320,100,'#f6dfbd'); for (let k=0;k<6;k++){ const x=X+356+k*50; rect(c,x,112,36,6,['#e04848','#2f6fd6','#7fd39b','#ffd65c','#c2407a','#f08a24'][k]); rect(c,x+14,118,8,8,'#ffd65c'); rect(c,x+4,146,28,30,'#c66a14'); rect(c,x+8,150,20,6,'#e08a2c'); }
+      box(c,X+260,40,200,34,CREAM); text(c,'BANHO E TOSA',X+360,64,11,INK,'center',PIXEL_FONT);
     } else if (store.decor==='doces'){
       box(c,X,90,700,120,'#c94f86'); rect(c,X+10,100,680,90,'#e9f6fb'); rect(c,X+10,100,680,8,'#ffffff');
       for (let r=0;r<2;r++){ rect(c,X+10,146+r*42,680,4,'#b9d7e2');
@@ -1159,6 +1235,15 @@
     return `<button class="char-card" role="radio" data-i="${i}"><span class="hero" style="${heroStyle(c)}"></span><span class="char-name">${c.name}</span><span class="char-store">${st.label}</span><span class="char-icons">${icons}</span></button>`;
   }).join('');
   function diffButtons(cur, small){ return DIFF_KEYS.map(k=>`<button class="diff-opt ${k===cur?'selected':''}" data-d="${k}" role="radio" aria-checked="${k===cur}"><b>${DIFFS[k].label.toUpperCase()}</b>${small?'':`<small>${DIFFS[k].desc}</small>`}</button>`).join(''); }
+  let storeMode='own';
+  try { if (localStorage.getItem('market-io-store')==='surprise') storeMode='surprise'; } catch(e){}
+  function renderStorePick(){
+    const c=CHARACTERS[selected], own=STORES[c.store];
+    $('storePick').innerHTML=[['own',`DO ${c.name.toUpperCase()}`,`${own.label} · vale ranking`],['surprise','SURPRESA','6 lojas · só treino']]
+      .map(([k,t,d])=>`<button class="diff-opt ${k===storeMode?'selected':''}" data-s="${k}" role="radio" aria-checked="${k===storeMode}"><b>${t}</b><small>${d}</small></button>`).join('');
+    $('chipBudget').textContent = storeMode==='surprise' ? '?' : 'R$ '+own.budget.toLocaleString('pt-BR');
+  }
+  $('storePick').addEventListener('click',e=>{ const b=e.target.closest('.diff-opt'); if (!b||b.dataset.s===storeMode) return; storeMode=b.dataset.s; snd('tick'); try { localStorage.setItem('market-io-store',storeMode); } catch(_){} renderStorePick(); });
   function renderDiffPick(){ $('diffPick').innerHTML=diffButtons(diff); $('chipTime').textContent=fmtClock(DIFFS[diff].time); }
   const fmtClock = t => `${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`;
   function setDiff(k){
@@ -1173,7 +1258,7 @@
     document.querySelectorAll('.char-card').forEach((el,k)=>{ el.classList.toggle('selected',k===selected); el.setAttribute('aria-checked',k===selected); });
     document.querySelectorAll('#charDots span').forEach((d,k)=>d.classList.toggle('on',k===selected));
     if (scroll && typeof centerCard==='function') centerCard(selected);
-    $('startLead').textContent=st.lead; $('chipBudget').textContent='R$ '+st.budget.toLocaleString('pt-BR');
+    $('startLead').textContent=st.lead; renderStorePick();
     $('powerDesc').innerHTML=`<b><i class="ic" data-ic="bolt"></i>${c.power}</b> ${c.powerDesc.replace('Poder: ','')}`;
     $('startBtn').textContent=`JOGAR COM ${c.name.toUpperCase()}`;
     requestAnimationFrame(measureInsets);
@@ -1351,7 +1436,7 @@
   function reset(keepStore=false){
     try { localStorage.setItem('market-io-hero', hero.id); } catch(e){}
     state.diff = (mp&&mp.inMatch&&DIFFS[mp.diff]) ? mp.diff : diff;
-    if (!keepStore) applyStore(hero.id);
+    if (!keepStore){ const keys=Object.keys(STORES); applyStore(hero.id, true, storeMode==='surprise' ? keys[Math.floor(Math.random()*keys.length)] : null); }
     Object.assign(state,{mode:'playing',time:matchTime(),score:0,money:store.budget,spent:0,basket:{},taken:new Set(),particles:[],floaters:[],nearby:null,nearbyKey:null,lastTimerValue:null,interactCooldown:0,
       container:null,carried:[],queueAt:null,scanned:0,delivered:0,powerCd:0,hintUntil:0,hintSet:new Set(),confusedUntil:0,motoUntil:0,activeUntil:0,spawnT:3,clock:0,pendingPick:null,mpMenu:false,mpFinished:false});
     state.player={x:START.x,y:START.y,r:22,face:-Math.PI/2,speed:260,step:0,moving:false};
@@ -1387,11 +1472,13 @@
     $('runTimeLabel').textContent = `SEU TEMPO · ${curDiff().label.toUpperCase()}`;
     $('finalScore').textContent=state.score;
     $('scoreBreak').textContent = bonus ? `${base} pontos dos produtos + ${bonus} de bônus` : `${base} pontos dos produtos`;
-    $('nameForm').style.display = success ? '' : 'none';
+    const ranked = store===STORES[hero.store];
+    $('nameForm').style.display = success && ranked ? '' : 'none';
+    if (success && !ranked) $('endText').textContent += ` (Loja surpresa: ${store.label}. Esse modo é só treino e não entra no ranking.)`;
     $('nameStatus').textContent=''; $('nameStatus').className='name-status'; $('nameSave').disabled=false; $('nameInput').disabled=false;
     try { $('nameInput').value = localStorage.getItem('market-io-name') || ''; } catch(e){}
     showScreen('endScreen');
-    if (success && !isTouch) setTimeout(()=>$('nameInput').focus(),350);
+    if (success && ranked && !isTouch) setTimeout(()=>$('nameInput').focus(),350);
   }
 
   /* ======================= Menus ======================= */
@@ -1466,7 +1553,7 @@
   }
   async function saveRanking(e){
     e.preventDefault();
-    if (state.saved||!state.success) return;
+    if (state.saved||!state.success||store!==STORES[hero.store]) return;
     const name=$('nameInput').value.replace(/\s+/g,' ').trim(), st=$('nameStatus');
     if (!name){ st.textContent='Digite seu nome para entrar no ranking.'; st.className='name-status err'; return; }
     $('nameSave').disabled=true; st.textContent='Salvando...'; st.className='name-status';
@@ -1897,7 +1984,7 @@
     scene.sort((a,b)=>a.y-b.y); for (const e of scene) e.draw();
     drawParticles(dt);
     if (look.night){ // evening: dim blue tint, warm light pools under the ceiling lamps
-      ctx.save(); ctx.globalCompositeOperation='multiply'; ctx.fillStyle='#aeb0d8'; ctx.fillRect(cam.x-10,cam.y-10,viewW/z+20,viewHt/z+20);
+      ctx.save(); ctx.globalCompositeOperation='multiply'; ctx.fillStyle='#c3c5e6'; ctx.fillRect(cam.x-10,cam.y-10,viewW/z+20,viewHt/z+20);
       ctx.globalCompositeOperation='screen';
       for (let y=700;y<2000;y+=440) for (let x=520;x<WORLD.w;x+=640){ const g=ctx.createRadialGradient(x,y,10,x,y,260); g.addColorStop(0,'rgba(255,214,130,.22)'); g.addColorStop(1,'rgba(255,214,130,0)'); ctx.fillStyle=g; ctx.fillRect(x-260,y-260,520,520); }
       ctx.restore();
