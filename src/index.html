@@ -1144,10 +1144,21 @@
   function makeShopper(counter, k){
     const items = counter.express ? 1+Math.floor(Math.random()*3) : 5+Math.floor(Math.random()*6);
     const spot = queueSpot(counter, k ?? counter.queue.length);
-    const s={x:spot.x+rnd(-40,40),y:k!=null?spot.y:LANES[2],sheet:Math.floor(Math.random()*6),items,scanned:0,mode:'queue',counter,face:3,step:0,moving:false,wanderT:0,tx:0,ty:0};
+    const s={x:Math.max(200,Math.min(WORLD.w-200,counter.cx+rnd(-280,280))),y:LANES[2],sheet:Math.floor(Math.random()*6),items,scanned:0,mode:'queue',counter,face:3,step:0,moving:false,wanderT:0,tx:0,ty:0,path:[]};
     if (k!=null){ s.x=spot.x; s.y=spot.y; }
+    else startApproach(s,counter);   // new customers walk to the line and only join it when they reach the end
     return s;
   }
+  // Customers come from the aisles (above the checkouts) and the lines form below them, so they walk
+  // around the counter through the nearest gap instead of crossing it.
+  function startApproach(s,c){
+    s.mode='approach'; s.counter=c; s.path=[];
+    if (s.y < c.y+c.h+20){
+      const left=c.x-45, right=c.x+c.w+45, gx=Math.abs(s.x-left)<=Math.abs(s.x-right)?left:right;
+      s.path.push({x:gx,y:Math.min(s.y,c.y-50)},{x:gx,y:c.y+c.h+50});
+    }
+  }
+  const approaching = c => state.shoppers.reduce((n,s)=>n+(s.mode==='approach'&&s.counter===c?1:0),0);
   function seedQueues(){
     state.shoppers=[]; for (const c of counters){ c.queue=[]; c.t=0; }
     const seed={1:2,2:3,3:2,0:0}, d=curDiff();
@@ -1183,10 +1194,15 @@
       if (s.mode==='queue'){
         const k=s.counter.queue.indexOf(s), spot=queueSpot(s.counter,k);
         if (moveToward(s,spot.x,spot.y,140,dt)) s.face=3;
+      } else if (s.mode==='approach'){
+        const wp=s.path[0];
+        if (wp){ if (moveToward(s,wp.x,wp.y,140,dt)) s.path.shift(); }
+        else { const c=s.counter, tail=queueSpot(c,c.queue.length); if (moveToward(s,tail.x,tail.y,140,dt)){ s.mode='queue'; c.queue.push(s); s.face=3; } }
       } else if (s.mode==='confused'){
         s.wanderT-=dt;
-        if (s.wanderT<=0||moveToward(s,s.tx,s.ty,90,dt)){ s.tx=s.x+rnd(-160,160); s.ty=Math.max(LANES[2]-40,Math.min(2030,s.y+rnd(-100,100))); s.wanderT=rnd(.8,1.8); }
-        if (!confused){ const cs=counters.filter(c=>!c.express); const c=cs[Math.floor(Math.random()*cs.length)]; s.mode='queue'; s.counter=c; c.queue.push(s); }
+        // wander on their own side of the checkouts, never through the counters
+        if (s.wanderT<=0||moveToward(s,s.tx,s.ty,90,dt)){ const above=s.y<COUNTER_Y+35; s.tx=Math.max(120,Math.min(WORLD.w-120,s.x+rnd(-160,160))); s.ty=above?Math.max(LANES[2]-40,Math.min(COUNTER_Y-50,s.y+rnd(-100,100))):Math.max(COUNTER_Y+120,Math.min(2030,s.y+rnd(-100,100))); s.wanderT=rnd(.8,1.8); }
+        if (!confused){ const cs=counters.filter(c=>!c.express); startApproach(s,cs[Math.floor(Math.random()*cs.length)]); }
       } else if (s.mode==='leaving'){
         if (moveToward(s,EXIT.x,EXIT.y,150,dt)) state.shoppers.splice(i,1);
       }
@@ -1217,8 +1233,8 @@
       const d=curDiff(), gil=hero.id==='gilvan'?1.25:1;
       state.spawnT=rnd(rush.min,rush.max)*d.spawn*gil;
       const capN=Math.max(1,rush.cap+d.cap), capX=Math.max(1,rush.expressCap+Math.max(0,d.cap));
-      const express=Math.random()<rush.expressP, pool=counters.filter(c=>!!c.express===express && c.queue.length<(express?capX:capN));
-      if (pool.length){ const c=pool[Math.floor(Math.random()*pool.length)], s=makeShopper(c); state.shoppers.push(s); c.queue.push(s); }
+      const express=Math.random()<rush.expressP, pool=counters.filter(c=>!!c.express===express && c.queue.length+approaching(c)<(express?capX:capN));
+      if (pool.length){ const c=pool[Math.floor(Math.random()*pool.length)]; state.shoppers.push(makeShopper(c)); }
     }
   }
   // Extra shoppers walking the aisles (more when the player takes a cart).
@@ -1400,6 +1416,7 @@
     } else if (hero.id==='watla'){
       let n=0;
       for (const c of counters){ const keep=[]; for (const s of c.queue){ if (s.isPlayer||(c.queue[0]===s&&s.scanned>0)) keep.push(s); else { s.mode='confused'; s.wanderT=0; s.tx=s.x; s.ty=s.y; n++; } } c.queue=keep; }
+      for (const s of state.shoppers) if (s.mode==='approach'){ s.mode='confused'; s.wanderT=0; s.tx=s.x; s.ty=s.y; s.path=[]; n++; }
       state.confusedUntil=state.clock+10; state.activeUntil=state.confusedUntil; used=true;
       for (const b of state.bots){ b.wait=0; b.dir*=-1; }
       toast(`Confusão! ${n} ${n===1?'cliente saiu':'clientes saíram'} das filas por 10 segundos.`,'good');
