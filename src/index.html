@@ -80,6 +80,16 @@
   .interact.enabled{opacity:1}
   .interact:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink)}
   .interact kbd{background:#fff;border:2px solid var(--ink);padding:4px 6px;font:9px var(--pixel)}
+  /* Multiplayer steal button */
+  .steal-btn{display:none;pointer-events:auto;cursor:pointer;align-items:center;gap:8px;padding:12px 14px;background:#f48a7b;border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);font:10px var(--pixel);opacity:.45;transition:opacity .15s}
+  .steal-btn kbd{background:#fff;border:2px solid var(--ink);padding:4px 6px;font:9px var(--pixel)}
+  body.mp-on .steal-btn{display:flex}
+  .steal-btn.enabled,.touch-steal.enabled{opacity:1}
+  .touch-right{display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:none}
+  .touch-steal{display:none;pointer-events:auto;width:64px;height:64px;border-radius:50%;background:#f48a7b;border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink),inset -4px -4px 0 #c95a4c;font:7px var(--pixel);opacity:.45}
+  body.mp-on .touch-steal{display:block}
+  body.compact.touch .steal-btn{display:none}
+  .lobby-list .off{opacity:.55}
 
 
   /* Touch controls */
@@ -504,12 +514,13 @@
       <div class="nearby-price" id="nearPrice">R$ 0,00 <small>por kg</small></div>
       <div class="badge" id="nearBadge">MELHOR PREÇO</div>
     </div>
+    <button class="steal-btn" id="stealBtn" aria-label="Roubar item de um rival"><kbd>R</kbd><span id="stealLabel">ROUBAR</span></button>
     <button class="interact" id="interact"><kbd>E</kbd><span id="interactLabel">PEGAR</span></button>
   </div>
 
 </div>
 
-<div class="controls" id="touchControls"><div class="stick" id="stick"><div class="stick-knob" id="knob"></div></div><button class="touch-action" id="touchAction">PEGAR</button></div>
+<div class="controls" id="touchControls"><div class="stick" id="stick"><div class="stick-knob" id="knob"></div></div><div class="touch-right"><button class="touch-steal" id="touchSteal" aria-label="Roubar">ROUBAR</button><button class="touch-action" id="touchAction">PEGAR</button></div></div>
 
 <div class="shade" id="titleScreen">
   <div class="modal title-modal">
@@ -1216,7 +1227,14 @@
     $('carry').classList.toggle('full', !!c && state.carried.length>=cap());
   }
   const heroCooldown = () => hero.cooldown || POWER_COOLDOWN;
+  function updateSteal(){
+    if (!(mp&&mp.inMatch)) return;
+    const cd=state.stealCd||0, near=!!nearestRival(), on=cd<=0&&near&&state.mode==='playing';
+    $('stealLabel').textContent = cd>0 ? `${Math.ceil(cd)}s` : 'ROUBAR'; $('touchSteal').textContent = cd>0 ? `${Math.ceil(cd)}s` : 'ROUBAR';
+    $('stealBtn').classList.toggle('enabled',on); $('touchSteal').classList.toggle('enabled',on);
+  }
   function updatePower(){
+    updateSteal();
     const pct = state.powerCd>0 ? (1-state.powerCd/heroCooldown())*100 : 100;
     $('powerFill').style.width=pct+'%';
     $('powerBtn').classList.toggle('ready', state.powerCd<=0 && state.mode==='playing');
@@ -1290,10 +1308,11 @@
   }
 
   /* ======================= Shoppers, queues and checkouts ======================= */
+  let shopperSeq=0;
   function makeShopper(counter, k){
     const items = counter.express ? 1+Math.floor(Math.random()*3) : 5+Math.floor(Math.random()*6);
     const spot = queueSpot(counter, k ?? counter.queue.length);
-    const s={x:Math.max(200,Math.min(WORLD.w-200,counter.cx+rnd(-280,280))),y:LANES[2],sheet:Math.floor(Math.random()*6),items,scanned:0,mode:'queue',counter,face:3,step:0,moving:false,wanderT:0,tx:0,ty:0,path:[]};
+    const s={id:++shopperSeq,x:Math.max(200,Math.min(WORLD.w-200,counter.cx+rnd(-280,280))),y:LANES[2],sheet:Math.floor(Math.random()*6),items,scanned:0,mode:'queue',counter,face:3,step:0,moving:false,wanderT:0,tx:0,ty:0,path:[]};
     if (k!=null){ s.x=spot.x; s.y=spot.y; }
     else startApproach(s,counter);   // new customers walk to the line and only join it when they reach the end
     return s;
@@ -1353,6 +1372,7 @@
     // shoppers walking, waiting, wandering or leaving
     for (let i=state.shoppers.length-1;i>=0;i--){
       const s=state.shoppers[i];
+      if (!s.counter){ state.shoppers.splice(i,1); continue; }   // mirrored from a multiplayer host
       if (s.mode==='queue'){
         const k=s.counter.queue.indexOf(s), spot=queueSpot(s.counter,k);
         if (moveToward(s,spot.x,spot.y,140,dt)) s.face=3;
@@ -1381,6 +1401,14 @@
           const pk=state.carried[state.scanned++]; c.beep=.15; snd('beep');
           floater(c.cx-40,c.y-10,'bip! '+formatMoney(pk.price),'#3f9a63');
         } else payDone(c);
+      } else if (front.rp){   // multiplayer: another player, scanned by the host
+        const r=mp&&mp.role==='host'&&mp.remotes.get(front.rp);
+        if (!r){ c.queue.shift(); continue; }
+        front.items=r.n|0;
+        if (Math.hypot(r.tx-spot.x,r.ty-spot.y)>16) continue;
+        c.t+=dt; if (c.t<scanTime(c)) continue; c.t=0;
+        if (front.scanned<front.items){ front.scanned++; c.beep=.15; sendTo(front.rp,{t:'scan',c:counters.indexOf(c),i:front.scanned}); const a=spatial(c.cx,c.y,650); if (a.v>.15) snd('beep',{v:a.v*.35,pan:a.pan}); }
+        else { c.queue.shift(); front.scanned=0; sendTo(front.rp,{t:'paid',c:counters.indexOf(c)}); }
       } else {
         if (Math.hypot(front.x-spot.x,front.y-spot.y)>6) continue;
         c.t+=dt; if (c.t<scanTime(c)) continue; c.t=0;
@@ -1392,8 +1420,8 @@
     // new customers arrive; the store gets busier with a cart, and a bit busier with a basket
     state.spawnT-=dt;
     if (state.spawnT<=0 && !confused){
-      const rush=RUSH[state.container||'none'];
-      const d=curDiff(), gil=hero.id==='gilvan'?1.25:1;
+      const rush=RUSH[mp&&mp.inMatch ? mpRushKey() : (state.container||'none')];
+      const d=curDiff(), gil=hero.id==='gilvan'&&!(mp&&mp.inMatch)?1.25:1;
       state.spawnT=rnd(rush.min,rush.max)*d.spawn*gil;
       const capN=Math.max(1,rush.cap+d.cap), capX=Math.max(1,rush.expressCap+Math.max(0,d.cap));
       const express=Math.random()<rush.expressP, pool=counters.filter(c=>!!c.express===express && c.queue.length+approaching(c)<counterCap(c,express?capX:capN));
@@ -1414,6 +1442,7 @@
     if (c.express && state.container!=='basket'){ toast('Caixa rápido: só para cestinha (até 3 itens). Use um caixa normal.','warn'); return; }
     if (c.queue.includes(ME)) return;
     if (state.player.y < c.y+c.h-8){ toast('Vá para a frente do caixa para entrar na fila.','warn'); return; }
+    if (mp&&mp.inMatch&&mp.role==='client'){ mpSend({t:'qjoin',c:counters.indexOf(c)}); c.queue.push(ME); state.queueAt=c; state.scanned=0; snd('queue'); toast(`Você entrou na fila do ${c.express?'caixa rápido':'caixa '+c.n}.`); return; }
     c.queue.push(ME); state.queueAt=c; state.scanned=0; c.t=0; snd('queue');
     const ahead=c.queue.length-1;
     toast(ahead ? `Você entrou na fila do ${c.express?'caixa rápido':'caixa '+c.n}: ${ahead} ${ahead>1?'pessoas':'pessoa'} na frente.` : `Sua vez no ${c.express?'caixa rápido':'caixa '+c.n}!`);
@@ -1421,11 +1450,12 @@
   function leaveQueue(msg){
     const c=state.queueAt; if (!c) return;
     const i=c.queue.indexOf(ME); if (i>=0) c.queue.splice(i,1);
+    if (mp&&mp.inMatch&&mp.role==='client') mpSend({t:'qleave'});
     state.queueAt=null; state.scanned=0; if (msg) toast(msg);
   }
   function payDone(c){
     const n=state.carried.length;
-    c.queue.shift(); state.queueAt=null; state.carried=[]; state.scanned=0;
+    { const i=c.queue.indexOf(ME); if (i>=0) c.queue.splice(i,1); } state.queueAt=null; state.carried=[]; state.scanned=0;
     addParticles(c.cx,c.y,['#7fd39b','#ffd65c','#ffffff'],18); snd('cash');
     updateHUD(); updateNearby(true);
     if (listComplete()) { completeRun(); return; }
@@ -1449,6 +1479,7 @@
     if (curDiff().bots>4) addAisleShoppers(curDiff().bots-4);
     seedQueues();
     state.camera.init=false; state.last=performance.now();
+    state.stealCd=0; state.protectUntil=0; state.pendingSteal=0; state.pkPts={}; if (mp){ mp.shopMap=new Map(); mp.toks=new Map(); }
     state.lastSec=null; state.hurried=false; state.stepBeat=0; state.prevCd=0; state.chimeT=rnd(25,45);
     GA.engineStop(); GA.duck(false); GA.setRush(false); GA.music(storeKeyOf());
     document.body.classList.remove('paused');
@@ -1585,6 +1616,14 @@
     }
     return out;
   }
+  function confuseShoppers(){
+    let n=0;
+    for (const c of counters){ const keep=[]; for (const s of c.queue){ if (s.isPlayer||s.rp||(c.queue[0]===s&&s.scanned>0)) keep.push(s); else { s.mode='confused'; s.wanderT=0; s.tx=s.x; s.ty=s.y; n++; } } c.queue=keep; }
+    for (const s of state.shoppers) if (s.mode==='approach'){ s.mode='confused'; s.wanderT=0; s.tx=s.x; s.ty=s.y; s.path=[]; n++; }
+    state.confusedUntil=state.clock+10;
+    for (const b of state.bots){ b.wait=0; b.dir*=-1; }
+    return n;
+  }
   function usePower(){
     if (state.mode!=='playing') return;
     if (state.powerCd>0){ toast(`Poder recarregando: ${Math.ceil(state.powerCd)}s.`); return; }
@@ -1595,12 +1634,9 @@
         toast('Olho clínico! As melhores ofertas estão brilhando por 15 segundos.','good'); }
       else toast('Nada para destacar: sua lista já está completa.');
     } else if (hero.id==='watla'){
-      let n=0;
-      for (const c of counters){ const keep=[]; for (const s of c.queue){ if (s.isPlayer||(c.queue[0]===s&&s.scanned>0)) keep.push(s); else { s.mode='confused'; s.wanderT=0; s.tx=s.x; s.ty=s.y; n++; } } c.queue=keep; }
-      for (const s of state.shoppers) if (s.mode==='approach'){ s.mode='confused'; s.wanderT=0; s.tx=s.x; s.ty=s.y; s.path=[]; n++; }
-      state.confusedUntil=state.clock+10; state.activeUntil=state.confusedUntil; used=true;
-      for (const b of state.bots){ b.wait=0; b.dir*=-1; }
-      toast(`Confusão! ${n} ${n===1?'cliente saiu':'clientes saíram'} das filas por 10 segundos.`,'good');
+      if (mp&&mp.inMatch&&mp.role==='client'){ mpSend({t:'confuse'}); state.activeUntil=state.clock+10; used=true; toast('Confusão! Os clientes saíram das filas por 10 segundos.','good'); }
+      else { const n=confuseShoppers(); state.activeUntil=state.confusedUntil; used=true;
+        toast(`Confusão! ${n} ${n===1?'cliente saiu':'clientes saíram'} das filas por 10 segundos.`,'good'); }
     } else if (hero.id==='jardeson'){
       state.motoUntil=state.clock+8; state.activeUntil=state.motoUntil; used=true;
       addParticles(state.player.x,state.player.y-20,['#7d838f','#ffd65c','#c9ced6'],18);
@@ -1626,7 +1662,7 @@
     if (len>1){dx/=len;dy/=len;}
     const p=state.player, wants=len>.08;
     if (state.queueAt){
-      const c=state.queueAt, k2=c.queue.indexOf(ME), spot=queueSpot(c,k2);
+      const c=state.queueAt, k0=c.queue.indexOf(ME), k2=k0<0?c.queue.length:k0, spot=queueSpot(c,k2);
       const scanning = k2===0 && Math.hypot(p.x-spot.x,p.y-spot.y)<=6;
       if (wants && !scanning){ leaveQueue('Você saiu da fila.'); }
       else {
@@ -1719,7 +1755,7 @@
     if (remote) state.delivered++; else state.carried.push(n);
     snd('pick');
     const rate=perUnit(n), spread=item.maxRate-item.minRate;
-    const pts = spread>1e-9 ? 20+Math.round(20*(item.maxRate-rate)/spread) : 30; state.score+=pts;
+    const pts = spread>1e-9 ? 20+Math.round(20*(item.maxRate-rate)/spread) : 30; state.score+=pts; (state.pkPts=state.pkPts||{})[n.id]=pts;
     addParticles(n.cx,n.shelf.y+n.shelf.h-80,[item.color,'#ffd65c','#ffffff']);
     floater(n.cx,n.shelf.y+n.shelf.h-150,`+${pts}`,'#6a50b5'); floater(n.cx,n.shelf.y+n.shelf.h-118,`-${formatMoney(n.price)}`,'#c95a4c');
     if (remote) floater(n.cx,n.shelf.y+n.shelf.h-190,'ENTREGA REMOTA','#2f6fd6');
@@ -2102,25 +2138,26 @@
       const conn=peer.connect('marketio-'+code.toLowerCase(),{reliable:true});
       conn.on('open',()=>{
         opened=true; clearTimeout(timer);
-        mp={role:'client',code,peer,conn,myId:id,players:[],remotes:new Map(),inMatch:false,results:[],over:false,sendT:0,stockers:[],clock:0};
+        mp={role:'client',code,peer,conn,myId:id,myName:name,players:[],remotes:new Map(),inMatch:false,results:[],over:false,sendT:0,stockers:[],clock:0,lastMsg:Date.now()};
         conn.send({t:'hello',name,hero:mpHero,pwd});
         showLobby();
       });
-      conn.on('data',d=>clientOnData(d));
-      conn.on('close',()=>{ if (mp&&mp.conn===conn) mpLost('A sala foi encerrada.'); });
+      wireClientConn(conn);
     });
+    peer.on('disconnected',()=>{ try { if (mp&&mp.peer===peer) peer.reconnect(); } catch(e){} });
     peer.on('error',err=>{
       clearTimeout(timer);
-      if (mp&&mp.peer===peer){ if (err.type==='network'||err.type==='server-error') mpLost('A conexão com a sala caiu.'); return; }
+      if (mp&&mp.peer===peer){ if (err.type==='network'||err.type==='server-error'||err.type==='peer-unavailable') clientReconnect(); return; }
       mpStatus(err.type==='peer-unavailable'?'Sala não encontrada. Confira o código.':netError(err),true); peer.destroy();
     });
   }
   function mpLeave(){
     if (!mp) return;
+    if (mp.role==='host'){ try { mpSendAll({t:'bye'}); } catch(e){} for (const t of Object.values(mp.dropT||{})) clearTimeout(t); }
     const was=mp; mp=null;
     if (was.beacon){ try { was.beacon.destroy(); } catch(e){} was.beacon=null; }
-    try { if (was.role==='client'&&was.conn) was.conn.close(); } catch(e){}
-    setTimeout(()=>{ try { was.peer.destroy(); } catch(e){} },150);
+    try { if (was.role==='client'&&was.conn){ if (was.conn.open) was.conn.send({t:'leave'}); setTimeout(()=>{ try { was.conn.close(); } catch(e){} },120); } } catch(e){}
+    setTimeout(()=>{ try { was.peer.destroy(); } catch(e){} },250);
     document.body.classList.remove('mp-on'); state.mpFinished=false; state.mpMenu=false;
   }
   function mpLost(msg){ mpLeave(); if (state.mode==='playing'||state.mode==='ended') state.mode='menu'; showMulti(); mpStatus(msg,true); }
@@ -2204,15 +2241,21 @@
   // ----- host side -----
   function hostAccept(conn){
     conn.on('data',d=>hostOnData(conn,d));
-    conn.on('close',()=>hostDrop(conn.peer));
-    conn.on('error',()=>hostDrop(conn.peer));
+    conn.on('close',()=>hostLost(conn.peer,conn));
+    conn.on('error',()=>hostLost(conn.peer,conn));
   }
   function mpSendAll(msg, except){ if (!mp||mp.role!=='host') return; for (const [id,c] of mp.conns) if (id!==except&&c.open) c.send(msg); }
   function sendTo(id,msg){ if (id===mp.myId) clientOnData(msg); else { const c=mp.conns.get(id); if (c&&c.open) c.send(msg); } }
   function broadcastLobby(){ mpSendAll({t:'lobby',players:mp.players,inMatch:mp.inMatch,room:mp.room}); renderLobby(); renderBoard(); beaconSync(); }
   function hostOnData(conn,d){
     if (!mp||mp.role!=='host'||!d) return;
-    const id=conn.peer;
+    const id=conn.peer; (mp.seen=mp.seen||{})[id]=Date.now();
+    if (d.t==='hello' && mp.players.some(q=>q.id===id)){   // a player coming back after a connection drop
+      const pl=mp.players.find(q=>q.id===id); pl.off=false; clearTimeout((mp.dropT||{})[id]);
+      mp.conns.set(id,conn); broadcastLobby();
+      if (mp.inMatch) conn.send({t:'resync',taken:[...state.taken],prices:packages.map(p=>[p.id,p.price]),results:mp.results});
+      return;
+    }
     if (d.t==='hello'){
       if (mp.inMatch){ conn.send({t:'deny',reason:'A partida já começou. Espere a próxima rodada e entre de novo.'}); setTimeout(()=>conn.close(),400); return; }
       if (mp.players.length>=4){ conn.send({t:'deny',reason:'A sala está cheia (4 jogadores).'}); setTimeout(()=>conn.close(),400); return; }
@@ -2228,11 +2271,19 @@
     if (d.t==='hero'){ const pl=mp.players.find(q=>q.id===id); if (pl&&!mp.inMatch){ pl.hero=validHero(d.hero); broadcastLobby(); } }
     else if (d.t==='pos'){ const m={...d,id}; mpSendAll(m,id); if (id!==mp.myId) applyPos(id,m); }
     else if (d.t==='pick') hostPick(id,d.pkg,!!d.remote);
+    else if (d.t==='qjoin'){ if (!mp.inMatch) return; const tok=rpTok(id); for (const c of counters){ const i=c.queue.indexOf(tok); if (i>=0) c.queue.splice(i,1); } const c=counters[d.c|0]; if (c){ tok.scanned=0; c.queue.push(tok); } }
+    else if (d.t==='qleave'){ const tok=rpTok(id); for (const c of counters){ const i=c.queue.indexOf(tok); if (i>=0) c.queue.splice(i,1); } tok.scanned=0; }
+    else if (d.t==='leave') hostDrop(id);
+    else if (d.t==='confuse'){ if (mp.inMatch){ const n=confuseShoppers(); toast(`${(mp.players.find(q=>q.id===id)||{}).name||'Alguém'} confundiu os clientes: ${n} saíram das filas!`); } }
+    else if (d.t==='steal') sendTo(d.target,{t:'stealReq',by:id,need:d.need,cap:d.cap,money:d.money});
+    else if (d.t==='stealRes') sendTo(d.to,{...d,t:'stealRes',from:id});
     else if (d.t==='done') hostDone(id,d.time);
   }
   function hostDrop(id){
-    if (!mp||mp.role!=='host'||!mp.conns.has(id)) return;
+    if (!mp||mp.role!=='host'||!mp.players.some(q=>q.id===id)) return;
+    const c0=mp.conns.get(id); if (c0){ try { c0.close(); } catch(e){} }
     mp.conns.delete(id); mp.players=mp.players.filter(q=>q.id!==id); mp.remotes.delete(id);
+    if (mp.toks&&mp.toks.has(id)){ const tok=mp.toks.get(id); for (const c of counters){ const i=c.queue.indexOf(tok); if (i>=0) c.queue.splice(i,1); } mp.toks.delete(id); }
     mpSendAll({t:'left',id}); broadcastLobby();
     if (mp.inMatch) hostCheckOver();
   }
@@ -2292,6 +2343,14 @@
       case 'restock': onRestock(d.pkg,d.price); break;
       case 'result': onResult(d.results,d.over); break;
       case 'left': mp.remotes.delete(d.id); break;
+      case 'q': applySnapshot(d); break;
+      case 'scan': if (state.queueAt){ const c=counters[d.c]; state.scanned=Math.min(d.i,state.carried.length); if (c){ c.beep=.15; const pk=state.carried[state.scanned-1]; if (pk) floater(c.cx-40,c.y-10,'bip! '+formatMoney(pk.price),'#3f9a63'); } snd('beep'); } break;
+      case 'paid': if (state.queueAt&&state.mode==='playing') payDone(counters[d.c]||state.queueAt); break;
+      case 'stealReq': onStealReq(d); break;
+      case 'stealRes': onStealRes(d); break;
+      case 'resync': onResync(d); break;
+      case 'ping': mpSend({t:'pong'}); break;
+      case 'bye': mpLost('A sala foi encerrada.'); break;
       case 'toLobby': endMatchLocal(); showLobby(); break;
     }
   }
@@ -2305,7 +2364,8 @@
     document.body.classList.add('mp-on'); renderBoard();
     toast(`Loja sorteada: ${STORES[key].label} · ${DIFFS[mp.diff].label}! Pegue uma cesta e dispute os produtos com os outros jogadores.`);    snd('start');
   }
-  function endMatchLocal(){ if (mp){ mp.inMatch=false; mp.stockers=[]; mp.remotes.clear(); } state.mpFinished=false; state.mpMenu=false; document.body.classList.remove('mp-on'); }
+  function endMatchLocal(){ if (mp){ mp.inMatch=false; mp.stockers=[]; mp.remotes.clear(); mp.shopMap=new Map(); mp.toks=new Map(); }
+    for (const c of counters) c.queue=c.queue.filter(q=>!q.rp&&q!==ME); state.shoppers=state.shoppers.filter(x=>x.counter); state.queueAt=null; state.mpFinished=false; state.mpMenu=false; document.body.classList.remove('mp-on'); }
   function requestPick(pk,remote){
     if (state.pendingPick) return;
     state.pendingPick=pk.id; state.pendingAt=state.clock;
@@ -2386,7 +2446,7 @@
     }
     $('roomHint').firstChild.textContent = room.priv ? 'Privada: passe o código e a senha. ' : (mp.beaconFull ? 'Lista de salas cheia: passe o código. ' : 'Pública: aparece na lista de salas. ');
     const rows=[]; for (let i=0;i<4;i++){ const q=mp.players[i];
-      rows.push(q ? `<li><span class="dot" style="background:${q.color}"></span><span class="hero mini" style="${heroStyle(CHARACTERS.find(c=>c.id===q.hero))}"></span>${esc(q.name)}${q.id===mp.myId?' (você)':''}<span class="tag">${q.id==='host'?'ANFITRIÃO':CHARACTERS.find(c=>c.id===q.hero).name.toUpperCase()}</span></li>`
+      rows.push(q ? `<li class="${q.off?'off':''}"><span class="dot" style="background:${q.color}"></span><span class="hero mini" style="${heroStyle(CHARACTERS.find(c=>c.id===q.hero))}"></span>${esc(q.name)}${q.id===mp.myId?' (você)':''}<span class="tag">${q.off?'RECONECTANDO…':q.id==='host'?'ANFITRIÃO':CHARACTERS.find(c=>c.id===q.hero).name.toUpperCase()}</span></li>`
                   : `<li class="empty"><span class="dot"></span>vaga livre</li>`); }
     $('lobbyList').innerHTML=rows.join('');
     const me=mp.players.find(q=>q.id===mp.myId); if (me) mpHero=me.hero;
@@ -2452,10 +2512,145 @@
     }
     nameTag(r.x,r.y-(r.moto?24:0),pl.name,pl.color);
   }
-  let boardT=0;
+  // ----- shared checkout lines: the host simulates customers and lines, everybody else mirrors them -----
+  const SHOP_MODES=['queue','approach','confused','leaving'];
+  function rpTok(id){ mp.toks=mp.toks||new Map(); let t=mp.toks.get(id); if (!t){ t={rp:id,items:0,scanned:0}; mp.toks.set(id,t); } return t; }
+  function mpRushKey(){
+    const cs=[state.container,...[...mp.remotes.values()].map(r=>r.container)];
+    return cs.includes('cart')?'cart':cs.includes('basket')?'basket':'none';
+  }
+  function hostSnapshot(){
+    const S=state.shoppers.map(s=>[s.id,Math.round(s.x),Math.round(s.y),s.face|0,s.sheet|0,s.items|0,s.scanned|0,s.moving?1:0,Math.max(0,SHOP_MODES.indexOf(s.mode))]);
+    const Q=counters.map(c=>c.queue.map(q=>q===ME?mp.myId:q.rp?q.rp:q.id));
+    const B=state.bots.map(b=>[Math.round(b.x),Math.round(b.y),b.face|0,b.sheet|0,b.moving?1:0]);
+    mpSendAll({t:'q',s:S,q:Q,b:B,ct:counters.map(c=>c.t>0?1:0)});
+  }
+  function applySnapshot(d){
+    if (!mp||!mp.inMatch) return;
+    const map=mp.shopMap||(mp.shopMap=new Map()), seen=new Set();
+    for (const a of d.s){ let sh=map.get(a[0]); if (!sh){ sh={id:a[0],x:a[1],y:a[2],step:0,path:[]}; map.set(a[0],sh); }
+      Object.assign(sh,{tx:a[1],ty:a[2],face:a[3],sheet:a[4],items:a[5],scanned:a[6],moving:!!a[7],mode:SHOP_MODES[a[8]]||'queue'}); seen.add(a[0]); }
+    for (const k of [...map.keys()]) if (!seen.has(k)) map.delete(k);
+    state.shoppers=[...map.values()];
+    counters.forEach((c,i)=>{
+      c.queue=(d.q[i]||[]).map(t=> typeof t==='number' ? map.get(t) : t===mp.myId ? ME : (()=>{ const tok=rpTok(t), r=mp.remotes.get(t); tok.items=r?r.n|0:0; return tok; })()).filter(Boolean);
+      // just joined and the host has not confirmed yet: keep our place at the end (and ask again if it got lost)
+      if (state.queueAt===c && !c.queue.includes(ME)){ c.queue.push(ME); mp.qMiss=(mp.qMiss||0)+1; if (mp.qMiss%10===0) mpSend({t:'qjoin',c:i}); } else if (state.queueAt===c) mp.qMiss=0;
+      if (state.queueAt!==c){ const k=c.queue.indexOf(ME); if (k>=0) c.queue.splice(k,1); }
+      c.t = d.ct&&d.ct[i] ? .01 : 0;
+    });
+    while (state.bots.length>d.b.length) state.bots.pop();
+    d.b.forEach((a,i)=>{ let b=state.bots[i]; if (!b){ b={x:a[0],y:a[1],step:0,wait:0,dir:1,lane:{x1:150,x2:WORLD.w-150}}; state.bots.push(b); } Object.assign(b,{tx:a[0],ty:a[1],face:a[2],sheet:a[3],moving:!!a[4]}); });
+  }
+  function mirrorWorld(dt){
+    const k=Math.min(1,dt*10);
+    for (const o of [...state.shoppers,...state.bots]){ if (o.tx==null) continue; o.x+=(o.tx-o.x)*k; o.y+=(o.ty-o.y)*k; if (o.moving) o.step=(o.step||0)+dt*8; }
+    for (const c of counters) c.beep=Math.max(0,(c.beep||0)-dt);
+  }
+
+  // ----- stealing: take the most valuable unpaid item a nearby rival is carrying -----
+  const STEAL_CD=25, STEAL_RANGE=120;
+  function nearestRival(){
+    if (!(mp&&mp.inMatch)) return null; const p=state.player; let best=null, bd=STEAL_RANGE;
+    for (const r of mp.remotes.values()){ if (mp.results.some(x=>x.id===r.id)) continue; const d=Math.hypot(r.x-p.x,r.y-p.y); if (d<bd){ bd=d; best=r; } }
+    return best;
+  }
+  function stealTry(){
+    if (!(mp&&mp.inMatch)||state.mode!=='playing') return;
+    if ((state.stealCd||0)>0){ toast(`Roubo recarregando: ${Math.ceil(state.stealCd)}s.`); return; }
+    if (state.pendingSteal&&state.clock-state.pendingSteal<3) return;
+    const r=nearestRival(); if (!r){ toast('Chegue perto de um rival para roubar.','warn'); return; }
+    if (!state.container){ toast('Pegue uma cestinha ou um carrinho antes de roubar.','warn'); return; }
+    const free=cap()-state.carried.length; if (free<=0){ toast('Sua cesta está cheia. Pague primeiro!','warn'); return; }
+    const need={}; for (const it of inventory) need[it.id]=Math.max(0,need0(it));
+    state.pendingSteal=state.clock;
+    mpSend({t:'steal',target:r.id,need,cap:free,money:+state.money.toFixed(2)});
+  }
+  function need0(it){ return it.target-(state.basket[it.id]||0); }
+  function onStealReq(d){
+    const reply=(ok,extra)=>mpSend({t:'stealRes',to:d.by,ok,...extra});
+    if (state.mode!=='playing'||!(mp&&mp.inMatch)) return reply(false,{reason:'Esse jogador já terminou.'});
+    const thief=mp.remotes.get(d.by), p=state.player;
+    if (!thief||Math.hypot(thief.x-p.x,thief.y-p.y)>STEAL_RANGE+80) return reply(false,{reason:'Muito longe.'});
+    if (state.clock<(state.protectUntil||0)) return reply(false,{reason:'Acabou de ser roubado, está protegido.'});
+    const from=state.queueAt?state.scanned:0;
+    let pick=-1;
+    for (let i=from;i<state.carried.length;i++){ const pk=state.carried[i]; if ((d.need[pk.type]||0)+1e-9<pk.amount||pk.price>d.money+1e-9) continue; if (pick<0||pk.price>state.carried[pick].price) pick=i; }
+    if (pick<0||d.cap<=0) return reply(false,{reason:'Nada na cesta dele serve para a sua lista.'});
+    const pk=state.carried.splice(pick,1)[0], pts=(state.pkPts||{})[pk.id]||25, item=itemById[pk.type];
+    state.money+=pk.price; state.spent-=pk.price; state.basket[pk.type]=Math.max(0,(state.basket[pk.type]||0)-pk.amount); state.score=Math.max(0,state.score-pts);
+    state.protectUntil=state.clock+2;
+    const who=(mp.players.find(q=>q.id===d.by)||{}).name||'Alguém';
+    addParticles(p.x,p.y-60,['#f48a7b','#ffffff'],14); floater(p.x,p.y-150,`-${item.name}`,'#c95a4c'); snd('snatch',{v:1});
+    toast(`${who} roubou ${item.name} da sua cesta!`,'warn');
+    updateHUD(); updateNearby(true);
+    reply(true,{pkg:pk.id,pts});
+  }
+  function onStealRes(d){
+    state.pendingSteal=0;
+    const who=(mp.players.find(q=>q.id===d.from)||{}).name||'rival';
+    if (!d.ok){ state.stealCd=3; toast(`Não deu para roubar de ${who}: ${d.reason||'tente de novo.'}`,'warn'); return; }
+    const pk=packages.find(p=>p.id===d.pkg); if (!pk) return;
+    state.stealCd=STEAL_CD;
+    state.carried.push(pk); state.money-=pk.price; state.spent+=pk.price; state.basket[pk.type]=(state.basket[pk.type]||0)+pk.amount; state.score+=d.pts|0; (state.pkPts=state.pkPts||{})[pk.id]=d.pts|0;
+    const p=state.player; addParticles(p.x,p.y-60,['#ffd65c','#7fd39b','#ffffff'],16); floater(p.x,p.y-150,`+${itemById[pk.type].name}`,'#3f9a63'); snd('pick');
+    toast(`Você roubou ${itemById[pk.type].name} de ${who}! Agora é só pagar.`,'good');
+    updateHUD(pk.type); updateNearby(true);
+  }
+  function onResync(d){
+    if (!mp) return;
+    if (d.taken) state.taken=new Set(d.taken);
+    if (d.prices) for (const [id,price] of d.prices){ const pk=packages.find(p=>p.id===id); if (pk) pk.price=price; }
+    for (const it of inventory) itemRates(it);
+    if (d.results) mp.results=d.results;
+    updateNearby(true); renderBoard();
+  }
+
+  // ----- staying connected: heartbeat, grace period and automatic reconnection -----
+  const GRACE_MS=20000;
+  function hostLost(id,conn){
+    if (!mp||mp.role!=='host'||mp.conns.get(id)!==conn) return;
+    mp.conns.delete(id);
+    const pl=mp.players.find(q=>q.id===id); if (!pl) return;
+    pl.off=true; mp.dropT=mp.dropT||{};
+    clearTimeout(mp.dropT[id]); mp.dropT[id]=setTimeout(()=>{ if (mp&&pl.off) hostDrop(id); },GRACE_MS);
+    broadcastLobby();
+  }
+  function hostHeartbeat(){
+    if (!mp||mp.role!=='host') return;
+    const now=Date.now(); mp.seen=mp.seen||{};
+    mpSendAll({t:'ping'});
+    for (const [id,c] of mp.conns){ if (mp.seen[id]&&now-mp.seen[id]>9000){ try { c.close(); } catch(e){} hostLost(id,c); } }
+  }
+  function clientReconnect(){
+    if (!mp||mp.role!=='client'||mp.reconnecting) return;
+    const me=mp, start=Date.now(); me.reconnecting=true;
+    toast('A conexão caiu. Reconectando...','warn');
+    const attempt=()=>{
+      if (mp!==me||!me.reconnecting) return;
+      if (Date.now()-start>GRACE_MS){ me.reconnecting=false; mpLost('Não foi possível reconectar à sala.'); return; }
+      try { if (me.peer.disconnected) me.peer.reconnect(); } catch(e){}
+      let c2; try { c2=me.peer.connect('marketio-'+me.code.toLowerCase(),{reliable:true}); } catch(e){}
+      if (c2){
+        c2.on('open',()=>{ if (mp!==me) return; me.conn=c2; me.reconnecting=false; me.lastMsg=Date.now(); c2.send({t:'hello',resume:true,name:me.myName,hero:mpHero}); toast('Reconectado!','good'); });
+        wireClientConn(c2);
+      }
+      setTimeout(attempt,3000);
+    };
+    attempt();
+  }
+  function wireClientConn(conn){
+    conn.on('data',d=>{ if (mp) mp.lastMsg=Date.now(); clientOnData(d); });
+    conn.on('close',()=>{ if (mp&&mp.conn===conn) clientReconnect(); });
+    conn.on('error',()=>{ if (mp&&mp.conn===conn) clientReconnect(); });
+  }
+
+  let boardT=0, beatT=0;
   function mpTick(dt){
     if (!mp) return;
     mp.clock+=dt;
+    beatT-=dt; if (beatT<=0){ beatT=2; if (mp.role==='host') hostHeartbeat(); else if (!mp.reconnecting&&mp.lastMsg&&Date.now()-mp.lastMsg>8000){ try { mp.conn.close(); } catch(e){} clientReconnect(); } }
+    if (mp.role==='host'&&mp.inMatch){ mp.snapT=(mp.snapT||0)-dt; if (mp.snapT<=0){ mp.snapT=.12; hostSnapshot(); } }
     if (!mp.inMatch && !state.mpFinished) return;
     for (const r of mp.remotes.values()){ const k=Math.min(1,dt*12); r.x+=(r.tx-r.x)*k; r.y+=(r.ty-r.y)*k; if (r.moving) r.step+=dt*9; }
     updateStockers(dt);
@@ -2474,7 +2669,10 @@
     if (state.powerCd>0){ state.powerCd=Math.max(0,state.powerCd-dt); }
     if (state.time<=0){ state.time=0; updateTimer(); if (mp&&mp.inMatch) mpDone(false); else finish(false); return; }
     if (state.pendingPick && state.clock-state.pendingAt>2.5) state.pendingPick=null;
-    movePlayer(dt); updateBots(dt); updateQueues(dt); if (state.mode!=='playing') return;
+    movePlayer(dt);
+    if (mp&&mp.inMatch&&mp.role==='client') mirrorWorld(dt); else { updateBots(dt); updateQueues(dt); }
+    if (state.mode!=='playing') return;
+    state.stealCd=Math.max(0,(state.stealCd||0)-dt);
     updateNearby(); updateTimer(); updatePower(); updateAudio(dt);
     if (performance.now()>state.toastUntil) $('toast').classList.remove('show');
   }
@@ -2492,7 +2690,7 @@
     state.prevCd=state.powerCd;
     state.chimeT-=dt; if (state.chimeT<=0){ state.chimeT=rnd(40,70); snd('chime'); }
   }
-  function loop(t){ const dt=Math.min(.05,(t-state.last)/1000||0); state.last=t; if (mp) mpTick(dt); if (state.mode==='playing') update(dt); else if (state.mode==='menu') updateQueues(dt); render(state.mode==='paused'||state.mode==='ended'?0:dt); requestAnimationFrame(loop); }
+  function loop(t){ const dt=Math.min(.05,(t-state.last)/1000||0); state.last=t; if (mp) mpTick(dt); if (state.mode==='playing') update(dt); else if (state.mode==='menu') updateQueues(dt); else if (mp&&mp.inMatch&&mp.role==='host'){ state.clock+=dt; updateBots(dt); updateQueues(dt); } render(state.mode==='paused'||state.mode==='ended'?0:dt); requestAnimationFrame(loop); }
   const dirKeys={w:'up',arrowup:'up',s:'down',arrowdown:'down',a:'left',arrowleft:'left',d:'right',arrowright:'right'};
   window.addEventListener('keydown',e=>{
     if (e.target && /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
@@ -2517,6 +2715,7 @@
     if (dirKeys[k]) state.keys[dirKeys[k]]=true;
     if ((k==='e'||k===' '||k==='enter')&&state.mode==='playing') interact();
     if (k==='q'&&state.mode==='playing') usePower();
+    if (k==='r'&&state.mode==='playing'&&mp&&mp.inMatch) stealTry();
     if (k==='escape'||k==='p') pause();
     if (k==='l') toggleList();
     if (k==='m'){ const m=GA.toggleMute(); syncSound(); toast(m?'Som desligado (M para ligar).':'Som ligado.'); }
@@ -2535,6 +2734,8 @@
   // phones: tap the minimap to shrink it to a small "MAPA" tab (remembered)
   try { if (localStorage.getItem('market-io-minimap')==='mini') $('minimapBox').classList.add('mini'); } catch(e){}
   $('minimapBox').addEventListener('click',()=>{ if (!state.compact) return; const m=$('minimapBox').classList.toggle('mini'); try { localStorage.setItem('market-io-minimap',m?'mini':''); } catch(e){} snd('tick'); });
+  $('stealBtn').addEventListener('click',()=>stealTry());
+  $('touchSteal').addEventListener('pointerdown',e=>{ e.preventDefault(); stealTry(); });
   $('interact').addEventListener('click',interact); $('pauseBtn').addEventListener('click',pause);
   $('touchAction').addEventListener('pointerdown',e=>{ e.preventDefault(); interact(); });
   $('powerBtn').addEventListener('pointerdown',e=>{ e.preventDefault(); usePower(); });
@@ -2562,7 +2763,7 @@
   window.addEventListener('resize',()=>updateHUD());
 
   // Test hook (no effect on gameplay): lets automated checks read and drive the game.
-  window.__market={ applyStore, get look(){return look;}, get mp(){return mp;}, mpCreate, mpJoin, hostStart, storeData, state, measureInsets, showTitle, showRanking, loadRanking, get packages(){return packages;}, counters, STANDS, interact, usePower, reset, findNearby, selectChar, get hero(){return hero;} };
+  window.__market={ mpSend:m=>mpSend(m), stealTry:()=>stealTry(), applyStore, get look(){return look;}, get mp(){return mp;}, mpCreate, mpJoin, hostStart, storeData, state, measureInsets, showTitle, showRanking, loadRanking, get packages(){return packages;}, counters, STANDS, interact, usePower, reset, findNearby, selectChar, get hero(){return hero;} };
 
   $('titleHeroes').innerHTML = CHARACTERS.map(c=>`<span class="hero" style="${heroStyle(c)}"></span>`).join('');
   renderDiffPick(); selectChar(selected); showTitle();
