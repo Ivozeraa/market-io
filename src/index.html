@@ -39,7 +39,7 @@
   .stat.time.low{background:#ffd9d2;animation:blink .5s steps(2) infinite}.stat.time.low .stat-value{color:var(--coral-dark)}
   .stat.score{background:#e8e0fb}.stat.score .stat-value{color:#6a50b5}
   @keyframes blink{50%{transform:translateY(2px);box-shadow:2px 2px 0 var(--ink)}}
-  .icon-btn{pointer-events:auto;width:48px;height:48px;display:grid;place-items:center;cursor:pointer;font:14px var(--pixel);padding:0}
+  .icon-btn{pointer-events:auto;width:48px;height:48px;display:grid;place-items:center;cursor:pointer;font:14px var(--pixel);padding:0;color:var(--ink)}
   .icon-btn:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink)}
 
   .mission{position:absolute;left:12px;top:84px;width:248px;padding:12px}
@@ -98,6 +98,33 @@
   .modal{width:min(560px,100%);max-height:calc(100vh - 32px);overflow:auto;padding:clamp(20px,4vw,32px);text-align:center;background:var(--cream);border:4px solid var(--ink);box-shadow:8px 8px 0 var(--ink);position:relative}
   .modal:before{content:'';position:absolute;left:0;right:0;top:0;height:10px;background:repeating-linear-gradient(90deg,var(--coral) 0 24px,var(--yellow) 24px 48px,var(--green) 48px 72px,var(--sky) 72px 96px)}
   .modal h1{font:clamp(22px,6vw,34px)/1.1 var(--pixel);letter-spacing:-2px;margin:18px 0 0}
+  /* Pixel icons (12x12 grids drawn as SVG masks, tinted with the text colour) */
+  [data-ic]::before{content:'';display:inline-block;flex:none;width:24px;height:24px;margin-right:12px;vertical-align:-7px;background:currentColor;-webkit-mask:var(--ic) center/100% 100% no-repeat;mask:var(--ic) center/100% 100% no-repeat}
+  .ic-only[data-ic]::before{margin:0;vertical-align:middle}
+  .ic[data-ic]{display:inline-block;line-height:0}
+  .ic[data-ic]::before,.vis-opt[data-ic]::before,.sound-row [data-ic]::before,.room-list [data-ic]::before,.name-row [data-ic]::before,.room-title [data-ic]::before{width:12px;height:12px;margin-right:6px;vertical-align:-1px}
+  .vis-opt[data-ic]::before{width:24px;height:24px;margin-right:8px;vertical-align:-6px}
+  .room-title [data-ic]::before{width:24px;height:24px;vertical-align:-3px}
+  .sound-row span[data-ic]{white-space:nowrap}
+  .icon-btn.ic-only,.car-arrow.ic-only{display:grid;place-items:center}
+  [data-ic="play"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath d='M2 1h2v1h-2zM2 2h4v1h-4zM2 3h6v1h-6zM2 4h8v1h-8zM2 5h9v1h-9zM2 6h9v1h-9zM2 7h8v1h-8zM2 8h6v1h-6zM2 9h4v1h-4zM2 10h2v1h-2z'/%3E%3C/svg%3E")}
+  [data-ic="users"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath d='M1 1h3v1h-3zM8 1h3v1h-3zM0 2h5v1h-5zM7 2h5v1h-5zM0 3h5v1h-5zM7 3h5v1h-5zM1 4h3v1h-3zM8 4h3v1h-3zM1 6h3v1h-3zM8 6h3v1h-3zM0 7h5v1h-5zM7 7h5v1h-5zM0 8h5v1h-5zM7 8h5v1h-5zM0 9h5v1h-5zM7 9h5v1h-5zM0 10h5v1h-5zM7 10h5v1h-5z'/%3E%3C/svg%3E")}
+  [data-ic="trophy"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath d='M2 0h8v1h-8zM0 1h2v1h-2zM3 1h6v1h-6zM10 1h2v1h-2zM0 2h1v1h-1zM3 2h6v1h-6zM11 2h1v1h-1zM0 3h1v1h-1zM3 3h6v1h-6zM11 3h1v1h-1zM1 4h1v1h-1zM3 4h6v1h-6zM10 4h1v1h-1zM2 5h8v1h-8zM3 6h6v1h-6zM4 7h4v1h-4zM5 8h2v1h-2zM5 9h2v1h-2zM3 10h6v1h-6zM2 11h8v1h-8z'/%3E%3C/svg%3E")}
+  [data-ic="door"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h7v1h-7zM0 1h1v1h-1zM6 1h1v1h-1zM0 2h1v1h-1zM6 2h1v1h-1zM9 2h1v1h-1zM0 3h1v1h-1zM6 3h1v1h-1zM9 3h2v1h-2zM0 4h1v1h-1zM3 4h1v1h-1zM6 4h6v1h-6zM0 5h1v1h-1zM3 5h1v1h-1zM6 5h6v1h-6zM0 6h1v1h-1zM6 6h1v1h-1zM9 6h2v1h-2zM0 7h1v1h-1zM6 7h1v1h-1zM9 7h1v1h-1zM0 8h1v1h-1zM6 8h1v1h-1zM0 9h1v1h-1zM6 9h1v1h-1zM0 10h7v1h-7z'/%3E%3C/svg%3E")}
+  [data-ic="back"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath d='M4 1h2v1h-2zM3 2h3v1h-3zM2 3h3v1h-3zM1 4h10v1h-10zM0 5h11v1h-11zM0 6h11v1h-11zM1 7h10v1h-10zM2 8h3v1h-3zM3 9h3v1h-3zM4 10h2v1h-2z'/%3E%3C/svg%3E")}
+  [data-ic="enter"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath d='M6 1h2v1h-2zM6 2h3v1h-3zM7 3h3v1h-3zM1 4h10v1h-10zM1 5h11v1h-11zM1 6h11v1h-11zM1 7h10v1h-10zM7 8h3v1h-3zM6 9h3v1h-3zM6 10h2v1h-2z'/%3E%3C/svg%3E")}
+  [data-ic="restart"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath d='M4 0h5v1h-5zM10 0h1v1h-1zM2 1h3v1h-3zM8 1h3v1h-3zM1 2h2v1h-2zM8 2h3v1h-3zM1 3h1v1h-1zM7 3h4v1h-4zM0 4h2v1h-2zM0 5h2v1h-2zM0 6h2v1h-2zM0 7h2v1h-2zM10 7h2v1h-2zM1 8h2v1h-2zM9 8h2v1h-2zM2 9h3v1h-3zM7 9h3v1h-3zM3 10h6v1h-6z'/%3E%3C/svg%3E")}
+  [data-ic="home"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath d='M5 0h2v1h-2zM4 1h4v1h-4zM3 2h6v1h-6zM2 3h8v1h-8zM1 4h10v1h-10zM0 5h12v1h-12zM1 6h10v1h-10zM1 7h3v1h-3zM8 7h3v1h-3zM1 8h3v1h-3zM8 8h3v1h-3zM1 9h3v1h-3zM8 9h3v1h-3zM1 10h3v1h-3zM8 10h3v1h-3z'/%3E%3C/svg%3E")}
+  [data-ic="plus"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath d='M4 1h4v1h-4zM4 2h4v1h-4zM4 3h4v1h-4zM0 4h12v1h-12zM0 5h12v1h-12zM0 6h12v1h-12zM0 7h12v1h-12zM4 8h4v1h-4zM4 9h4v1h-4zM4 10h4v1h-4z'/%3E%3C/svg%3E")}
+  [data-ic="save"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h10v1h-10zM0 1h1v1h-1zM3 1h5v1h-5zM9 1h2v1h-2zM0 2h1v1h-1zM3 2h5v1h-5zM9 2h3v1h-3zM0 3h1v1h-1zM3 3h5v1h-5zM10 3h2v1h-2zM0 4h1v1h-1zM10 4h2v1h-2zM0 5h1v1h-1zM2 5h8v1h-8zM11 5h1v1h-1zM0 6h1v1h-1zM2 6h1v1h-1zM9 6h1v1h-1zM11 6h1v1h-1zM0 7h1v1h-1zM2 7h1v1h-1zM9 7h1v1h-1zM11 7h1v1h-1zM0 8h1v1h-1zM2 8h1v1h-1zM9 8h1v1h-1zM11 8h1v1h-1zM0 9h12v1h-12z'/%3E%3C/svg%3E")}
+  [data-ic="pause"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath d='M2 1h3v1h-3zM7 1h3v1h-3zM2 2h3v1h-3zM7 2h3v1h-3zM2 3h3v1h-3zM7 3h3v1h-3zM2 4h3v1h-3zM7 4h3v1h-3zM2 5h3v1h-3zM7 5h3v1h-3zM2 6h3v1h-3zM7 6h3v1h-3zM2 7h3v1h-3zM7 7h3v1h-3zM2 8h3v1h-3zM7 8h3v1h-3zM2 9h3v1h-3zM7 9h3v1h-3zM2 10h3v1h-3zM7 10h3v1h-3z'/%3E%3C/svg%3E")}
+  [data-ic="bolt"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath d='M6 0h5v1h-5zM5 1h5v1h-5zM4 2h5v1h-5zM3 3h5v1h-5zM2 4h9v1h-9zM1 5h9v1h-9zM5 6h4v1h-4zM4 7h4v1h-4zM3 8h4v1h-4zM2 9h3v1h-3zM2 10h2v1h-2zM1 11h1v1h-1z'/%3E%3C/svg%3E")}
+  [data-ic="lock"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath d='M3 0h6v1h-6zM2 1h2v1h-2zM8 1h2v1h-2zM2 2h1v1h-1zM9 2h1v1h-1zM2 3h1v1h-1zM9 3h1v1h-1zM0 4h12v1h-12zM0 5h12v1h-12zM0 6h5v1h-5zM7 6h5v1h-5zM0 7h5v1h-5zM7 7h5v1h-5zM0 8h6v1h-6zM7 8h5v1h-5zM0 9h12v1h-12zM0 10h12v1h-12z'/%3E%3C/svg%3E")}
+  [data-ic="globe"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath d='M4 0h4v1h-4zM2 1h2v1h-2zM5 1h2v1h-2zM8 1h2v1h-2zM1 2h1v1h-1zM4 2h1v1h-1zM7 2h1v1h-1zM10 2h1v1h-1zM1 3h1v1h-1zM4 3h1v1h-1zM7 3h1v1h-1zM10 3h1v1h-1zM0 4h12v1h-12zM0 5h1v1h-1zM4 5h1v1h-1zM7 5h1v1h-1zM11 5h1v1h-1zM0 6h1v1h-1zM4 6h1v1h-1zM7 6h1v1h-1zM11 6h1v1h-1zM0 7h12v1h-12zM1 8h1v1h-1zM4 8h1v1h-1zM7 8h1v1h-1zM10 8h1v1h-1zM1 9h1v1h-1zM4 9h1v1h-1zM7 9h1v1h-1zM10 9h1v1h-1zM2 10h2v1h-2zM5 10h2v1h-2zM8 10h2v1h-2zM4 11h4v1h-4z'/%3E%3C/svg%3E")}
+  [data-ic="note"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath d='M4 0h8v1h-8zM4 1h8v1h-8zM4 2h2v1h-2zM10 2h2v1h-2zM4 3h2v1h-2zM10 3h2v1h-2zM4 4h2v1h-2zM10 4h2v1h-2zM4 5h2v1h-2zM10 5h2v1h-2zM4 6h2v1h-2zM10 6h2v1h-2zM2 7h4v1h-4zM8 7h4v1h-4zM1 8h5v1h-5zM7 8h5v1h-5zM1 9h5v1h-5zM7 9h5v1h-5zM2 10h3v1h-3zM8 10h3v1h-3z'/%3E%3C/svg%3E")}
+  [data-ic="speaker"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath d='M5 1h2v1h-2zM10 1h1v1h-1zM4 2h3v1h-3zM11 2h1v1h-1zM0 3h6v1h-6zM8 3h1v1h-1zM11 3h1v1h-1zM0 4h6v1h-6zM9 4h1v1h-1zM11 4h1v1h-1zM0 5h6v1h-6zM9 5h1v1h-1zM11 5h1v1h-1zM0 6h6v1h-6zM8 6h1v1h-1zM11 6h1v1h-1zM4 7h3v1h-3zM11 7h1v1h-1zM5 8h2v1h-2zM10 8h1v1h-1z'/%3E%3C/svg%3E")}
+  [data-ic="left"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath d='M6 1h2v1h-2zM5 2h3v1h-3zM4 3h3v1h-3zM3 4h3v1h-3zM2 5h3v1h-3zM2 6h3v1h-3zM3 7h3v1h-3zM4 8h3v1h-3zM5 9h3v1h-3zM6 10h2v1h-2z'/%3E%3C/svg%3E")}
+  [data-ic="right"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath d='M4 1h2v1h-2zM4 2h3v1h-3zM5 3h3v1h-3zM6 4h3v1h-3zM7 5h3v1h-3zM7 6h3v1h-3zM6 7h3v1h-3zM5 8h3v1h-3zM4 9h3v1h-3zM4 10h2v1h-2z'/%3E%3C/svg%3E")}
   /* iPhone / iPad (Safari): size to the visible area (toolbars and notch excluded) and let menus scroll */
   html.ios,html.ios body{height:var(--app-h,100%);overscroll-behavior:none}
   html.ios body{position:fixed;inset:0 0 auto 0;touch-action:manipulation}
@@ -212,7 +239,7 @@
   .char-grid::-webkit-scrollbar{display:none}
   .char-grid .char-card{flex:0 0 150px;scroll-snap-align:center;opacity:.6;transition:opacity .15s,transform .1s}
   .char-grid .char-card.selected{opacity:1}
-  .car-arrow{flex:none;cursor:pointer;width:38px;height:56px;padding:0;background:#fff;border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink);font:24px var(--pixel);line-height:1}
+  .car-arrow{flex:none;cursor:pointer;width:38px;height:56px;padding:0;background:#fff;border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink);font:24px var(--pixel);line-height:1;color:var(--ink)}
   .car-arrow:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
   .car-dots{display:flex;justify-content:center;gap:8px;margin-top:2px}
   .car-dots span{width:10px;height:10px;background:#e2d6bf;border:2px solid var(--ink);cursor:pointer}
@@ -255,7 +282,7 @@
   .power-btn:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink)}
   @keyframes glow{50%{box-shadow:4px 4px 0 var(--ink),0 0 0 4px #ffd65c}}
   .power-desc{margin:12px auto 0;max-width:430px;padding:8px 10px;background:#e8e0fb;border:2px solid var(--ink);font:19px/1.2 var(--mono)}
-  .power-desc b{display:block;margin-bottom:4px;font:10px var(--pixel)}
+  .power-desc b{display:block;margin-bottom:4px;font:22px/1 var(--mono);letter-spacing:1px}
   body.compact .power-area{bottom:calc(22px + env(safe-area-inset-bottom));flex-direction:column;align-items:center;gap:6px;z-index:4}
   body.compact .power-btn{min-width:0;width:108px;height:44px}
   body.compact .power-label{padding:0 4px;font-size:18px;letter-spacing:0;line-height:1}
@@ -328,6 +355,20 @@
   #mpPwdJoin{margin-top:8px}
   .room-host-opts{margin:6px auto 0;max-width:360px}
   .room-host-opts .vis-toggle{margin:8px 0}
+  .diff-toggle{display:grid;grid-template-columns:repeat(3,1fr);margin:6px 0 16px;border:3px solid var(--ink);background:#fff;box-shadow:3px 3px 0 var(--ink)}
+  .diff-opt{border:0;background:transparent;padding:7px 4px 6px;cursor:pointer;color:var(--ink-soft);display:flex;flex-direction:column;align-items:center;gap:3px}
+  .diff-opt+.diff-opt{border-left:3px solid var(--ink)}
+  .diff-opt b{font:22px/1 var(--mono);letter-spacing:1px}
+  .diff-opt small{font:16px/1 var(--mono)}
+  .diff-opt.selected{background:var(--yellow);color:var(--ink)}
+  .diff-opt[data-d="facil"].selected{background:var(--green)}
+  .diff-opt[data-d="dificil"].selected{background:var(--coral)}
+  .diff-opt:focus-visible{outline:3px solid var(--sky-dark);outline-offset:-5px}
+  .diff-toggle.small .diff-opt{padding:6px 2px}
+  .diff-toggle.small .diff-opt small{display:none}
+  .room-diff{font:19px var(--mono);color:var(--ink-soft);margin-top:2px}
+  .best-title{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+  .best-title em{font:18px var(--mono);font-style:normal;color:var(--ink)}
   .lobby-list{list-style:none;margin:12px 0;padding:0;background:#fff;border:3px solid var(--ink);text-align:left}
   .lobby-list li{display:flex;align-items:center;gap:10px;padding:6px 10px;border-top:2px dashed #eadfc6;font:22px var(--mono)}
   .lobby-list li:first-child{border-top:0}
@@ -407,7 +448,7 @@
       <div class="stat money panel"><div class="stat-label">ORÇAMENTO</div><div class="stat-value" id="money">R$ 90,00</div></div>
       <div class="stat time panel" id="timeBox"><div class="stat-label">TEMPO</div><div class="stat-value" id="time">03:00</div></div>
       <div class="stat score panel"><div class="stat-label">PONTOS</div><div class="stat-value" id="score">000</div></div>
-      <button class="icon-btn panel" id="pauseBtn" aria-label="Pausar">II</button>
+      <button class="icon-btn panel ic-only" id="pauseBtn" data-ic="pause" aria-label="Pausar"></button>
     </div>
   </div>
 
@@ -452,17 +493,17 @@
     <div class="tagline">a corrida das compras</div>
     <div class="title-heroes" id="titleHeroes"></div>
     <div class="menu-buttons">
-      <button class="play" id="menuPlay">JOGAR ▶</button>
-      <button class="play multi" id="menuMulti">MULTIPLAYER ⚔</button>
-      <button class="play secondary" id="menuRank">VER RANKING</button>
-      <button class="play secondary danger" id="menuExit">SAIR</button>
+      <button class="play" id="menuPlay" data-ic="play">JOGAR</button>
+      <button class="play multi" id="menuMulti" data-ic="users">MULTIPLAYER</button>
+      <button class="play secondary" id="menuRank" data-ic="trophy">VER RANKING</button>
+      <button class="play secondary danger" id="menuExit" data-ic="door">SAIR</button>
     </div>
     <div class="sound-box">
-      <label class="sound-row"><span>MÚSICA</span><input type="range" min="0" max="100" step="5" data-vol="music" aria-label="Volume da música" /><b data-vol-label="music"></b></label>
-      <label class="sound-row"><span>EFEITOS</span><input type="range" min="0" max="100" step="5" data-vol="sfx" aria-label="Volume dos efeitos" /><b data-vol-label="sfx"></b></label>
+      <label class="sound-row"><span data-ic="note">MÚSICA</span><input type="range" min="0" max="100" step="5" data-vol="music" aria-label="Volume da música" /><b data-vol-label="music"></b></label>
+      <label class="sound-row"><span data-ic="speaker">EFEITOS</span><input type="range" min="0" max="100" step="5" data-vol="sfx" aria-label="Volume dos efeitos" /><b data-vol-label="sfx"></b></label>
     </div>
     <div class="best-box">
-      <div class="best-title">MELHORES TEMPOS</div>
+      <div class="best-title">MELHORES TEMPOS <em id="bestDiff">Normal</em></div>
       <div class="best-list" id="bestList"><div class="rank-empty">Carregando ranking...</div></div>
     </div>
   </div>
@@ -471,26 +512,29 @@
   <div class="modal">
     <div class="pick-label first">ESCOLHA SEU PERSONAGEM</div>
     <div class="char-carousel">
-      <button class="car-arrow" id="charPrev" aria-label="Personagem anterior">‹</button>
+      <button class="car-arrow ic-only" id="charPrev" data-ic="left" aria-label="Personagem anterior"></button>
       <div class="char-grid" id="charGrid" role="radiogroup" aria-label="Personagem"></div>
-      <button class="car-arrow" id="charNext" aria-label="Próximo personagem">›</button>
+      <button class="car-arrow ic-only" id="charNext" data-ic="right" aria-label="Próximo personagem"></button>
     </div>
     <div class="car-dots" id="charDots"></div>
     <div class="power-desc" id="powerDesc"></div>
     <p class="lead" id="startLead"></p>
-    <div class="chips"><div class="chip"><b>7</b>itens na lista</div><div class="chip"><b id="chipBudget">R$ 90</b>de orçamento</div><div class="chip"><b>3:00</b>minutos</div></div>
-    <button class="play" id="startBtn">JOGAR ▶</button>
-    <button class="play secondary" id="selectBack">← VOLTAR</button>
+    <div class="chips"><div class="chip"><b>7</b>itens na lista</div><div class="chip"><b id="chipBudget">R$ 90</b>de orçamento</div><div class="chip"><b id="chipTime">3:00</b>minutos</div></div>
+    <div class="pick-label">DIFICULDADE</div>
+    <div class="diff-toggle" id="diffPick" role="radiogroup" aria-label="Dificuldade"></div>
+    <button class="play" id="startBtn" data-ic="play">JOGAR</button>
+    <button class="play secondary" id="selectBack" data-ic="back">VOLTAR</button>
     <div class="foot" id="startFoot">← → ou role para escolher · WASD anda · E pega · Q poder · ESC pausa · M som</div>
   </div>
 </div>
 <div class="shade hidden" id="rankScreen">
   <div class="modal">
     <div class="pick-label first">RANKING DE TEMPO</div>
+    <div class="diff-toggle small" id="rankDiffs" role="tablist" aria-label="Dificuldade"></div>
     <div class="rank-tabs" id="rankTabs" role="tablist"></div>
     <div class="rank-store" id="rankStore"></div>
     <ol class="rank-list" id="rankList"></ol>
-    <button class="play secondary" id="rankBack">← VOLTAR</button>
+    <button class="play secondary" id="rankBack" data-ic="back">VOLTAR</button>
   </div>
 </div>
 <div class="shade hidden" id="byeScreen">
@@ -498,7 +542,7 @@
     <div class="end-hero"><span class="hero big" id="byeHero"></span></div>
     <h2 class="end-title">Até a próxima!</h2>
     <p class="lead">Obrigado por jogar Market.io. Pode fechar esta aba quando quiser.</p>
-    <button class="play" id="byeBack">VOLTAR AO MENU</button>
+    <button class="play" id="byeBack" data-ic="home">VOLTAR AO MENU</button>
   </div>
 </div>
 <div class="shade hidden" id="mpScreen">
@@ -514,16 +558,16 @@
     <div class="mp-section"><span>CRIAR SALA</span></div>
     <input id="mpRoomName" class="mp-input" maxlength="22" placeholder="Nome da sala" autocomplete="off" aria-label="Nome da sala" />
     <div class="vis-toggle" id="mpVis" role="radiogroup" aria-label="Visibilidade da sala">
-      <button class="vis-opt selected" data-vis="public" role="radio" aria-checked="true">PÚBLICA</button>
-      <button class="vis-opt" data-vis="private" role="radio" aria-checked="false">PRIVADA 🔒</button>
+      <button class="vis-opt selected" data-vis="public" data-ic="globe" role="radio" aria-checked="true">PÚBLICA</button>
+      <button class="vis-opt" data-vis="private" data-ic="lock" role="radio" aria-checked="false">PRIVADA</button>
     </div>
     <input id="mpPwd" class="mp-input pwd hidden" maxlength="12" placeholder="Senha da sala" autocomplete="off" aria-label="Senha da sala" />
-    <button class="play" id="mpCreate">CRIAR SALA</button>
+    <button class="play" id="mpCreate" data-ic="plus">CRIAR SALA</button>
     <div class="mp-or">ou entre com o código de uma sala</div>
-    <div class="name-row"><input id="mpCode" class="mp-input code" maxlength="4" placeholder="ABCD" autocomplete="off" /><button class="play" id="mpJoin">ENTRAR</button></div>
+    <div class="name-row"><input id="mpCode" class="mp-input code" maxlength="4" placeholder="ABCD" autocomplete="off" /><button class="play" id="mpJoin" data-ic="enter">ENTRAR</button></div>
     <input id="mpPwdJoin" class="mp-input pwd hidden" maxlength="12" placeholder="Senha da sala privada" autocomplete="off" aria-label="Senha da sala privada" />
     <div class="name-status" id="mpStatus"></div>
-    <button class="play secondary" id="mpBack">← VOLTAR</button>
+    <button class="play secondary" id="mpBack" data-ic="back">VOLTAR</button>
   </div>
 </div>
 <div class="shade hidden" id="lobbyScreen">
@@ -534,17 +578,19 @@
     <div class="room-hint" id="roomHint">Passe este código para os amigos <button class="link-btn" id="copyCode">copiar</button></div>
     <div class="room-host-opts" id="roomHostOpts">
       <div class="vis-toggle" id="lobbyVis" role="radiogroup" aria-label="Visibilidade da sala">
-        <button class="vis-opt" data-vis="public" role="radio">PÚBLICA</button>
-        <button class="vis-opt" data-vis="private" role="radio">PRIVADA 🔒</button>
+        <button class="vis-opt" data-vis="public" data-ic="globe" role="radio">PÚBLICA</button>
+        <button class="vis-opt" data-vis="private" data-ic="lock" role="radio">PRIVADA</button>
       </div>
       <input id="lobbyPwd" class="mp-input pwd hidden" maxlength="12" placeholder="Senha da sala" autocomplete="off" aria-label="Senha da sala" />
+      <div class="diff-toggle small" id="lobbyDiff" role="radiogroup" aria-label="Dificuldade da sala"></div>
     </div>
+    <div class="room-diff" id="roomDiff"></div>
     <ul class="lobby-list" id="lobbyList"></ul>
     <div class="mp-label">SEU PERSONAGEM</div>
     <div class="mp-heroes" id="lobbyHeroes"></div>
     <div class="name-status" id="lobbyStatus"></div>
-    <button class="play" id="lobbyStart">COMEÇAR PARTIDA</button>
-    <button class="play secondary danger" id="lobbyLeave">SAIR DA SALA</button>
+    <button class="play" id="lobbyStart" data-ic="play">COMEÇAR PARTIDA</button>
+    <button class="play secondary danger" id="lobbyLeave" data-ic="door">SAIR DA SALA</button>
   </div>
 </div>
 <div class="shade hidden" id="mpEndScreen">
@@ -553,8 +599,8 @@
     <h2 class="end-title" id="mpEndTitle">Fim de partida</h2>
     <p class="lead" id="mpEndText"></p>
     <ol class="rank-list" id="mpStandings"></ol>
-    <button class="play" id="mpAgain">VOLTAR PARA A SALA</button>
-    <button class="play secondary danger" id="mpQuit">SAIR DO MULTIPLAYER</button>
+    <button class="play" id="mpAgain" data-ic="home">VOLTAR PARA A SALA</button>
+    <button class="play secondary danger" id="mpQuit" data-ic="door">SAIR DO MULTIPLAYER</button>
   </div>
 </div>
 <div class="shade hidden" id="pauseScreen">
@@ -562,13 +608,13 @@
     <h2 class="end-title">PAUSADO</h2>
     <p class="lead" id="pauseInfo"></p>
     <div class="menu-buttons">
-      <button class="play" id="pauseResume">RETOMAR ▶</button>
-      <button class="play secondary" id="pauseRestart">REINICIAR ↻</button>
-      <button class="play secondary danger" id="pauseExit">SAIR PARA O MENU</button>
+      <button class="play" id="pauseResume" data-ic="play">RETOMAR</button>
+      <button class="play secondary" id="pauseRestart" data-ic="restart">REINICIAR</button>
+      <button class="play secondary danger" id="pauseExit" data-ic="door">SAIR PARA O MENU</button>
     </div>
     <div class="sound-box">
-      <label class="sound-row"><span>MÚSICA</span><input type="range" min="0" max="100" step="5" data-vol="music" aria-label="Volume da música" /><b data-vol-label="music"></b></label>
-      <label class="sound-row"><span>EFEITOS</span><input type="range" min="0" max="100" step="5" data-vol="sfx" aria-label="Volume dos efeitos" /><b data-vol-label="sfx"></b></label>
+      <label class="sound-row"><span data-ic="note">MÚSICA</span><input type="range" min="0" max="100" step="5" data-vol="music" aria-label="Volume da música" /><b data-vol-label="music"></b></label>
+      <label class="sound-row"><span data-ic="speaker">EFEITOS</span><input type="range" min="0" max="100" step="5" data-vol="sfx" aria-label="Volume dos efeitos" /><b data-vol-label="sfx"></b></label>
     </div>
   </div>
 </div>
@@ -578,7 +624,7 @@
     <h2 class="end-title" id="endTitle">Compra finalizada!</h2>
     <p class="lead" id="endText"></p>
     <div class="results">
-      <div class="result"><span>SEU TEMPO</span><b id="runTime">0:00</b></div>
+      <div class="result"><span id="runTimeLabel">SEU TEMPO</span><b id="runTime">0:00</b></div>
       <div class="result"><span>TOTAL GASTO</span><b id="spent">R$ 0,00</b></div>
       <div class="result"><span>SALDO</span><b id="remaining">R$ 0,00</b></div>
       <div class="result"><span>LISTA</span><b id="accuracy">0%</b></div>
@@ -586,11 +632,11 @@
     </div>
     <form class="name-form" id="nameForm" autocomplete="off">
       <label for="nameInput">Coloque seu nome no ranking</label>
-      <div class="name-row"><input id="nameInput" maxlength="14" placeholder="Seu nome" enterkeyhint="send" /><button class="play" id="nameSave" type="submit">SALVAR</button></div>
+      <div class="name-row"><input id="nameInput" maxlength="14" placeholder="Seu nome" enterkeyhint="send" /><button class="play" id="nameSave" type="submit" data-ic="save">SALVAR</button></div>
       <div class="name-status" id="nameStatus"></div>
     </form>
-    <button class="play" id="againBtn">JOGAR DE NOVO ↻</button>
-    <button class="play secondary" id="switchBtn">MENU PRINCIPAL</button>
+    <button class="play" id="againBtn" data-ic="restart">JOGAR DE NOVO</button>
+    <button class="play secondary" id="switchBtn" data-ic="home">MENU PRINCIPAL</button>
   </div>
 </div>
 
@@ -604,11 +650,22 @@
   const $ = id => document.getElementById(id);
   const INK='#3b2f4a', CREAM='#fff8e7', PIXEL_FONT="'Press Start 2P',monospace";
   const FRAME = 128, MATCH_TIME = 180, POWER_COOLDOWN = 30;
+  // Difficulty: match length plus how busy the store gets (arrival interval multiplier, queue caps, starting queues, aisle shoppers).
+  const DIFFS = {
+    facil:  {label:'Fácil',   time:240, spawn:1.5, cap:-1, seed:-1, bots:3, aisle:0, desc:'4:00 · lojas calmas'},
+    normal: {label:'Normal',  time:180, spawn:1,   cap:0,  seed:0,  bots:4, aisle:0, desc:'3:00 · o clássico'},
+    dificil:{label:'Difícil', time:135, spawn:.68, cap:1,  seed:1,  bots:7, aisle:1, desc:'2:15 · mercado lotado'}
+  };
+  const DIFF_KEYS = Object.keys(DIFFS);
+  let diff='normal';
+  try { const d=localStorage.getItem('market-io-diff'); if (DIFFS[d]) diff=d; } catch(e){}
+  const curDiff = () => DIFFS[state.diff||diff];
+  const matchTime = () => curDiff().time;
 
   /* ======================= Characters, powers and stores ======================= */
   const CHARACTERS = [
     {id:'gilvan',   name:'Gilvan',   store:'mercado',     sheet:'./assets/gilvan-128.webp',
-     power:'OLHO CLÍNICO', powerDesc:'Poder: mostra por 5 segundos o produto mais vantajoso de cada item que falta.'},
+     power:'OLHO CLÍNICO', cooldown:20, powerDesc:'Poder: mostra por 15 segundos o produto mais vantajoso de cada item que falta. Recarrega em 20s, e as filas do mercado dele são um pouco menores.'},
     {id:'watla',    name:'Watla',    store:'suplementos', sheet:'./assets/watla-128.webp',
      power:'CONFUSÃO', powerDesc:'Poder: confunde os outros clientes por 10 segundos; eles saem das filas e liberam os caixas.'},
     {id:'francisco',name:'Francisco',store:'informatica', sheet:'./assets/francisco-128.webp',
@@ -1018,8 +1075,9 @@
     $('carryText').textContent = c ? `${state.carried.length}/${cap()}` : (state.compact ? '—' : 'SEM CESTA');
     $('carry').classList.toggle('full', !!c && state.carried.length>=cap());
   }
+  const heroCooldown = () => hero.cooldown || POWER_COOLDOWN;
   function updatePower(){
-    const pct = state.powerCd>0 ? (1-state.powerCd/POWER_COOLDOWN)*100 : 100;
+    const pct = state.powerCd>0 ? (1-state.powerCd/heroCooldown())*100 : 100;
     $('powerFill').style.width=pct+'%';
     $('powerBtn').classList.toggle('ready', state.powerCd<=0 && state.mode==='playing');
     const active = state.clock<state.activeUntil;
@@ -1036,6 +1094,15 @@
     const st=STORES[c.store], icons=st.items.slice(0,3).map((t,f)=>`<span class="spr" style="--s:26px;--c:${f%4};--r:${Math.floor(f/4)};--sheet:url(${st.sheet})"></span>`).join('');
     return `<button class="char-card" role="radio" data-i="${i}"><span class="hero" style="${heroStyle(c)}"></span><span class="char-name">${c.name}</span><span class="char-store">${st.label}</span><span class="char-icons">${icons}</span></button>`;
   }).join('');
+  function diffButtons(cur, small){ return DIFF_KEYS.map(k=>`<button class="diff-opt ${k===cur?'selected':''}" data-d="${k}" role="radio" aria-checked="${k===cur}"><b>${DIFFS[k].label.toUpperCase()}</b>${small?'':`<small>${DIFFS[k].desc}</small>`}</button>`).join(''); }
+  function renderDiffPick(){ $('diffPick').innerHTML=diffButtons(diff); $('chipTime').textContent=fmtClock(DIFFS[diff].time); }
+  const fmtClock = t => `${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`;
+  function setDiff(k){
+    if (!DIFFS[k]||k===diff) return; diff=k; snd('tick');
+    try { localStorage.setItem('market-io-diff',k); } catch(e){}
+    renderDiffPick(); renderBest(); if (state.mode==='menu'){ state.diff=diff; state.time=matchTime(); seedQueues(); updateHUD(); }
+  }
+  $('diffPick').addEventListener('click',e=>{ const b=e.target.closest('.diff-opt'); if (b) setDiff(b.dataset.d); });
   function selectChar(i, scroll=true){
     const prevSel=selected; selected=(i+CHARACTERS.length)%CHARACTERS.length; if (prevSel!==selected) snd('tick');
     const c=CHARACTERS[selected], st=STORES[c.store];
@@ -1043,10 +1110,10 @@
     document.querySelectorAll('#charDots span').forEach((d,k)=>d.classList.toggle('on',k===selected));
     if (scroll && typeof centerCard==='function') centerCard(selected);
     $('startLead').textContent=st.lead; $('chipBudget').textContent='R$ '+st.budget.toLocaleString('pt-BR');
-    $('powerDesc').innerHTML=`<b>⚡ ${c.power}</b> ${c.powerDesc.replace('Poder: ','')}`;
-    $('startBtn').textContent=`JOGAR COM ${c.name.toUpperCase()} ▶`;
+    $('powerDesc').innerHTML=`<b><i class="ic" data-ic="bolt"></i>${c.power}</b> ${c.powerDesc.replace('Poder: ','')}`;
+    $('startBtn').textContent=`JOGAR COM ${c.name.toUpperCase()}`;
     requestAnimationFrame(measureInsets);
-    applyStore(c.id); state.money=st.budget; state.basket={}; state.lastTimerValue=null; state.time=MATCH_TIME; state.player.x=START.x; state.player.y=START.y; state.camera.init=false;
+    applyStore(c.id); state.money=st.budget; state.basket={}; state.lastTimerValue=null; state.diff=diff; state.time=matchTime(); state.player.x=START.x; state.player.y=START.y; state.camera.init=false;
     seedQueues(); updateHUD();
   }
   document.querySelectorAll('.char-card').forEach(el=>el.addEventListener('click',()=>selectChar(+el.dataset.i)));
@@ -1083,8 +1150,9 @@
   }
   function seedQueues(){
     state.shoppers=[]; for (const c of counters){ c.queue=[]; c.t=0; }
-    const seed={1:2,2:3,3:2,0:0};
-    for (const c of counters) for (let k=0;k<seed[c.n];k++){ const s=makeShopper(c,k); state.shoppers.push(s); c.queue.push(s); }
+    const seed={1:2,2:3,3:2,0:0}, d=curDiff();
+    for (const c of counters){ const n=Math.max(0, seed[c.n]+(c.express?Math.max(0,d.seed):d.seed)-(hero.id==='gilvan'&&c.n===2?1:0));
+      for (let k=0;k<n;k++){ const s=makeShopper(c,k); state.shoppers.push(s); c.queue.push(s); } }
   }
   function queueSpot(c,k){ return {x:c.cx+30, y:c.y+c.h+46+k*64}; }
   const scanTime = c => c.express ? .45 : .8;
@@ -1146,8 +1214,10 @@
     state.spawnT-=dt;
     if (state.spawnT<=0 && !confused){
       const rush=RUSH[state.container||'none'];
-      state.spawnT=rnd(rush.min,rush.max);
-      const express=Math.random()<rush.expressP, pool=counters.filter(c=>!!c.express===express && c.queue.length<(express?rush.expressCap:rush.cap));
+      const d=curDiff(), gil=hero.id==='gilvan'?1.25:1;
+      state.spawnT=rnd(rush.min,rush.max)*d.spawn*gil;
+      const capN=Math.max(1,rush.cap+d.cap), capX=Math.max(1,rush.expressCap+Math.max(0,d.cap));
+      const express=Math.random()<rush.expressP, pool=counters.filter(c=>!!c.express===express && c.queue.length<(express?capX:capN));
       if (pool.length){ const c=pool[Math.floor(Math.random()*pool.length)], s=makeShopper(c); state.shoppers.push(s); c.queue.push(s); }
     }
   }
@@ -1182,8 +1252,9 @@
   /* ======================= Lifecycle ======================= */
   function reset(keepStore=false){
     try { localStorage.setItem('market-io-hero', hero.id); } catch(e){}
+    state.diff = (mp&&mp.inMatch&&DIFFS[mp.diff]) ? mp.diff : diff;
     if (!keepStore) applyStore(hero.id);
-    Object.assign(state,{mode:'playing',time:MATCH_TIME,score:0,money:store.budget,spent:0,basket:{},taken:new Set(),particles:[],floaters:[],nearby:null,nearbyKey:null,lastTimerValue:null,interactCooldown:0,
+    Object.assign(state,{mode:'playing',time:matchTime(),score:0,money:store.budget,spent:0,basket:{},taken:new Set(),particles:[],floaters:[],nearby:null,nearbyKey:null,lastTimerValue:null,interactCooldown:0,
       container:null,carried:[],queueAt:null,scanned:0,delivered:0,powerCd:0,hintUntil:0,hintSet:new Set(),confusedUntil:0,motoUntil:0,activeUntil:0,spawnT:3,clock:0,pendingPick:null,mpMenu:false,mpFinished:false});
     state.player={x:START.x,y:START.y,r:22,face:-Math.PI/2,speed:260,step:0,moving:false};
     state.bots=[
@@ -1191,7 +1262,8 @@
       {x:2400,y:LANES[0],lane:{x1:150,x2:WORLD.w-150},dir:-1,speed:58,wait:0,step:0,sheet:1,face:1,nextStop:4},
       {x:900, y:LANES[1],lane:{x1:150,x2:WORLD.w-150},dir:1, speed:64,wait:0,step:0,sheet:2,face:2,nextStop:3},
       {x:2000,y:LANES[1],lane:{x1:150,x2:WORLD.w-150},dir:-1,speed:66,wait:0,step:0,sheet:4,face:1,nextStop:5}
-    ];
+    ].slice(0,curDiff().bots);
+    if (curDiff().bots>4) addAisleShoppers(curDiff().bots-4);
     seedQueues();
     state.camera.init=false; state.last=performance.now();
     state.lastSec=null; state.hurried=false; state.stepBeat=0; state.prevCd=0; state.chimeT=rnd(25,45);
@@ -1212,8 +1284,9 @@
     $('endText').textContent = success?`Lista completa, paga e dentro do orçamento. Bônus de ${bonus} pontos pelo tempo e pelo troco!`:'O tempo acabou antes de pagar toda a lista. Planeje a rota, escolha bem entre cestinha e carrinho e tente de novo!';
     $('spent').textContent=formatMoney(state.spent); $('remaining').textContent=formatMoney(state.money);
     $('accuracy').textContent=Math.round(completedCount()/inventory.length*100)+'%';
-    state.elapsed = +(MATCH_TIME-state.time).toFixed(1); state.success=success;
+    state.elapsed = +(matchTime()-state.time).toFixed(1); state.success=success;
     $('runTime').textContent = success ? fmtTime(state.elapsed) : 'não concluiu';
+    $('runTimeLabel').textContent = `SEU TEMPO · ${curDiff().label.toUpperCase()}`;
     $('finalScore').textContent=state.score;
     $('scoreBreak').textContent = bonus ? `${base} pontos dos produtos + ${bonus} de bônus` : `${base} pontos dos produtos`;
     $('nameForm').style.display = success ? '' : 'none';
@@ -1230,7 +1303,8 @@
   function enterMenu(id){ if (id!=='mpScreen' && typeof scanStop==='function') scanStop(); GA.engineStop(); GA.duck(false); GA.setRush(false); GA.music('menu'); state.mode='menu'; state.keys={}; state.touch={x:0,y:0}; document.body.classList.add('in-menu'); showScreen(id); }
   function showTitle(){ enterMenu('titleScreen'); state.camera.init=false; loadRanking(); }
   function showSelect(){ enterMenu('startScreen'); selectChar(selected); requestAnimationFrame(()=>centerCard(selected,false)); }
-  function showRanking(tab){ rankTab = tab ?? selected; enterMenu('rankScreen'); renderRank(); loadRanking(); }
+  $('rankDiffs').addEventListener('click',e=>{ const b=e.target.closest('.diff-opt'); if (b){ rankDiff=b.dataset.d; snd('tick'); renderRank(); } });
+  function showRanking(tab, d){ rankTab = tab ?? selected; rankDiff = d || diff; enterMenu('rankScreen'); renderRank(); loadRanking(); }
   function exitGame(){ $('byeHero').style.cssText=heroStyle(CHARACTERS[selected]); enterMenu('byeScreen'); try { window.close(); } catch(e){} }
   const toMenu = showTitle;
   function pause(){
@@ -1244,7 +1318,7 @@
     $('pauseRestart').style.display=''; $('pauseExit').textContent='SAIR PARA O MENU';
     if (state.mode==='playing'){
       state.mode='paused'; state.keys={}; state.touch={x:0,y:0}; GA.duck(true); GA.engineStop();
-      $('pauseInfo').textContent=`${hero.name} · ${store.label} · ${$('time').textContent} restantes`;
+      $('pauseInfo').textContent=`${hero.name} · ${store.label} · ${curDiff().label} · ${$('time').textContent} restantes`;
       showScreen('pauseScreen');
     } else if (state.mode==='paused') resume();
   }
@@ -1252,29 +1326,36 @@
 
   /* ======================= Time ranking (online, /api/ranking) ======================= */
   const API='/api/ranking';
-  let ranking=null, rankError=false, rankTab=0, lastSaved=null;
+  let ranking=null, rankError=false, rankTab=0, rankDiff=null, lastSaved=null;
   const fmtTime = t => `${Math.floor(t/60)}:${(t%60).toFixed(1).padStart(4,'0').replace('.',',')}`;
   const esc = v => String(v).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   async function loadRanking(){
-    try { const r=await fetch(API,{cache:'no-store'}); if (!r.ok) throw new Error(r.status); ranking=await r.json(); rankError=false; }
+    try { const r=await fetch(API,{cache:'no-store'}); if (!r.ok) throw new Error(r.status); ranking=await r.json(); rankError=false;
+      // the list is cached for a few seconds; keep a run saved just now even if the cache has not caught up
+      if (lastSaved){ const L=lastSaved, rows=((ranking[L.diff]=ranking[L.diff]||{})[L.hero]=ranking[L.diff][L.hero]||[]);
+        if (!rows.some(e=>e.name===L.name&&Math.abs(e.time-L.time)<.05)){ rows.push({name:L.name,time:L.time,score:L.score,date:L.date}); rows.sort((a,b)=>a.time-b.time||b.score-a.score); rows.splice(10); } } }
     catch(e){ rankError=true; }
     renderBest(); renderRank();
   }
   function renderBest(){
+    $('bestDiff').textContent=DIFFS[diff].label;
+    const R=ranking&&ranking[diff];
     $('bestList').innerHTML = (!ranking&&!rankError) ? '<div class="rank-empty">Carregando ranking...</div>' :
-      CHARACTERS.map(c=>{ const top=ranking&&ranking[c.id]&&ranking[c.id][0];
+      CHARACTERS.map(c=>{ const top=R&&R[c.id]&&R[c.id][0];
         return `<div class="best-row"><span class="hero mini" style="${heroStyle(c)}"></span><b>${c.name}</b><span>${top?esc(top.name):'ninguém ainda'}</span><span class="t">${top?fmtTime(top.time):'--:--'}</span></div>`; }).join('')
       + (rankError&&!ranking?'<div class="rank-empty">Ranking indisponível agora.</div>':'');
   }
   function renderRank(){
+    const rd=rankDiff||diff;
+    $('rankDiffs').innerHTML=diffButtons(rd,true);
     $('rankTabs').innerHTML = CHARACTERS.map((c,i)=>`<button class="rank-tab ${i===rankTab?'selected':''}" role="tab" aria-selected="${i===rankTab}" data-i="${i}"><span class="hero mini" style="${heroStyle(c)}"></span>${c.name.toUpperCase()}</button>`).join('');
     $('rankTabs').querySelectorAll('.rank-tab').forEach(b=>b.addEventListener('click',()=>{ rankTab=+b.dataset.i; renderRank(); }));
-    const c=CHARACTERS[rankTab]; $('rankStore').textContent=`${STORES[c.store].label} · top 10 por menor tempo`;
-    const rows = ranking && ranking[c.id];
+    const c=CHARACTERS[rankTab]; $('rankStore').textContent=`${STORES[c.store].label} · ${DIFFS[rd].label} · top 10 por menor tempo`;
+    const rows = ranking && ranking[rd] && ranking[rd][c.id];
     if (!rows){ $('rankList').innerHTML=`<li class="rank-empty">${rankError?'Ranking indisponível agora. Tente de novo mais tarde.':'Carregando ranking...'}</li>`; return; }
     if (!rows.length){ $('rankList').innerHTML='<li class="rank-empty">Ninguém concluiu ainda. Seja o primeiro!</li>'; return; }
     $('rankList').innerHTML = rows.map((r,i)=>{
-      const me = lastSaved && lastSaved.hero===c.id && lastSaved.name===r.name && Math.abs(lastSaved.time-r.time)<.05;
+      const me = lastSaved && lastSaved.hero===c.id && lastSaved.diff===rd && lastSaved.name===r.name && Math.abs(lastSaved.time-r.time)<.05;
       return `<li class="${me?'me':''}"><span class="rank-pos">${i+1}º</span><span>${esc(r.name)}</span><span class="rank-time">${fmtTime(r.time)}</span><span class="rank-score">${r.score} pts</span></li>`; }).join('');
   }
   async function saveRanking(e){
@@ -1284,15 +1365,16 @@
     if (!name){ st.textContent='Digite seu nome para entrar no ranking.'; st.className='name-status err'; return; }
     $('nameSave').disabled=true; st.textContent='Salvando...'; st.className='name-status';
     try {
-      const r=await fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({hero:hero.id,name,time:state.elapsed,score:state.score})});
+      const r=await fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({hero:hero.id,diff:state.diff,name,time:state.elapsed,score:state.score})});
       const d=await r.json().catch(()=>({}));
       if (!r.ok) throw new Error(d.error||'Não foi possível salvar.');
       state.saved=true; $('nameInput').disabled=true;
       try { localStorage.setItem('market-io-name',name); } catch(_){}
-      ranking=ranking||{}; ranking[hero.id]=d.top; lastSaved={hero:hero.id,name:d.top.find(t=>Math.abs(t.time-state.elapsed)<.05)?.name||name,time:state.elapsed};
-      st.innerHTML=`Salvo! ${esc(hero.name)}: você ficou em <b>${d.position}º lugar</b>. <button type="button" class="link-btn" id="seeRank">ver ranking</button>`;
+      ranking=ranking||{}; (ranking[state.diff]=ranking[state.diff]||{})[hero.id]=d.top;
+      lastSaved={diff:state.diff,hero:hero.id,name:d.top.find(t=>Math.abs(t.time-state.elapsed)<.05)?.name||cleanName(name),time:state.elapsed,score:state.score,date:Date.now()};
+      st.innerHTML=`Salvo! ${esc(hero.name)} · ${curDiff().label}: você ficou em <b>${d.position}º lugar</b>. <button type="button" class="link-btn" id="seeRank">ver ranking</button>`;
       st.className='name-status ok';
-      $('seeRank').addEventListener('click',()=>showRanking(CHARACTERS.findIndex(c=>c.id===hero.id)));
+      { const sd=state.diff; $('seeRank').addEventListener('click',()=>showRanking(CHARACTERS.findIndex(c=>c.id===hero.id), sd)); }
     } catch(err){ st.textContent=err.message||'Não foi possível salvar.'; st.className='name-status err'; $('nameSave').disabled=false; }
   }
 
@@ -1312,8 +1394,8 @@
     let used=false;
     if (hero.id==='gilvan'){
       const best=bestPackagesNeeded();
-      if (best.length){ state.hintSet=new Set(best.map(p=>p.id)); state.hintUntil=state.clock+5; state.activeUntil=state.hintUntil; used=true;
-        toast('Olho clínico! As melhores ofertas estão brilhando por 5 segundos.','good'); }
+      if (best.length){ state.hintSet=new Set(best.map(p=>p.id)); state.hintUntil=state.clock+15; state.activeUntil=state.hintUntil; used=true;
+        toast('Olho clínico! As melhores ofertas estão brilhando por 15 segundos.','good'); }
       else toast('Nada para destacar: sua lista já está completa.');
     } else if (hero.id==='watla'){
       let n=0;
@@ -1331,7 +1413,7 @@
       if (pick){ if (mp&&mp.inMatch) requestPick(pick,true); else buy(pick,true); used=true; }
       else toast('Nada para comprar de longe: lista completa ou sem orçamento.');
     }
-    if (used){ state.powerCd=POWER_COOLDOWN; state.prevCd=POWER_COOLDOWN; updatePower(); snd('power_'+hero.id); }
+    if (used){ state.powerCd=heroCooldown(); state.prevCd=state.powerCd; updatePower(); snd('power_'+hero.id); }
   }
 
   /* ======================= Movement ======================= */
@@ -1458,7 +1540,7 @@
     if (n.type==='stand'){
       const kind=n.stand.kind;
       if (state.container && state.carried.length){ toast('Pague os itens que estão com você antes de trocar.','warn'); return; }
-      if (!state.container) addAisleShoppers(kind==='cart'?3:1);
+      if (!state.container) addAisleShoppers((kind==='cart'?3:1)+curDiff().aisle);
       state.container=kind; state.spawnT=Math.min(state.spawnT,.6); snd('grab'); addParticles(n.stand.x,n.stand.y-40,['#e04848','#ffd65c','#9aa1ab'],16);
       floater(n.stand.x,n.stand.y-110,'+ '+CONTAINERS[kind].name.toLowerCase(),'#c95a4c');
       updateHUD(); updateNearby(true);
@@ -1779,7 +1861,7 @@
       const peer=new Peer('marketio-'+code.toLowerCase(), peerOptions());
       peer.on('open',()=>{
         mp={role:'host',code,peer,conns:new Map(),myId:'host',players:[{id:'host',name,hero:mpHero,color:MP_COLORS[0]}],remotes:new Map(),inMatch:false,results:[],over:false,sendT:0,stockers:[],restocks:[],base:{},clock:0,
-            room:{name:roomName,priv},pwd:priv?pwd:'',beacon:null};
+            room:{name:roomName,priv,diff},pwd:priv?pwd:'',beacon:null};
         showLobby(); beaconSync();
       });
       peer.on('connection',conn=>hostAccept(conn));
@@ -1830,7 +1912,7 @@
 
   // ----- public room list (no server: public rooms announce themselves on well-known peer ids) -----
   const ROOM_SLOTS=16, slotId=i=>'marketio-pub-'+i;
-  function roomInfo(){ const h=mp.players[0]; return {t:'room',v:1,code:mp.code,name:mp.room.name,n:mp.players.length,max:4,host:h?h.name:'',hero:h?h.hero:'gilvan',open:!mp.inMatch&&mp.players.length<4}; }
+  function roomInfo(){ const h=mp.players[0]; return {t:'room',v:1,code:mp.code,name:mp.room.name,diff:mp.room.diff||'normal',n:mp.players.length,max:4,host:h?h.name:'',hero:h?h.hero:'gilvan',open:!mp.inMatch&&mp.players.length<4}; }
   function beaconSync(){
     if (!mp||mp.role!=='host') return;
     const want=!mp.room.priv && !mp.inMatch && mp.players.length<4;
@@ -1883,7 +1965,7 @@
     const rooms=scan?[...scan.rooms.values()].sort((a,b)=>b.n-a.n||a.name.localeCompare(b.name)):[];
     if (!rooms.length){ el.innerHTML=`<li class="room-empty">${esc(msg || (scan&&scan.busy?'Procurando salas...':'Nenhuma sala pública agora. Crie a sua!'))}</li>`; return; }
     el.innerHTML=rooms.map(r=>{ const h=CHARACTERS.find(c=>c.id===r.hero)||CHARACTERS[0];
-      return `<li><span class="hero mini" style="${heroStyle(h)}"></span><span class="room-info"><span class="room-name">${esc(cleanRoom(r.name)||'Sala')}</span><span class="room-meta">${Math.min(4,r.n|0)}/4 jogadores · ${esc(cleanName(r.host))}</span></span><button class="play" data-room="${esc(r.code)}">ENTRAR</button></li>`; }).join('');
+      return `<li><span class="hero mini" style="${heroStyle(h)}"></span><span class="room-info"><span class="room-name">${esc(cleanRoom(r.name)||'Sala')}</span><span class="room-meta">${Math.min(4,r.n|0)}/4 · ${esc(cleanName(r.host))} · ${(DIFFS[r.diff]||DIFFS.normal).label}</span></span><button class="play" data-ic="enter" data-room="${esc(r.code)}">ENTRAR</button></li>`; }).join('');
   }
   $('roomList').addEventListener('click',e=>{ const b=e.target.closest('[data-room]'); if (!b) return; $('mpCode').value=b.dataset.room; $('mpPwdJoin').classList.add('hidden'); $('mpPwdJoin').value=''; mpJoin(); });
   $('roomsRefresh').addEventListener('click',()=>{ if (!scan) scanStart(); else { if (!scan.busy){ scan.first=true; } scanRooms(); } });
@@ -1901,6 +1983,7 @@
     else if (!mp.pwd && mp.room.priv){ mp.room={...mp.room,priv:false}; broadcastLobby(); }
   });
   $('mpCode').addEventListener('input',()=>{ $('mpPwdJoin').classList.add('hidden'); });
+  $('lobbyDiff').addEventListener('click',e=>{ const b=e.target.closest('.diff-opt'); if (!b||!mp||mp.role!=='host'||mp.inMatch) return; mp.room={...mp.room,diff:b.dataset.d}; snd('tick'); broadcastLobby(); });
   $('mpPwdJoin').addEventListener('keydown',e=>{ if (e.key==='Enter') mpJoin(); });
 
   // ----- host side -----
@@ -1944,8 +2027,9 @@
     applyStore(mp.players[0].hero,true,key);
     const data=storeData();
     mp.inMatch=true; mp.over=false; mp.results=[]; mp.restocks=[]; mp.base=Object.fromEntries(data.pkgs.map(p=>[p.id,p.price]));
-    mpSendAll({t:'start',store:key,data}); broadcastLobby();
-    startMatch(key,data);
+    const dk=DIFFS[mp.room.diff]?mp.room.diff:'normal';
+    mpSendAll({t:'start',store:key,data,diff:dk}); broadcastLobby();
+    startMatch(key,data,dk);
   }
   function hostPick(id,pkgId,remote){
     if (!mp.inMatch) return;
@@ -1985,7 +2069,7 @@
     switch(d.t){
       case 'lobby': mp.players=d.players; mp.inMatch=d.inMatch; if (d.room) mp.room=d.room; renderLobby(); renderBoard(); break;
       case 'deny': { const r=d.reason, code=mp.code; mpLeave(); showMulti(); $('mpCode').value=code; if (d.pwd){ $('mpPwdJoin').classList.remove('hidden'); $('mpPwdJoin').value=''; setTimeout(()=>$('mpPwdJoin').focus(),50); } mpStatus(r,true); break; }
-      case 'start': startMatch(d.store,d.data); break;
+      case 'start': startMatch(d.store,d.data,d.diff); break;
       case 'pos': applyPos(d.id,d); break;
       case 'taken': onTaken(d.pkg,d.by,d.remote); break;
       case 'denied': if (state.pendingPick===d.pkg){ state.pendingPick=null; toast('Outro jogador pegou antes de você! Um repositor vai trazer mais.','warn'); } break;
@@ -1996,14 +2080,15 @@
       case 'toLobby': endMatchLocal(); showLobby(); break;
     }
   }
-  function startMatch(key,data){
+  function startMatch(key,data,dk){
     const me=mp.players.find(q=>q.id===mp.myId), idx=Math.max(0,mp.players.indexOf(me));
+    mp.diff=DIFFS[dk]?dk:'normal';
     mp.inMatch=true; mp.over=false; mp.results=[]; mp.stockers=[]; mp.remotes.clear(); mp.sendT=0;
     applyStore(me?me.hero:mpHero,false,key,data);
     reset(true);
     state.player.x=START.x+(idx-1.5)*70; state.camera.init=false;
     document.body.classList.add('mp-on'); renderBoard();
-    toast(`Loja sorteada: ${STORES[key].label}! Pegue uma cesta e dispute os produtos com os outros jogadores.`);    snd('start');
+    toast(`Loja sorteada: ${STORES[key].label} · ${DIFFS[mp.diff].label}! Pegue uma cesta e dispute os produtos com os outros jogadores.`);    snd('start');
   }
   function endMatchLocal(){ if (mp){ mp.inMatch=false; mp.stockers=[]; mp.remotes.clear(); } state.mpFinished=false; state.mpMenu=false; document.body.classList.remove('mp-on'); }
   function requestPick(pk,remote){
@@ -2040,7 +2125,7 @@
     if (state.mpFinished) return;
     state.mode='ended'; state.mpFinished=true; state.mpMenu=false; $('timeBox').classList.remove('low');
     GA.engineStop(); GA.setRush(false); GA.duck(false); snd(success?'win':'lose');
-    mpSend({t:'done',time:success?+(MATCH_TIME-state.time).toFixed(1):null});
+    mpSend({t:'done',time:success?+(matchTime()-state.time).toFixed(1):null});
     $('mpEndHero').style.cssText=heroStyle(hero);
     showScreen('mpEndScreen'); renderMpEnd();
   }
@@ -2074,8 +2159,11 @@
     if (screen==='lobbyScreen'){ const n=mp.players.length; if (lobbyCount&&n>lobbyCount) snd('join'); else if (lobbyCount&&n<lobbyCount) snd('leave'); lobbyCount=n; } else lobbyCount=mp.players.length;
     $('roomCode').textContent=mp.code;
     const room=mp.room||{name:'Sala',priv:false};
-    $('roomTitle').textContent=(room.priv?'🔒 ':'')+room.name;
+    $('roomTitle').innerHTML=(room.priv?'<i class="ic" data-ic="lock"></i>':'')+esc(room.name);
     $('roomHostOpts').style.display = mp.role==='host' ? '' : 'none';
+    const rdk=DIFFS[room.diff]?room.diff:'normal';
+    $('roomDiff').textContent=`Dificuldade: ${DIFFS[rdk].label} · ${fmtClock(DIFFS[rdk].time)} de partida`;
+    if (mp.role==='host') $('lobbyDiff').innerHTML=diffButtons(rdk,true);
     if (mp.role==='host'){
       setVis($('lobbyVis'), room.priv?'private':'public');
       $('lobbyPwd').classList.toggle('hidden', !room.priv);
@@ -2259,7 +2347,7 @@
   window.__market={ get mp(){return mp;}, mpCreate, mpJoin, hostStart, storeData, state, measureInsets, showTitle, showRanking, loadRanking, get packages(){return packages;}, counters, STANDS, interact, usePower, reset, findNearby, selectChar, get hero(){return hero;} };
 
   $('titleHeroes').innerHTML = CHARACTERS.map(c=>`<span class="hero" style="${heroStyle(c)}"></span>`).join('');
-  selectChar(selected); showTitle();
+  renderDiffPick(); selectChar(selected); showTitle();
   state.last=performance.now(); requestAnimationFrame(loop);
 })();
 </script>
