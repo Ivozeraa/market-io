@@ -290,6 +290,23 @@
   body.compact .carry{padding:3px 8px;font-size:18px}
   body.compact.landscape .power-area{bottom:10px;flex-direction:row}
   body.compact.landscape .action-area{bottom:68px}
+  /* Phone portrait: cleaner bottom row (joystick · carry + power · PEGAR) and lighter controls */
+  body.compact:not(.landscape) .controls{padding:0 12px calc(12px + env(safe-area-inset-bottom))}
+  body.compact:not(.landscape) .stick{width:104px;height:104px;background:rgba(255,248,231,.5);box-shadow:3px 3px 0 rgba(59,47,74,.55);border-color:rgba(59,47,74,.8)}
+  body.compact:not(.landscape) .stick:before{inset:14px;border-color:rgba(160,140,110,.5)}
+  body.compact:not(.landscape) .stick-knob{left:29px;top:29px;width:40px;height:40px}
+  body.compact:not(.landscape) .touch-action{width:80px;height:80px;font-size:9px;opacity:.45}
+  body.compact:not(.landscape) .touch-action.enabled{opacity:.95}
+  body.compact:not(.landscape) .power-area{flex-direction:row;align-items:stretch;gap:6px;bottom:calc(14px + env(safe-area-inset-bottom));max-width:calc(100vw - 232px)}
+  body.compact:not(.landscape) .carry{padding:2px 6px;gap:4px;font-size:16px;box-shadow:3px 3px 0 var(--ink)}
+  body.compact:not(.landscape) .carry b{font-size:9px}
+  body.compact:not(.landscape) .power-btn{width:auto;min-width:74px;flex:1;height:44px;box-shadow:3px 3px 0 var(--ink)}
+  body.compact:not(.landscape) .power-label{font-size:16px}
+  body.compact:not(.landscape) .action-area{bottom:calc(128px + env(safe-area-inset-bottom))}
+  body.compact .minimap{opacity:.92;cursor:pointer;pointer-events:auto}
+  body.compact:not(.landscape) .minimap canvas{width:88px;height:66px}
+  body.compact .minimap.mini canvas{display:none}
+  body.compact .minimap.mini:after{content:'MAPA';display:block;padding:4px 6px;font:8px var(--pixel)}
   @media (max-width:760px){ .power-desc{font-size:17px;margin-top:8px} }
   /* Collapsible shopping list */
   .mission{position:absolute}
@@ -821,8 +838,34 @@
   ].map(c=>({...c,x:c.cx-110,y:COUNTER_Y,w:220,h:70,queue:[],t:0,beep:0}));
   const plants=[{x:120,y:300},{x:WORLD.w-120,y:300},{x:120,y:2060},{x:WORLD.w-120,y:2060}];
   const STANDS={ basket:{kind:'basket',x:1270,y:2060}, cart:{kind:'cart',x:1690,y:2060} };
-  const solids=[...shelves.map(s=>({x:s.x,y:s.y,w:s.w,h:s.h})),...counters.map(c=>({x:c.x,y:c.y,w:c.w,h:c.h})),
-    ...plants.map(p=>({x:p.x-26,y:p.y-20,w:52,h:28})), ...Object.values(STANDS).map(s=>({x:s.x-40,y:s.y-22,w:80,h:28}))];
+  const XMAS = new Date().getMonth()===11;               // December: Christmas decorations
+  const XTREE = {x:330,y:2050};
+  const solids=[];
+  function buildSolids(){
+    solids.length=0;
+    solids.push(...shelves.map(s=>({x:s.x,y:s.y,w:s.w,h:s.h})),...counters.map(c=>({x:c.x,y:c.y,w:c.w,h:c.h})),
+      ...plants.map(p=>({x:p.x-26,y:p.y-20,w:52,h:28})), ...Object.values(STANDS).map(s=>({x:s.x-40,y:s.y-22,w:80,h:28})));
+    if (XMAS) solids.push({x:XTREE.x-34,y:XTREE.y-22,w:68,h:30});
+  }
+  /* ----- store scenery: shelf layout, checkout order, floor and lighting change every match ----- */
+  const LAYOUTS = {
+    classico:{label:'Clássico', rows:[[170,870,1570,2270],[170,870,1570,2270],[170,870,1570,2270]]},
+    zigue:   {label:'Zigue-zague', rows:[[90,790,1490,2190],[250,950,1650,2350],[90,790,1490,2190]]},
+    central: {label:'Corredor central', rows:[[130,700,1800,2370],[130,700,1800,2370],[130,700,1800,2370]]}
+  };
+  const FLOORS = { creme:['#f7f0de','#efe5cc'], azul:['#edf3f8','#dee9f1'], madeira:['#f2dfbd','#e8d0a6'], menta:['#ecf6ee','#ddeee2'], lilas:['#f4effa','#e8e0f4'] };
+  const COUNTER_SLOTS=[760,1180,1780,2200];
+  let look={layout:'classico',express:1,floor:'creme',night:false};
+  const pickOne = a => a[Math.floor(Math.random()*a.length)];
+  const randomLook = () => ({layout:pickOne(Object.keys(LAYOUTS)), express:Math.floor(Math.random()*4), floor:pickOne(Object.keys(FLOORS)), night:Math.random()<.25});
+  function applyLook(l){
+    look={...look,...l}; if (!LAYOUTS[look.layout]) look.layout='classico'; if (!FLOORS[look.floor]) look.floor='creme';
+    const L=LAYOUTS[look.layout];
+    shelves.forEach((sh,i)=>{ sh.x=L.rows[Math.floor(i/4)][i%4]; });
+    let n=0; counters.forEach((c,i)=>{ c.cx=COUNTER_SLOTS[i]; c.x=c.cx-110; c.express = i===(look.express%4); c.n = c.express?0:++n; });
+    buildSolids();
+  }
+  buildSolids();
   const BOUNDS={x1:60,y1:245,x2:WORLD.w-60,y2:2140}, START={x:CX,y:2070}, EXIT={x:CX,y:2190};
   const LANES=[700,1140,1590];
   const ME={isPlayer:true};
@@ -909,6 +952,7 @@
       packages = priced.map(({type,amount,price})=>{ counts[type]=(counts[type]||0)+1; return {id:type+counts[type],type,amount,price,unit:itemById[type].unit}; });
     }
     for (const it of inventory) itemRates(it);
+    applyLook(data&&data.look ? data.look : randomize ? randomLook() : look);
     const layout = data ? data.layout : randomize ? shuffle([...store.layout]) : store.layout;
     shelves.forEach((s,i)=>{
       const key=layout[i]; s.item=itemById[key]||null; s.decor=s.item?null:key; s.type=s.item?key:null;
@@ -922,7 +966,7 @@
     $('brandHero').style.cssText=heroStyle(hero);
     $('powerName').textContent=hero.power;
   }
-  const storeData = () => ({ layout:shelves.map(s=>s.item?s.type:s.decor), pkgs:packages.map(({id,type,amount,price})=>({id,type,amount,price})), slots:shelves.map(s=>s.items.map(p=>p.id)) });
+  const storeData = () => ({ look, layout:shelves.map(s=>s.item?s.type:s.decor), pkgs:packages.map(({id,type,amount,price})=>({id,type,amount,price})), slots:shelves.map(s=>s.items.map(p=>p.id)) });
 
   /* ======================= Canvas sizing and layout ======================= */
   // iOS: while typing, the keyboard shrinks the visual viewport; keep the last full height so the layout does not collapse
@@ -986,12 +1030,15 @@
     const c=staticLayer.getContext('2d'); c.imageSmoothingEnabled=false;
     const th=store.theme;
     rect(c,0,0,WORLD.w,WORLD.h,'#f6efdc');
-    const zones=[{x:280,y:1700,w:2400,h:260,a:'#fde6d2',b:'#f8dbc2'},{x:1080,y:1700,w:300,h:260,a:'#e3f3cc',b:'#d8edbf'}];
+    const xc=counters.find(k=>k.express)||counters[1];
+    const zones=[{x:280,y:1700,w:2400,h:260,a:'#fde6d2',b:'#f8dbc2'},{x:xc.cx-100,y:1700,w:300,h:260,a:'#e3f3cc',b:'#d8edbf'}];
+    const [fa,fb]=FLOORS[look.floor]||FLOORS.creme;
     const T=40;
     for (let y=0;y<WORLD.h;y+=T) for (let x=0;x<WORLD.w;x+=T){
-      let a='#f7f0de', b='#efe5cc';
+      let a=fa, b=fb;
       for (const z of zones) if (x>=z.x&&x<z.x+z.w&&y>=z.y&&y<z.y+z.h){a=z.a;b=z.b;}
-      rect(c,x,y,T,T,((x/T+y/T)%2)?a:b);
+      rect(c,x,y,T,T, look.floor==='madeira' ? (((y/T)%2)?a:b) : (((x/T+y/T)%2)?a:b));
+      if (look.floor==='madeira' && ((x/T + Math.floor(y/T)*3)%5===0)) rect(c,x,y,2,T,'rgba(150,110,60,.25)');
       if ((x*7+y*13)%23===0) rect(c,x+12,y+14,3,3,'rgba(255,255,255,.7)');
     }
     box(c,CX-80,2080,160,56,'#7fd39b',INK,3); rect(c,CX-70,2090,140,4,'#a8e6bb'); text(c,'ENTRADA',CX,2122,10,INK,'center',PIXEL_FONT);
@@ -1006,6 +1053,10 @@
     const bc=['#f48a7b','#ffd65c','#7fd39b','#8fd0f2','#c7b5f2'];
     for (let i=0,x=20;x<WORLD.w-20;x+=44,i++){ const col=bc[i%bc.length]; rect(c,x,32,28,6,col); rect(c,x+4,38,20,6,col); rect(c,x+8,44,12,6,col); rect(c,x+12,50,4,4,col); }
     decorLeft(c); decorRight(c);
+    if (XMAS){ // garland with lights along the wall
+      const bulbs=['#e04848','#ffd65c','#8fd0f2','#7fd39b','#f6f6f6'];
+      for (let x=0,i=0;x<WORLD.w;x+=32,i++){ const dy=Math.round(Math.sin(i*.8)*6); rect(c,x,182+dy,34,10,'#2f7d4f'); rect(c,x+4,184+dy,26,4,'#46a56b'); if (i%2===0){ rect(c,x+12,194+dy,8,8,INK); rect(c,x+13,195+dy,6,6,bulbs[(i/2)%bulbs.length]); } }
+    }
     box(c,CX-340,62,680,112,CREAM,INK,4); rect(c,CX-332,70,664,10,th.cornice); rect(c,CX-332,156,664,10,th.cornice);
     text(c,store.title,CX,128,store.title.length>18?20:24,INK,'center',PIXEL_FONT);
     text(c,store.tagline,CX,150,22,th.base,'center');
@@ -1683,6 +1734,15 @@
     const ql=c.queue.length; if (ql>1&&!c.express) { box(ctx,x+w-50,y-60,48,30,'#fff'); text(ctx,`${ql}`,x+w-26,y-37,24,INK,'center'); }
   }
   function drawCashier(c){ if (!ready(npcBase)) return; ctx.drawImage(npcSheet(c.n+2),0,0,FRAME,FRAME,c.cx-24-64,c.y+8-112,FRAME,FRAME); }
+  function drawXmasTree(){
+    const {x,y}=XTREE; drawShadow(x,y+6,70);
+    rect(ctx,x-9,y-26,18,30,INK); rect(ctx,x-6,y-24,12,28,'#8b5a2b');
+    const layers=[[60,-40],[48,-74],[36,-104],[22,-128]];
+    for (const [w,dy] of layers){ rect(ctx,x-w-3,y+dy-3,w*2+6,40,INK); rect(ctx,x-w,y+dy,w*2,34,'#2f7d4f'); rect(ctx,x-w+6,y+dy+4,w*2-24,8,'#46a56b'); }
+    const orn=['#e04848','#ffd65c','#8fd0f2','#f6f6f6'];
+    [[-40,-22],[30,-28],[-20,-56],[24,-60],[-8,-90],[16,-94],[-4,-118]].forEach(([dx,dy],i)=>{ rect(ctx,x+dx-1,y+dy-1,10,10,INK); rect(ctx,x+dx,y+dy,8,8,orn[i%orn.length]); });
+    rect(ctx,x-10,y-150,20,20,INK); rect(ctx,x-8,y-148,16,16,'#ffd65c'); rect(ctx,x-3,y-156,6,30,'#ffd65c'); rect(ctx,x-15,y-143,30,6,'#ffd65c');
+  }
   function drawPlant(p){
     drawShadow(p.x,p.y+6,56); box(ctx,p.x-22,p.y-30,44,38,'#d9893b'); rect(ctx,p.x-19,p.y-27,38,6,'#f0a85c');
     for (const [dx,dy] of [[-30,-70],[-8,-92],[14,-74],[-20,-50],[6,-54],[24,-52]]){ rect(ctx,p.x+dx-2,p.y+dy-2,28,24,INK); rect(ctx,p.x+dx,p.y+dy,24,20,'#7fd39b'); rect(ctx,p.x+dx+4,p.y+dy+3,10,5,'#a8e6bb'); }
@@ -1824,6 +1884,7 @@
     for (const sh of shelves) scene.push({y:sh.y+sh.h,draw:()=>drawShelf(sh)});
     for (const c of counters){ scene.push({y:c.y+12,draw:()=>drawCashier(c)}); scene.push({y:c.y+c.h,draw:()=>drawCounter(c)}); }
     for (const pl of plants) scene.push({y:pl.y+8,draw:()=>drawPlant(pl)});
+    if (XMAS) scene.push({y:XTREE.y+8,draw:drawXmasTree});
     for (const st of Object.values(STANDS)) scene.push({y:st.y+4,draw:()=>drawStand(st)});
     for (const b of state.bots) scene.push({y:b.y,draw:()=>drawBot(b)});
     for (const sh of state.shoppers) scene.push({y:sh.y,draw:()=>drawShopper(sh)});
@@ -1834,7 +1895,14 @@
       if (state.mode!=='menu') scene.push({y:p.y+1,draw:()=>nameTag(p.x,p.y-(state.clock<state.motoUntil?24:0),'VOCÊ',myColor())});
     }
     scene.sort((a,b)=>a.y-b.y); for (const e of scene) e.draw();
-    drawParticles(dt); drawEdgeArrow(viewW,viewH);
+    drawParticles(dt);
+    if (look.night){ // evening: dim blue tint, warm light pools under the ceiling lamps
+      ctx.save(); ctx.globalCompositeOperation='multiply'; ctx.fillStyle='#aeb0d8'; ctx.fillRect(cam.x-10,cam.y-10,viewW/z+20,viewHt/z+20);
+      ctx.globalCompositeOperation='screen';
+      for (let y=700;y<2000;y+=440) for (let x=520;x<WORLD.w;x+=640){ const g=ctx.createRadialGradient(x,y,10,x,y,260); g.addColorStop(0,'rgba(255,214,130,.22)'); g.addColorStop(1,'rgba(255,214,130,0)'); ctx.fillStyle=g; ctx.fillRect(x-260,y-260,520,520); }
+      ctx.restore();
+    }
+    drawEdgeArrow(viewW,viewHt);
     if (state.mode!=='menu') drawMinimap();
   }
 
@@ -2377,6 +2445,9 @@
   $('pauseResume').addEventListener('click',resume); $('pauseRestart').addEventListener('click',()=>reset());
   $('pauseExit').addEventListener('click',()=>{ if (mp){ mpLeave(); state.mpMenu=false; } showTitle(); });
   $('nameForm').addEventListener('submit',saveRanking);
+  // phones: tap the minimap to shrink it to a small "MAPA" tab (remembered)
+  try { if (localStorage.getItem('market-io-minimap')==='mini') $('minimapBox').classList.add('mini'); } catch(e){}
+  $('minimapBox').addEventListener('click',()=>{ if (!state.compact) return; const m=$('minimapBox').classList.toggle('mini'); try { localStorage.setItem('market-io-minimap',m?'mini':''); } catch(e){} snd('tick'); });
   $('interact').addEventListener('click',interact); $('pauseBtn').addEventListener('click',pause);
   $('touchAction').addEventListener('pointerdown',e=>{ e.preventDefault(); interact(); });
   $('powerBtn').addEventListener('pointerdown',e=>{ e.preventDefault(); usePower(); });
@@ -2404,7 +2475,7 @@
   window.addEventListener('resize',()=>updateHUD());
 
   // Test hook (no effect on gameplay): lets automated checks read and drive the game.
-  window.__market={ get mp(){return mp;}, mpCreate, mpJoin, hostStart, storeData, state, measureInsets, showTitle, showRanking, loadRanking, get packages(){return packages;}, counters, STANDS, interact, usePower, reset, findNearby, selectChar, get hero(){return hero;} };
+  window.__market={ applyStore, get look(){return look;}, get mp(){return mp;}, mpCreate, mpJoin, hostStart, storeData, state, measureInsets, showTitle, showRanking, loadRanking, get packages(){return packages;}, counters, STANDS, interact, usePower, reset, findNearby, selectChar, get hero(){return hero;} };
 
   $('titleHeroes').innerHTML = CHARACTERS.map(c=>`<span class="hero" style="${heroStyle(c)}"></span>`).join('');
   renderDiffPick(); selectChar(selected); showTitle();
