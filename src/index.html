@@ -368,6 +368,11 @@
   .diff-toggle.small .diff-opt small{display:none}
   .room-diff{font:19px var(--mono);color:var(--ink-soft);margin-top:2px}
   .best-title{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+  .period-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0 0 12px}
+  .period-tab{cursor:pointer;padding:6px 2px 5px;background:#fff;border:3px solid var(--ink);box-shadow:2px 2px 0 var(--ink);font:20px/1 var(--mono);color:var(--ink-soft)}
+  .period-tab.selected{background:var(--sky);color:var(--ink);transform:translate(-1px,-1px);box-shadow:3px 3px 0 var(--ink)}
+  .best-period{cursor:pointer;border:0;background:none;padding:0;font:18px var(--mono);color:#6a50b5;text-decoration:underline}
+  .rank-sub{font:17px var(--mono);color:var(--ink-soft)}
   .best-title em{font:18px var(--mono);font-style:normal;color:var(--ink)}
   .lobby-list{list-style:none;margin:12px 0;padding:0;background:#fff;border:3px solid var(--ink);text-align:left}
   .lobby-list li{display:flex;align-items:center;gap:10px;padding:6px 10px;border-top:2px dashed #eadfc6;font:22px var(--mono)}
@@ -503,7 +508,7 @@
       <label class="sound-row"><span data-ic="speaker">EFEITOS</span><input type="range" min="0" max="100" step="5" data-vol="sfx" aria-label="Volume dos efeitos" /><b data-vol-label="sfx"></b></label>
     </div>
     <div class="best-box">
-      <div class="best-title">MELHORES TEMPOS <em id="bestDiff">Normal</em></div>
+      <div class="best-title">MELHORES TEMPOS <em><span id="bestDiff">Normal</span> · <button class="best-period" id="bestPeriod" type="button">Semana</button></em></div>
       <div class="best-list" id="bestList"><div class="rank-empty">Carregando ranking...</div></div>
     </div>
   </div>
@@ -531,6 +536,7 @@
   <div class="modal">
     <div class="pick-label first">RANKING DE TEMPO</div>
     <div class="diff-toggle small" id="rankDiffs" role="tablist" aria-label="Dificuldade"></div>
+    <div class="period-tabs" id="rankPeriods" role="tablist" aria-label="Período"></div>
     <div class="rank-tabs" id="rankTabs" role="tablist"></div>
     <div class="rank-store" id="rankStore"></div>
     <ol class="rank-list" id="rankList"></ol>
@@ -919,7 +925,14 @@
   const storeData = () => ({ layout:shelves.map(s=>s.item?s.type:s.decor), pkgs:packages.map(({id,type,amount,price})=>({id,type,amount,price})), slots:shelves.map(s=>s.items.map(p=>p.id)) });
 
   /* ======================= Canvas sizing and layout ======================= */
-  function viewH(){ return document.documentElement.classList.contains('ios') ? (window.visualViewport?Math.round(visualViewport.height):innerHeight) : innerHeight; }
+  // iOS: while typing, the keyboard shrinks the visual viewport; keep the last full height so the layout does not collapse
+  const typing = () => { const a=document.activeElement; return !!a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type!=='range'; };
+  let iosFullH=0;
+  function viewH(){
+    if (!document.documentElement.classList.contains('ios')) return innerHeight;
+    if (typing() && iosFullH) return iosFullH;
+    return window.visualViewport?Math.round(visualViewport.height):innerHeight;
+  }
   function resize(){
     const dpr=Math.min(window.devicePixelRatio||1,3); state.dpr=dpr;
     const w=innerWidth,h=viewH();
@@ -954,7 +967,7 @@
   if (isIOS) document.documentElement.classList.add('ios');
   // iOS Safari: 100vh includes the area behind its toolbars, so track the real visible height
   function appHeight(){ const vv=window.visualViewport; return Math.round(vv?vv.height:innerHeight); }
-  function syncAppHeight(){ if (isIOS) document.documentElement.style.setProperty('--app-h',appHeight()+'px'); }
+  function syncAppHeight(){ if (!isIOS || typing()) return; iosFullH=appHeight(); document.documentElement.style.setProperty('--app-h',iosFullH+'px'); }
   function relayout(){ syncAppHeight(); resize(); layout(); requestAnimationFrame(measureInsets); }
   if (isIOS){
     if (window.visualViewport) visualViewport.addEventListener('resize',relayout);
@@ -1159,11 +1172,24 @@
     }
   }
   const approaching = c => state.shoppers.reduce((n,s)=>n+(s.mode==='approach'&&s.counter===c?1:0),0);
+  // Each checkout gets its own "load" (how popular it is) and it changes during the match,
+  // so some lines are long, some short, and the best choice keeps moving.
+  function shuffleLoads(){
+    const loads=[.25,.6,1].sort(()=>Math.random()-.5);
+    counters.filter(c=>!c.express).forEach((c,i)=>{ c.load=Math.max(.15,Math.min(1.1,loads[i]+rnd(-.1,.1))); });
+    const x=counters.find(c=>c.express); if (x) x.load=rnd(.3,1);
+    state.loadT=rnd(35,60);
+  }
+  const gilMul = () => hero.id==='gilvan' ? .85 : 1;
+  const counterCap = (c,base) => Math.max(c.express?1:1, Math.round(base*gilMul()*(c.load??1)+.25));
   function seedQueues(){
     state.shoppers=[]; for (const c of counters){ c.queue=[]; c.t=0; }
-    const seed={1:2,2:3,3:2,0:0}, d=curDiff();
-    for (const c of counters){ const n=Math.max(0, seed[c.n]+(c.express?Math.max(0,d.seed):d.seed)-(hero.id==='gilvan'&&c.n===2?1:0));
-      for (let k=0;k<n;k++){ const s=makeShopper(c,k); state.shoppers.push(s); c.queue.push(s); } }
+    shuffleLoads();
+    const d=curDiff();
+    for (const c of counters){
+      const cap=counterCap(c, c.express ? 1+Math.max(0,d.seed) : 3+d.seed);
+      const n=Math.floor(Math.random()*(cap+1)*(c.express?.6:1));
+      for (let k=0;k<Math.min(n,cap);k++){ const s=makeShopper(c,k); state.shoppers.push(s); c.queue.push(s); } }
   }
   function queueSpot(c,k){ return {x:c.cx+30, y:c.y+c.h+46+k*64}; }
   const scanTime = c => c.express ? .45 : .8;
@@ -1226,6 +1252,7 @@
         else { c.queue.shift(); front.mode='leaving'; }
       }
     }
+    state.loadT=(state.loadT??40)-dt; if (state.loadT<=0) shuffleLoads();
     // new customers arrive; the store gets busier with a cart, and a bit busier with a basket
     state.spawnT-=dt;
     if (state.spawnT<=0 && !confused){
@@ -1233,8 +1260,11 @@
       const d=curDiff(), gil=hero.id==='gilvan'?1.25:1;
       state.spawnT=rnd(rush.min,rush.max)*d.spawn*gil;
       const capN=Math.max(1,rush.cap+d.cap), capX=Math.max(1,rush.expressCap+Math.max(0,d.cap));
-      const express=Math.random()<rush.expressP, pool=counters.filter(c=>!!c.express===express && c.queue.length+approaching(c)<(express?capX:capN));
-      if (pool.length){ const c=pool[Math.floor(Math.random()*pool.length)]; state.shoppers.push(makeShopper(c)); }
+      const express=Math.random()<rush.expressP, pool=counters.filter(c=>!!c.express===express && c.queue.length+approaching(c)<counterCap(c,express?capX:capN));
+      if (pool.length){ // busier checkouts attract more customers
+        let r=Math.random()*pool.reduce((a,c)=>a+(c.load??1),0), c=pool[0];
+        for (const q of pool){ r-=q.load??1; if (r<=0){ c=q; break; } }
+        state.shoppers.push(makeShopper(c)); }
     }
   }
   // Extra shoppers walking the aisles (more when the player takes a cart).
@@ -1247,6 +1277,7 @@
     if (!state.carried.length){ toast(state.container==='cart'?'Seu carrinho está vazio.':'Sua cestinha está vazia.','warn'); return; }
     if (c.express && state.container!=='basket'){ toast('Caixa rápido: só para cestinha (até 3 itens). Use um caixa normal.','warn'); return; }
     if (c.queue.includes(ME)) return;
+    if (state.player.y < c.y+c.h-8){ toast('Vá para a frente do caixa para entrar na fila.','warn'); return; }
     c.queue.push(ME); state.queueAt=c; state.scanned=0; c.t=0; snd('queue');
     const ahead=c.queue.length-1;
     toast(ahead ? `Você entrou na fila do ${c.express?'caixa rápido':'caixa '+c.n}: ${ahead} ${ahead>1?'pessoas':'pessoa'} na frente.` : `Sua vez no ${c.express?'caixa rápido':'caixa '+c.n}!`);
@@ -1319,6 +1350,8 @@
   function enterMenu(id){ if (id!=='mpScreen' && typeof scanStop==='function') scanStop(); GA.engineStop(); GA.duck(false); GA.setRush(false); GA.music('menu'); state.mode='menu'; state.keys={}; state.touch={x:0,y:0}; document.body.classList.add('in-menu'); showScreen(id); }
   function showTitle(){ enterMenu('titleScreen'); state.camera.init=false; loadRanking(); }
   function showSelect(){ enterMenu('startScreen'); selectChar(selected); requestAnimationFrame(()=>centerCard(selected,false)); }
+  $('rankPeriods').addEventListener('click',e=>{ const b=e.target.closest('.period-tab'); if (b){ snd('tick'); setPeriod(b.dataset.p); } });
+  $('bestPeriod').addEventListener('click',()=>{ snd('tick'); setPeriod(PERIOD_KEYS[(PERIOD_KEYS.indexOf(rankPeriod)+1)%PERIOD_KEYS.length]); });
   $('rankDiffs').addEventListener('click',e=>{ const b=e.target.closest('.diff-opt'); if (b){ rankDiff=b.dataset.d; snd('tick'); renderRank(); } });
   function showRanking(tab, d){ rankTab = tab ?? selected; rankDiff = d || diff; enterMenu('rankScreen'); renderRank(); loadRanking(); }
   function exitGame(){ $('byeHero').style.cssText=heroStyle(CHARACTERS[selected]); enterMenu('byeScreen'); try { window.close(); } catch(e){} }
@@ -1342,20 +1375,25 @@
 
   /* ======================= Time ranking (online, /api/ranking) ======================= */
   const API='/api/ranking';
-  let ranking=null, rankError=false, rankTab=0, rankDiff=null, lastSaved=null;
+  let ranking=null, rankError=false, rankTab=0, rankDiff=null, lastSaved=null, lastTop=null;
+  const PERIODS={day:'Hoje',week:'Semana',month:'Mês',all:'Geral'}, PERIOD_KEYS=Object.keys(PERIODS);
+  let rankPeriod='week';
+  try { const p=localStorage.getItem('market-io-period'); if (PERIODS[p]) rankPeriod=p; } catch(e){}
+  function setPeriod(p){ if (!PERIODS[p]) return; rankPeriod=p; try { localStorage.setItem('market-io-period',p); } catch(e){} renderBest(); renderRank(); }
+  const boardOf = (d,p,h) => ranking && ranking[d] && ranking[d][p] && ranking[d][p][h];
   const fmtTime = t => `${Math.floor(t/60)}:${(t%60).toFixed(1).padStart(4,'0').replace('.',',')}`;
   const esc = v => String(v).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   async function loadRanking(){
     try { const r=await fetch(API,{cache:'no-store'}); if (!r.ok) throw new Error(r.status); ranking=await r.json(); rankError=false;
-      // the list is cached for a few seconds; keep a run saved just now even if the cache has not caught up
-      if (lastSaved){ const L=lastSaved, rows=((ranking[L.diff]=ranking[L.diff]||{})[L.hero]=ranking[L.diff][L.hero]||[]);
-        if (!rows.some(e=>e.name===L.name&&Math.abs(e.time-L.time)<.05)){ rows.push({name:L.name,time:L.time,score:L.score,date:L.date}); rows.sort((a,b)=>a.time-b.time||b.score-a.score); rows.splice(10); } } }
+      // the list is cached for a few seconds; right after saving, trust the boards the save returned
+      if (lastTop && Date.now()-lastTop.at<90e3) applyTop(lastTop); }
     catch(e){ rankError=true; }
     renderBest(); renderRank();
   }
+  function applyTop(t){ ranking=ranking||{}; const D=(ranking[t.diff]=ranking[t.diff]||{}); for (const p of PERIOD_KEYS){ (D[p]=D[p]||{})[t.hero]=t.top[p]||[]; } }
   function renderBest(){
-    $('bestDiff').textContent=DIFFS[diff].label;
-    const R=ranking&&ranking[diff];
+    $('bestDiff').textContent=DIFFS[diff].label; $('bestPeriod').textContent=PERIODS[rankPeriod];
+    const R=ranking&&ranking[diff]&&ranking[diff][rankPeriod];
     $('bestList').innerHTML = (!ranking&&!rankError) ? '<div class="rank-empty">Carregando ranking...</div>' :
       CHARACTERS.map(c=>{ const top=R&&R[c.id]&&R[c.id][0];
         return `<div class="best-row"><span class="hero mini" style="${heroStyle(c)}"></span><b>${c.name}</b><span>${top?esc(top.name):'ninguém ainda'}</span><span class="t">${top?fmtTime(top.time):'--:--'}</span></div>`; }).join('')
@@ -1364,14 +1402,15 @@
   function renderRank(){
     const rd=rankDiff||diff;
     $('rankDiffs').innerHTML=diffButtons(rd,true);
+    $('rankPeriods').innerHTML=PERIOD_KEYS.map(p=>`<button class="period-tab ${p===rankPeriod?'selected':''}" role="tab" aria-selected="${p===rankPeriod}" data-p="${p}">${PERIODS[p]}</button>`).join('');
     $('rankTabs').innerHTML = CHARACTERS.map((c,i)=>`<button class="rank-tab ${i===rankTab?'selected':''}" role="tab" aria-selected="${i===rankTab}" data-i="${i}"><span class="hero mini" style="${heroStyle(c)}"></span>${c.name.toUpperCase()}</button>`).join('');
     $('rankTabs').querySelectorAll('.rank-tab').forEach(b=>b.addEventListener('click',()=>{ rankTab=+b.dataset.i; renderRank(); }));
-    const c=CHARACTERS[rankTab]; $('rankStore').textContent=`${STORES[c.store].label} · ${DIFFS[rd].label} · top 10 por menor tempo`;
-    const rows = ranking && ranking[rd] && ranking[rd][c.id];
+    const c=CHARACTERS[rankTab]; $('rankStore').innerHTML=`${STORES[c.store].label} · ${DIFFS[rd].label} · ${PERIODS[rankPeriod]}<br><span class="rank-sub">${({day:'zera todo dia à meia-noite',week:'zera toda segunda-feira',month:'zera todo dia 1º',all:'melhor tempo de cada jogador'})[rankPeriod]} · horário de Brasília</span>`;
+    const rows = boardOf(rd,rankPeriod,c.id);
     if (!rows){ $('rankList').innerHTML=`<li class="rank-empty">${rankError?'Ranking indisponível agora. Tente de novo mais tarde.':'Carregando ranking...'}</li>`; return; }
-    if (!rows.length){ $('rankList').innerHTML='<li class="rank-empty">Ninguém concluiu ainda. Seja o primeiro!</li>'; return; }
+    if (!rows.length){ $('rankList').innerHTML=`<li class="rank-empty">${rankPeriod==='all'?'Ninguém concluiu ainda. Seja o primeiro!':'Ninguém jogou neste período ainda. Seja o primeiro!'}</li>`; return; }
     $('rankList').innerHTML = rows.map((r,i)=>{
-      const me = lastSaved && lastSaved.hero===c.id && lastSaved.diff===rd && lastSaved.name===r.name && Math.abs(lastSaved.time-r.time)<.05;
+      const me = lastSaved && lastSaved.hero===c.id && lastSaved.diff===rd && lastSaved.name.toLowerCase()===String(r.name).toLowerCase();
       return `<li class="${me?'me':''}"><span class="rank-pos">${i+1}º</span><span>${esc(r.name)}</span><span class="rank-time">${fmtTime(r.time)}</span><span class="rank-score">${r.score} pts</span></li>`; }).join('');
   }
   async function saveRanking(e){
@@ -1386,10 +1425,14 @@
       if (!r.ok) throw new Error(d.error||'Não foi possível salvar.');
       state.saved=true; $('nameInput').disabled=true;
       try { localStorage.setItem('market-io-name',name); } catch(_){}
-      ranking=ranking||{}; (ranking[state.diff]=ranking[state.diff]||{})[hero.id]=d.top;
-      lastSaved={diff:state.diff,hero:hero.id,name:d.top.find(t=>Math.abs(t.time-state.elapsed)<.05)?.name||cleanName(name),time:state.elapsed,score:state.score,date:Date.now()};
-      st.innerHTML=`Salvo! ${esc(hero.name)} · ${curDiff().label}: você ficou em <b>${d.position}º lugar</b>. <button type="button" class="link-btn" id="seeRank">ver ranking</button>`;
-      st.className='name-status ok';
+      lastTop={diff:state.diff,hero:hero.id,top:d.top,at:Date.now()}; applyTop(lastTop);
+      lastSaved={diff:state.diff,hero:hero.id,name:cleanName(name),time:state.elapsed,score:state.score,date:Date.now()};
+      const pos=d.positions||{}, places=PERIOD_KEYS.filter(p=>pos[p]>0).map(p=>`${PERIODS[p]} <b>${pos[p]}º</b>`).join(' · ');
+      const head = !d.stored ? `Seu melhor de hoje continua ${d.today?fmtTime(d.today.time):''}; este tempo não entrou no ranking.`
+        : d.record ? (d.previous ? `Novo recorde! Era ${fmtTime(d.previous.time)}, agora é ${fmtTime(state.elapsed)}.` : 'Primeiro tempo registrado!')
+        : `Melhorou seu tempo de ${d.improved.filter(p=>p!=='all').map(p=>PERIODS[p].toLowerCase()).join(', ')}.`;
+      st.innerHTML=`${head}${places?`<br>${places}`:''} <button type="button" class="link-btn" id="seeRank">ver ranking</button>`;
+      st.className='name-status '+(d.stored?'ok':'');
       { const sd=state.diff; $('seeRank').addEventListener('click',()=>showRanking(CHARACTERS.findIndex(c=>c.id===hero.id), sd)); }
     } catch(err){ st.textContent=err.message||'Não foi possível salvar.'; st.className='name-status err'; $('nameSave').disabled=false; }
   }
@@ -1485,7 +1528,7 @@
     const p=state.player;
     if (state.queueAt) return {type:'queue',id:'queue',counter:state.queueAt};
     for (const st of Object.values(STANDS)) if (Math.hypot(p.x-st.x,(p.y-st.y)*1.2)<110 && state.container!==st.kind) return {type:'stand',id:'stand-'+st.kind,stand:st};
-    for (const c of counters){ const tail=queueSpot(c,c.queue.length); if (distToRect(p.x,p.y,{x:c.x,y:c.y,w:c.w,h:c.h+60})<70 || Math.hypot(p.x-tail.x,p.y-tail.y)<80) return {type:'checkout',id:'checkout-'+c.n,counter:c}; }
+    for (const c of counters){ const tail=queueSpot(c,c.queue.length), front=p.y>=c.y+c.h-8; if ((front&&distToRect(p.x,p.y,{x:c.x,y:c.y,w:c.w,h:c.h+60})<70) || Math.hypot(p.x-tail.x,p.y-tail.y)<80) return {type:'checkout',id:'checkout-'+c.n,counter:c}; }
     let best=null,bestD=90;
     for (const pk of packages){ if (state.taken.has(pk.id)) continue; const d=Math.hypot(p.x-pk.x,(p.y-pk.y)*1.2); if (d<bestD){best=pk;bestD=d;} }
     return best;
